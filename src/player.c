@@ -4,6 +4,10 @@
 #define UNUSED(x) (void)(x)
 
 static struct graph_t graph_player;
+static unsigned int position_player;
+static unsigned int position_opponent;
+static const unsigned int color_player;
+static const unsigned int color_opponent;
 
 char const* get_player_name()
 {
@@ -35,6 +39,16 @@ void initialize(unsigned int player_id, struct graph_t* graph)
 
 struct move_t play(const struct move_t previous_move)
 {
+    assert(previous_move.player_color_t == color_opponent);
+    if (previous_move.t == 1) {
+        //place the wall in the graph player 
+    }
+    else if (previous_move.t == 2) {
+        //change the position_opponent
+    }
+    unsigned int * path_player_to_obj =  dijkstra(position_player, )
+    unsigned int * path_opponent_to_obj = dijkstra(position_opponent, )
+    
     return previous_move;
 }
 
@@ -47,3 +61,4 @@ void finalize()
 /*Dijkstra implementation*/
 
 /*---------*/
+
