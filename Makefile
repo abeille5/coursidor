@@ -23,6 +23,7 @@ test: alltests
 
 install: server client test
 
+
 clean:
 	@rm -f *~ src/*~ test/*~
 
