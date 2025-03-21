@@ -75,16 +75,16 @@ int main(int argc, char *argv[]) {
     initialize_player(player1_handle, BLACK, &graph);
     initialize_player(player2_handle, WHITE, &graph);
 
-    struct move_t current_move = { .t = NO_TYPE, .c = NO_COLOR, .m = 0 };
+    //struct move_t current_move = { .t = NO_TYPE, .c = NO_COLOR, .m = 0 };
 
-    // Game loop
+    /* Game loop
     int i=0;
     while (i < 5) {
         current_move = play_move(player1_handle, current_move);
         if (is_invalid(current_move) || is_game_over()) break;
         current_move = play_move(player2_handle, current_move);
         if (is_invalid(current_move) || is_game_over()) break;
-    }
+    }*/
 
     // Finalize players
     finalize_player(player1_handle);
