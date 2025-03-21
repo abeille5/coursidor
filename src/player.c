@@ -46,4 +46,39 @@ void finalize()
 
 /*Dijkstra implementation*/
 
+struct tree{
+  unsigned int value;
+  struct tree *next;
+};
+
+struct tree* make_tree(struct graph_t* graph){
+  struct tree* start = {0, NULL};
+  for (unsigned int i = 1; i < graph->num_vertices; i++){
+    continue;
+  }
+  return NULL;
+}
+
+unsigned int * dijkstra(unsigned int start, unsigned int end){
+  //Renvoie un tableau de la forme
+  // [longueur d'une tableau, start, ..., end]
+  
+  unsigned int *d = malloc(sizeof(unsigned int)*graph_player.num_vertices);
+  unsigned int *parent = malloc(sizeof(unsigned int)*graph_player.num_vertices);
+  struct tree *nonNoir = make_tree(&graph_player);
+  for (unsigned int i = 0; i < graph_player.num_vertices; i++){
+    unsigned int x = 0;//extractMin(nonNoir);
+    for (unsigned int j = 0; j < graph_player.num_vertices;j++)
+      //release(x, j, d, parent, graph_player.t, nonNoir);
+      continue;
+  }
+  unsigned int *way = malloc(sizeof(unsigned int)*graph_player.num_vertices);
+  way[1] = start;
+  while (start!=end){
+    way[0] += 1;
+    end = parent[end];
+  }
+  return way;
+}
+
 /*---------*/
