@@ -60,40 +60,61 @@ void finalize()
 
 /*Dijkstra implementation*/
 
-struct tree{
-  unsigned int value;
-  struct tree *next;
-};
-
-struct tree* make_tree(struct graph_t* graph){
-  struct tree* start = {0, NULL};
-  for (unsigned int i = 1; i < graph->num_vertices; i++){
-    continue;
-  }
-  return NULL;
+int cmp_length(unsigned int d1, unsigned int d2){
+  //Retourne 1 si d1 < d2, 0 sinon
+  if (d1==0) return 0;
+  else if (d2==0) return 1;
+  else return (d1<d2);
 }
 
-unsigned int * dijkstra(unsigned int start, unsigned int end){
+unsigned int extractMin(unsigned int* nonNoir, unsigned int* d){
+  unsigned int min = graph_player.num_vertices;
+  for (unsigned int i = 0;i<graph_player.num_vertices;i++)
+    if (nonNoir[i]==0 && cmp_length(d[i], d[min]))
+      min = i;
+  return min;
+}
+
+void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* d, unsigned int* parent, unsigned int* nonNoir){
+  if (cmp_length(length, d[j])){
+      d[j] = length;
+      parent[j] = x;
+    }
+    nonNoir[x] = 1;
+}
+
+unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned int nb_objectives){
   //Renvoie un tableau de la forme
-  // [longueur d'une tableau, start, ..., end]
+  // [longueur d'un tableau, start, ..., end]
   
-  unsigned int *d = malloc(sizeof(unsigned int)*graph_player.num_vertices);
-  unsigned int *parent = malloc(sizeof(unsigned int)*graph_player.num_vertices);
-  struct tree *nonNoir = make_tree(&graph_player);
+  unsigned int *d = calloc(graph_player.num_vertices, sizeof(unsigned int)); // 0 représente une distance infinie | TO BE FREE 3
+  unsigned int *parent = calloc(graph_player.num_vertices, sizeof(unsigned int));
+  for (unsigned int  i = 0; i<graph_player.num_vertices;i++){parent[i]=graph_player.num_vertices;} // le nombre de sommets représente l'absence de parent | TO BE FREE 4
+  unsigned int *nonNoir = calloc(graph_player.num_vertices, sizeof(unsigned int)); // 0 signifie que le sommet est dans l'ensemble nonNoir | TO BE FREE 5
   for (unsigned int i = 0; i < graph_player.num_vertices; i++){
-    unsigned int x = 0;//extractMin(nonNoir);
+    unsigned int x = extractMin(nonNoir, d);
+    unsigned int length = 0;
     for (unsigned int j = 0; j < graph_player.num_vertices;j++)
-      //release(x, j, d, parent, graph_player.t, nonNoir);
-      continue;
+      release(x, j, length, d, parent, nonNoir);
   }
-  unsigned int *way = malloc(sizeof(unsigned int)*graph_player.num_vertices);
-  way[1] = start;
-  while (start!=end){
-    way[0] += 1;
-    end = parent[end];
+  unsigned int** ways = malloc(sizeof(unsigned int*)*nb_objectives); // TO BE FREE 6
+  for (unsigned int k = 0; k < nb_objectives; k++){
+    unsigned int *way = malloc(sizeof(unsigned int)*graph_player.num_vertices); // TO BE FREE 7
+    way[0] = 0;
+    way[1] = objectives[k];
+    while (objectives[k]!=start){
+      way[0] += 1;
+      objectives[k] = parent[objectives[k]];
+    }
+    ways[k] = way;
+    free(way);
   }
-  return way;
+  free(d); //FREE 3
+  free(parent); //FREE 4
+  free(nonNoir); //FREE 5
+  return ways;
 }
+
 
 /*---------*/
 
