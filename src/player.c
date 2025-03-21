@@ -1,0 +1,49 @@
+#include "player.h"
+#include <assert.h>
+ 
+#define UNUSED(x) (void)(x)
+
+static struct graph_t graph_player;
+
+char const* get_player_name()
+{
+    return "Jean";
+}
+
+void initialize(unsigned int player_id, struct graph_t* graph)
+{
+    graph_player.type = graph->type;
+    graph_player.num_vertices = graph->num_vertices;
+    graph_player.num_edges = graph->num_edges;
+    graph_player.num_objectives = graph->num_objectives;
+    graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices, (size_t)graph->num_vertices);
+
+    int verif_copy_graphe = gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
+    assert(verif_copy_graphe != 0);
+
+    for (unsigned int i = 0; i<NUM_PLAYERS; i++) {
+        graph_player.start[i] = graph->start[i];
+    }
+
+    graph_player.objectives = malloc(sizeof(vertex_t)); // TO FREE 2
+    for (unsigned int j = 0; j<graph->num_objectives; j++) {
+        graph_player.objectives[j] = graph->objectives[j];
+    }
+
+    UNUSED(player_id);
+}
+
+struct move_t play(const struct move_t previous_move)
+{
+    return previous_move;
+}
+
+void finalize()
+{
+    gsl_spmatrix_uint_free(graph_player.t); // FREED 1
+    free(graph_player.objectives); // FREED 2
+}
+
+/*Dijkstra implementation*/
+
+/*---------*/

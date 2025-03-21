@@ -10,7 +10,12 @@ build: server client
 
 server:
 
-client:
+player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
+		gcc ${CFLAGS} -I src -c $< -o $@
+
+client: player_fpic.o
+	gcc ${LDFLAGS} -I. -shared $^ -o libclient.so
+
 
 alltests:
 
