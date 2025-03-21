@@ -97,4 +97,38 @@ unsigned int * dijkstra(unsigned int start, unsigned int end){
 
 /*---------*/
 
+unsigned int max_lentgh_move(enum dir_t before, enum dir_t after)
+{
+    assert(before != 0 && after != 0)
+    if (before == after) {
+        return 3;
+    }
+    else if (abs((after-before)%6) == 1 || abs((after-before)%6) == 5) {
+        return 2;
+    }
+    return 1;
+}
 
+"""
+void outgoing_edge_list(enum dir_t before, unsigned int v, unsigned int *tab, unsigned int* dist) 
+{
+    int n = 0;
+    for (int k = graph.t->p[v]; k<graph.t->p[v+1]; i++) { // p is an array that contains the starting indices of each column of i and data
+        tab[n] = graph.t->i[k]; // i[k] est la destination après avoir fait le déplacement data[k]
+        dist[n] = 1;
+        n++;
+
+        if (max_lentgh_move(before, (enum dir_t)graph.t->data[k]) == 2) {
+            if (graph.t->data[graph.t->i[k]] == graph.t->data[k]) { // on cherche si depuis i[k] il est possible de refaire le déplacement data[k] : se déplacer colonne i[k] et regarder si data[k] est présent et à quel ligne
+                tab[n] = //on ajoute le sommet qui résulte du déplacement data[k] depuis i[k]
+            }
+        }
+        if (max_lentgh_move(before, (enum dir_t)graph.t->data[k]) == 3) {
+            if (graph.t->data[i[k]] == before) { // il faut encore chercher si depuis la destination précédente il est possible de refaire le déplacement data[k]
+                tab[n] = ... // à compléter
+                dist[n] = 2;
+            }
+        }
+    }
+}
+"""
