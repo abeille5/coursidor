@@ -4,6 +4,7 @@
 *.gcno
 *.o
 *.out
+*.so
 install/*
 example_gsl.c
 example_gsl
