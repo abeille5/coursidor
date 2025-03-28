@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "graph.h"
 
 #include <gsl/gsl_spmatrix.h>
 

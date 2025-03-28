@@ -13,10 +13,11 @@ server: src/server.c src/player.h src/move.h src/graph.h
 	gcc ${CFLAGS} -I src -o server src/server.c ${LDFLAGS}
 
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
-		gcc ${CFLAGS} -I src -c $< -o player_fpic.o
+	gcc ${CFLAGS} -I src -c $< -o player_fpic.o
 
 client: player_fpic.o
 	gcc ${LDFLAGS} -I. -shared player_fpic.o -o libclient.so
+	mv libclient.so install/
 
 
 alltests:
