@@ -1,5 +1,8 @@
 #include "player.h"
 #include <assert.h>
+#include "move.h"
+#include "graph.h"
+#include "player2.h"
 
 #define UNUSED(x) (void)(x)
 
@@ -81,23 +84,24 @@ int cmp_length(unsigned int d1, unsigned int d2){
   else return (d1<d2);
 }
 
-unsigned int extractMin(unsigned int* nonNoir, unsigned int* d){
+unsigned int extractMin(unsigned int* noir, unsigned int* d){
   unsigned int min = graph_player.num_vertices;
   for (unsigned int i = 0;i<graph_player.num_vertices;i++)
-    if (nonNoir[i]==0 && cmp_length(d[i], d[min]))
+    if (noir[i]==0 && cmp_length(d[i], d[min]))
       min = i;
+  noir[min] = 1;
   return min;
 }
 
-void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* d, unsigned int* parent, unsigned int* nonNoir){
+void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* d, unsigned int* parent, unsigned int* noir){
   if (cmp_length(length, d[j])){
       d[j] = length;
       parent[j] = x;
     }
-    nonNoir[x] = 1;
+    noir[x] = 1;
 }
 
-enum dir_t direction(vertex_t a, vertex_t b){
+unsigned int direction(vertex_t a, vertex_t b){
   int b_cpy = b;
   unsigned int ind_deb = graph_player.t->i[graph_player.t->p[a]];
   unsigned int ind_fin = graph_player.t->i[graph_player.t->p[a + 1]];
@@ -105,7 +109,7 @@ enum dir_t direction(vertex_t a, vertex_t b){
     if (graph_player.t->i[k] == b_cpy)
       return graph_player.t->data[graph_player.t->i[k]];
   }
-    return 0;
+  return 0;
 }
 
 /*---------*/
@@ -165,16 +169,15 @@ unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned 
   // [longueur d'un tableau, start, ..., end]
   
   unsigned int *d = calloc(graph_player.num_vertices, sizeof(unsigned int)); // 0 représente une distance infinie | TO BE FREE 3
-  vertex_t *parent = calloc(graph_player.num_vertices, sizeof(vertex_t));
-  for (unsigned int  i = 0; i<graph_player.num_vertices;i++){parent[i]=graph_player.num_vertices;} // le nombre de sommets représente l'absence de parent | TO BE FREE 4
-  vertex_t *nonNoir = calloc(graph_player.num_vertices, sizeof(vertex_t)); // 0 signifie que le sommet est dans l'ensemble nonNoir | TO BE FREE 5
+  vertex_t *parent = calloc(graph_player.num_vertices, sizeof(vertex_t)); // le nombre de sommets représente l'absence de parent | TO BE FREE 4
+  vertex_t *noir = calloc(graph_player.num_vertices, sizeof(vertex_t)); // 0 signifie que le sommet est dans l'ensemble nonNoir | TO BE FREE 5
   for (unsigned int i = 0; i < graph_player.num_vertices; i++){
-    unsigned int x = extractMin(nonNoir, d);
+    unsigned int x = extractMin(noir, d);
     unsigned int* dist = malloc(sizeof(unsigned int)*10); // tableau des distances des sommets | TO BE FREE 6
     vertex_t* vertices = malloc(sizeof(vertex_t)*10); // TO BE FREE 7
     outgoing_edge_list(direction(position_player, x), x, vertices, dist); // Récupération des arcs allant vers les sommets possibles
     for (unsigned int j = 0; j < 10;j++)
-      release(x, vertices[j], dist[j], d, parent, nonNoir);
+      release(x, vertices[j], dist[j], d, parent, noir);
     free(dist); // FREE 6
     free(vertices); // FREE 7
   }
@@ -192,6 +195,6 @@ unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned 
   }
   free(d); //FREE 3
   free(parent); //FREE 4
-  free(nonNoir); //FREE 5
+  free(noir); //FREE 5
   return ways;
 }

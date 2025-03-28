@@ -13,8 +13,14 @@ build: server client
 server: src/server.c src/player.h src/move.h src/graph.h
 	gcc ${CFLAGS} -o server src/server.c ${LDFLAGS}
 
+player.o: src/player.c src/player2.h src/move.h src/graph.h
+	gcc -std=c99 -Wall -Wextra -c $< -o player.o
+
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 	gcc ${CFLAGS} -I src -c $< -o player_fpic.o
+
+test_player.o: test/test_player.c player.o
+	gcc -std=c99 -Wall -Wextra -c $< -o test_player.o
 
 client: player_fpic.o
 	gcc ${LDFLAGS} -I. -shared player_fpic.o -o libclient.so
@@ -22,7 +28,11 @@ client: player_fpic.o
 exec:
 	./install/server install/libclient.so install/libclient.so
 
-alltests:
+alltests: test_player.o player.o
+	gcc $< -o test_player
+	@echo RUNNING TESTS
+	./test_player
+	@echo TESTS PASSED
 
 test: alltests
 
