@@ -1,46 +1,48 @@
-#ifndef GRAPH_H
-#define GRAPH_H
+#ifndef _CORS_GRAPH_H_
+#define _CORS_GRAPH_H_
 
-#include <stdbool.h>
-#include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include "graph.h"
-
+#include <stddef.h> // Necessary for gsl
 #include <gsl/gsl_spmatrix.h>
+#include <gsl/gsl_spmatrix_uint.h>
+#include <gsl/gsl_spblas.h>
 
-// Les directions des arêtes
-enum direction { NO_EDGE = 0, NW = 1, NE = 2, E = 3, SE = 4, SW = 5, W = 6 };
+#include "move.h"
 
-// Structure pour représenter un graphe
-typedef struct {
-  gsl_spmatrix_uint *matrix; // Matrice d'adjacence (toujours au format CSR)
-  size_t num_vertices;       // Nombre de sommets
-  size_t num_edges;          // Nombre d'arêtes
-                             // Autres attributs selon les besoins
-} graph_t;
+/* Possible directions of the graph */
+enum dir_t {
+  NO_EDGE   = 0,
+  NW        = 1,
+  NE        = 2,
+  E         = 3,
+  SE        = 4,
+  SW        = 5,
+  W         = 6,
+  FIRST_DIR = NW,
+  LAST_DIR  = W,
+  NUM_DIRS  = 6,
+};
 
-// Fonctions pour manipuler le graphe
-graph_t *graph_create(size_t num_vertices);
-void graph_destroy(graph_t *graph);
-bool graph_add_edge(graph_t *graph, size_t from, size_t to, enum direction dir);
-bool graph_remove_edge(graph_t *graph, size_t from, size_t to);
-enum direction graph_get_edge_direction(graph_t *graph, size_t from, size_t to);
-bool graph_has_edge(graph_t *graph, size_t from, size_t to);
+/* A function to determine the opposite direction of a direction `d` */
+static inline enum dir_t opposite_dir(enum dir_t d) {
+  return (d == 0) ? 0 : (d >= 4) ? (d-3) : (d+3);
+}
 
-// Fonction pour s'assurer que la matrice est au format CSR
-void graph_ensure_csr_format(graph_t *graph);
+/* The different types of graphs on which the game is played */
+enum graph_type_t { TRIANGULAR=0 };
 
-// Fonctions pour créer différents types de graphes
-graph_t *graph_create_hexagonal(size_t m);
-// graph_t *graph_create_cyclic(size_t m);
-// graph_t *graph_create_holed(size_t m);
+/* The representation of a graph */
+struct graph_t {
+  enum graph_type_t type;       // The type of the graph
+  unsigned int num_vertices;    // Number of vertices in the graph
+  unsigned int num_edges;       // Number of edges in the graph
+  gsl_spmatrix_uint* t;         // Sparse matrix of size num_vertices*num_vertices,
+                                // t[i][j] > 0 means there is an edge from i to j
+                                // t[i][j] == E means that j is EAST of i
+                                // t[i][j] == W means that j is WEST of i
+                                // and so on
+  vertex_t start[NUM_PLAYERS];  // Starting vertices of both players
+  unsigned int num_objectives;  // Number of objectives in the graph
+  vertex_t* objectives;         // Objectives of the graph
+};
 
-// Fonctions pour parcourir le graphe
-size_t *graph_get_neighbors(graph_t *graph, size_t vertex, size_t *count);
-bool graph_has_path(graph_t *graph, size_t from, size_t to);
-
-// Fonction pour afficher la matrice d'adjacence complète
-void print_adjacency_matrix(graph_t *graph);
-
-#endif // GRAPH_H
+#endif // _CORS_GRAPH_H_

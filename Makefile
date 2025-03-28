@@ -11,6 +11,7 @@ build: server client
 
 server: src/server.c src/player.h src/move.h src/graph.h
 	gcc ${CFLAGS} -I src -o server src/server.c ${LDFLAGS}
+	mv server install/
 
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 	gcc ${CFLAGS} -I src -c $< -o player_fpic.o
@@ -24,8 +25,8 @@ alltests:
 
 test: alltests
 
-install: server client test
-	mv server install/
+install: install/server install/libclient.so test
+	./install/server install/libclient.so install/libclient.so
 
 clean:
 	@rm -f *~ src/*~ test/*~
