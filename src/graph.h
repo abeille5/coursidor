@@ -1,29 +1,22 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
-#include <stddef.h>
-#include <gsl/gsl_spmatrix.h>
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <gsl/gsl_spmatrix.h>
+
 // Les directions des arêtes
-enum direction {
-    NO_EDGE = 0,
-    NW = 1,
-    NE = 2,
-    E = 3,
-    SE = 4,
-    SW = 5,
-    W = 6
-};
+enum direction { NO_EDGE = 0, NW = 1, NE = 2, E = 3, SE = 4, SW = 5, W = 6 };
 
 // Structure pour représenter un graphe
 typedef struct {
-    gsl_spmatrix_uint *matrix;  // Matrice d'adjacence (toujours au format CSR)
-    size_t num_vertices;        // Nombre de sommets
-    size_t num_edges;           // Nombre d'arêtes
-    // Autres attributs selon les besoins
+  gsl_spmatrix_uint *matrix; // Matrice d'adjacence (toujours au format CSR)
+  size_t num_vertices;       // Nombre de sommets
+  size_t num_edges;          // Nombre d'arêtes
+                             // Autres attributs selon les besoins
 } graph_t;
 
 // Fonctions pour manipuler le graphe
