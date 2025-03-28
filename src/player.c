@@ -1,6 +1,6 @@
 #include "player.h"
 #include <assert.h>
- 
+
 #define UNUSED(x) (void)(x)
 
 static struct graph_t graph_player;
@@ -8,6 +8,7 @@ static unsigned int position_player;
 static unsigned int position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
+
 
 char const* get_player_name()
 {
@@ -35,8 +36,12 @@ void initialize(unsigned int player_id, struct graph_t* graph)
     }
 
     UNUSED(player_id);
+    UNUSED(color_player);
+    UNUSED(color_opponent);
+    UNUSED(position_player);
+    UNUSED(position_opponent);
 }
-
+/*
 struct move_t play(const struct move_t previous_move)
 {
     assert(previous_move.player_color_t == color_opponent);
@@ -50,7 +55,7 @@ struct move_t play(const struct move_t previous_move)
     unsigned int * path_opponent_to_obj = dijkstra(position_opponent, )
     
     return previous_move;
-}
+}*/
 
 void finalize()
 {
@@ -82,7 +87,7 @@ void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* 
     }
     nonNoir[x] = 1;
 }
-
+/*
 unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned int nb_objectives){
   //Renvoie un tableau de la forme
   // [longueur d'un tableau, start, ..., end]
@@ -114,42 +119,57 @@ unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned 
   free(nonNoir); //FREE 5
   return ways;
 }
-
+*/
 
 /*---------*/
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after)
 {
-    assert(before != 0 && after != 0)
+    assert(before != 0 && after != 0);
     if (before == after) {
         return 3;
     }
-    else if (abs((after-before)%6) == 1 || abs((after-before)%6) == 5) {
+    else if (abs(((int)after-(int)before)%6) == 1 || abs(((int)after-(int)before)%6) == 5) {
         return 2;
     }
     return 1;
 }
 
-"""
-void outgoing_edge_list(enum dir_t before, unsigned int v, unsigned int *tab, unsigned int* dist) 
+void outgoing_edge_list(enum dir_t before, unsigned int v, unsigned int *tab, unsigned int *dist) 
 {
     int n = 0;
-    for (int k = graph.t->p[v]; k<graph.t->p[v+1]; i++) { // p is an array that contains the starting indices of each column of i and data
-        tab[n] = graph.t->i[k]; // i[k] est la destination après avoir fait le déplacement data[k]
-        dist[n] = 1;
+    for (int k = graph_player.t->p[v]; k < graph_player.t->p[v + 1]; k++) { // Parcours les sommet accessibles depuis v
+        tab[n] = graph_player.t->i[k]; // Tableau représentant les sommets accessibles
+        dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
         n++;
 
-        if (max_lentgh_move(before, (enum dir_t)graph.t->data[k]) == 2) {
-            if (graph.t->data[graph.t->i[k]] == graph.t->data[k]) { // on cherche si depuis i[k] il est possible de refaire le déplacement data[k] : se déplacer colonne i[k] et regarder si data[k] est présent et à quel ligne
-                tab[n] = //on ajoute le sommet qui résulte du déplacement data[k] depuis i[k]
+        // On regarde si le mouvement d'avant permet de continuer d'avancer à un sommet suivant s1
+        if (max_lentgh_move(before, (enum dir_t)graph_player.t->data[k]) == 2) {
+            // On parcours les sommets accessibles de s1
+            unsigned int next_v = graph_player.t->i[k];  
+            for (int j = graph_player.t->p[next_v]; j < graph_player.t->p[next_v + 1]; j++) {
+                // Si le mouvement pour atteindre ce sommet est le même que le mouvement utilisé pour atteindre v,
+                //  on rajoute le sommet s1 à la liste des sommets accessible
+                if (graph_player.t->data[j] == graph_player.t->data[k]) {  
+                    tab[n] = graph_player.t->i[j];  
+                    dist[n] = 2;
+                    n++;
+                }
             }
         }
-        if (max_lentgh_move(before, (enum dir_t)graph.t->data[k]) == 3) {
-            if (graph.t->data[i[k]] == before) { // il faut encore chercher si depuis la destination précédente il est possible de refaire le déplacement data[k]
-                tab[n] = ... // à compléter
-                dist[n] = 2;
+
+        // De même pour les sommets acessibles avec 3 mouvements successifs
+        if (max_lentgh_move(before, (enum dir_t)graph_player.t->data[k]) == 3) {
+            unsigned int next_v = graph_player.t->i[k];
+            for (int j = graph_player.t->p[next_v]; j < graph_player.t->p[next_v + 1]; j++) {
+                if (graph_player.t->data[j] == before) {  
+                    tab[n] = graph_player.t->i[j];  
+                    dist[n] = 3;
+                    n++;
+                }
             }
         }
     }
+    // On rempli l'information dans des pointeurs
 }
-"""
+
