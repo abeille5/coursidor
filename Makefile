@@ -26,7 +26,7 @@ alltests:
 
 test: alltests
 
-install: server libclient.so test
+install: server test
 	mkdir -p install
 	mv server install/
 	mv libclient.so install/
