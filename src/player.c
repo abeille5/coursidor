@@ -66,17 +66,21 @@ void finalize()
 /*Dijkstra implementation*/
 
 int cmp_length(unsigned int d1, unsigned int d2){
-  //Retourne 1 si d1 < d2, 0 sinon
+  //Retourne 1 si d1 < d2, 0 sinon (rappelons que 0 équivaut dans notre cadre à l'infini)
   if (d1==0) return 0;
   else if (d2==0) return 1;
   else return (d1<d2);
 }
 
+
+
 unsigned int extractMin(unsigned int* nonNoir, unsigned int* d){
   unsigned int min = graph_player.num_vertices;
-  for (unsigned int i = 0;i<graph_player.num_vertices;i++)
+  for (unsigned int i = 0;i<graph_player.num_vertices;i++) {
     if (nonNoir[i]==0 && cmp_length(d[i], d[min]))
       min = i;
+  }
+  nonNoir[min] = 1;
   return min;
 }
 
