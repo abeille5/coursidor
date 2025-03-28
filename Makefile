@@ -1,4 +1,11 @@
-all: build install
+GSL_PATH ?= /net/ens/renault/save/gsl-2.6/install
+
+CFLAGS = -std=c99 -Wall -Wextra -fPIC -g3 $(shell pkg-config --cflags gsl) -I$(GSL_PATH)/include
+LDFLAGS = -lm -lgsl -lgslcblas -ldl $(shell pkg-config --libs gsl) \
+	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
+	-Wl,--rpath=${GSL_PATH}/lib
+
+all: build install exec
 
 build: server client
 
@@ -19,7 +26,7 @@ alltests:
 
 test: alltests
 
-install: server client test
+install: server libclient.so test
 	mkdir -p install
 	mv server install/
 	mv libclient.so install/
