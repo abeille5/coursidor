@@ -1,4 +1,4 @@
-#include "../src/graph.h"
+#include "../src/gen_graph.h"
 
 // Fonction pour afficher les informations du graphe
 void print_graph_info(graph_t *graph) {
@@ -17,7 +17,7 @@ void print_graph_info(graph_t *graph) {
     size_t max_k = graph->matrix->p[i + 1];
     for (size_t k = graph->matrix->p[i]; k < max_k; k++) {
       size_t j = graph->matrix->i[k];
-      enum direction dir = graph->matrix->data[k];
+      enum dir_t dir = graph->matrix->data[k];
       if (dir != NO_EDGE &&
           i < j) { // Pour éviter d'afficher chaque arête deux fois
         printf("  (%zu, %zu) - Direction: %d\n", i, j, dir);

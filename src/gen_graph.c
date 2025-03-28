@@ -1,25 +1,5 @@
-#include "graph.h"
+#include "gen_graph.h"
 #include <string.h>
-
-// Fonction utilitaire pour obtenir la direction opposée
-enum direction get_opposite_direction(enum direction dir) {
-  switch (dir) {
-  case NW:
-    return SE;
-  case NE:
-    return SW;
-  case E:
-    return W;
-  case SE:
-    return NW;
-  case SW:
-    return NE;
-  case W:
-    return E;
-  default:
-    return NO_EDGE;
-  }
-}
 
 // Création d'un graphe vide
 graph_t *graph_create(size_t num_vertices) {
@@ -50,8 +30,7 @@ void graph_destroy(graph_t *graph) {
 }
 
 // Ajout d'une arête au graphe
-bool graph_add_edge(graph_t *graph, size_t from, size_t to,
-                    enum direction dir) {
+bool graph_add_edge(graph_t *graph, size_t from, size_t to, enum dir_t dir) {
   if (!graph || from >= graph->num_vertices || to >= graph->num_vertices ||
       dir == NO_EDGE) {
     return false;
@@ -64,7 +43,7 @@ bool graph_add_edge(graph_t *graph, size_t from, size_t to,
 
   // On ajoute l'arête dans les deux sens (graphe non dirigé)
   gsl_spmatrix_uint_set(graph->matrix, from, to, dir);
-  gsl_spmatrix_uint_set(graph->matrix, to, from, get_opposite_direction(dir));
+  gsl_spmatrix_uint_set(graph->matrix, to, from, opposite_dir(dir));
 
   graph->num_edges++;
   return true;
@@ -90,8 +69,7 @@ bool graph_remove_edge(graph_t *graph, size_t from, size_t to) {
 }
 
 // Obtenir la direction d'une arête
-enum direction graph_get_edge_direction(graph_t *graph, size_t from,
-                                        size_t to) {
+enum dir_t graph_get_edge_direction(graph_t *graph, size_t from, size_t to) {
   if (!graph || from >= graph->num_vertices || to >= graph->num_vertices) {
     return NO_EDGE;
   }
