@@ -5,7 +5,7 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl $(shell pkg-config --libs gsl) \
 	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
 	-Wl,--rpath=${GSL_PATH}/lib
 
-all: build install
+all: build install exec
 
 build: server client
 
@@ -26,6 +26,7 @@ alltests:
 test: alltests
 
 install: server libclient.so test
+	mkdir -p install
 	mv server install/
 	mv libclient.so install/
 
