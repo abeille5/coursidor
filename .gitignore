@@ -12,3 +12,4 @@ generate_graph.c
 generate_graph
 graph_example.c
 graph_example
+*.so

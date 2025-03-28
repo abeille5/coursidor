@@ -24,16 +24,17 @@ void initialize(unsigned int player_id, struct graph_t* graph)
     graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices, (size_t)graph->num_vertices);
 
     int verif_copy_graphe = gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
-    assert(verif_copy_graphe != 0);
+    assert(verif_copy_graphe == 0);
 
     for (unsigned int i = 0; i<NUM_PLAYERS; i++) {
         graph_player.start[i] = graph->start[i];
     }
 
-    graph_player.objectives = malloc(sizeof(vertex_t)); // TO FREE 2
-    for (unsigned int j = 0; j<graph->num_objectives; j++) {
+    graph_player.objectives = malloc(sizeof(vertex_t) * graph->num_objectives);
+    for (unsigned int j = 0; j < graph->num_objectives; j++) {
         graph_player.objectives[j] = graph->objectives[j];
     }
+
 
     UNUSED(player_id);
     UNUSED(color_player);
@@ -41,9 +42,10 @@ void initialize(unsigned int player_id, struct graph_t* graph)
     UNUSED(position_player);
     UNUSED(position_opponent);
 }
-/*
+
 struct move_t play(const struct move_t previous_move)
 {
+    /*
     assert(previous_move.player_color_t == color_opponent);
     if (previous_move.t == 1) {
         //place the wall in the graph player 
@@ -55,7 +57,14 @@ struct move_t play(const struct move_t previous_move)
     unsigned int * path_opponent_to_obj = dijkstra(position_opponent, )
     
     return previous_move;
-}*/
+    */
+    struct move_t m = {.m=previous_move.m+1,.t=previous_move.t};
+    if (previous_move.c == 0)
+        m.c=1;
+    else
+        m.c=0;
+    return m;
+}
 
 void finalize()
 {
