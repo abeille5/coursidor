@@ -21,13 +21,13 @@ player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	gcc $(CFLAGS) -c $< -o gen_graph.o
 
-test_graph.o: test/test_graph.c src/gen_graph.h test/test_graph.h
+test_graph.o: test/test_graph.c src/gen_graph.h
 	gcc $(CFLAGS) -c $< -o test_graph.o
 
-test_player.o: test/test_player.c src/player2.h test/test_player.h
+test_player.o: test/test_player.c src/player2.h
 	gcc $(CFLAGS) -c $< -o test_player.o
 
-alltests.o: test/alltests.c test/test_player.h test/test_graph.h
+alltests.o: test/alltests.c
 	gcc $(CFLAGS) -c $< -o alltests.o
 
 libclient.so: player_fpic.o
@@ -54,6 +54,6 @@ install: server client test
 
 clean:
 	@rm -f *~ src/*~ test/*~ player_fpic.o test_player test_player.o player2.o player.o gen_graph.o test_graph.o alltests.o
-	@rm -f install/* server libclient.so
+	@rm -f install/* server libclient.so graph
 
 .PHONY: all build client install test clean alltests graph exec
