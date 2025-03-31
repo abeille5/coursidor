@@ -3,11 +3,8 @@
 
 #include "graph.h"
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-#include <gsl/gsl_spmatrix.h>
 
 // Structure pour représenter un graphe
 typedef struct {

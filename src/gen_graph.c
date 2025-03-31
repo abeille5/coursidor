@@ -313,3 +313,5 @@ void print_adjacency_matrix(graph_t *graph) {
     printf("\n");
   }
 }
+
+int main() { return 0; }
