@@ -1,4 +1,5 @@
 #include "../src/gen_graph.h"
+#include "test_graph.h"
 
 // Fonction pour afficher les informations du graphe
 void print_graph_info(graph_t *graph) {
@@ -51,44 +52,4 @@ graph_t *create_example_graph() {
   graph_ensure_csr_format(graph);
 
   return graph;
-}
-
-int main() {
-
-  // Test avec le graphe de l'exemple
-  printf("=== Test du graphe de l'exemple ===\n");
-  graph_t *example = create_example_graph();
-  print_graph_info(example);
-
-  printf("\n=== Matrice d'adjacence du graphe de l'exemple ===\n");
-  print_adjacency_matrix(example);
-
-  graph_destroy(example);
-
-  // Test de création d'un graphe triangulaire
-  printf("\n=== Test du graphe hexagonal ===\n");
-  graph_t *hexagonal = graph_create_hexagonal(2);
-  print_graph_info(hexagonal);
-
-  // Afficher la matrice d'adjacence complète
-  printf("\n=== Matrice d'adjacence du graphe triangulaire ===\n");
-  print_adjacency_matrix(hexagonal);
-
-  graph_destroy(hexagonal);
-
-  /*
-  // Test de création d'un graphe cyclique
-  printf("\n=== Test du graphe cyclique ===\n");
-  graph_t *cyclic = graph_create_cyclic(5);
-  print_graph_info(cyclic);
-  graph_destroy(cyclic);
-
-  // Test de création d'un graphe troué
-  printf("\n=== Test du graphe troué ===\n");
-  graph_t *holed = graph_create_holed(6);
-  print_graph_info(holed);
-  graph_destroy(holed);
-  */
-
-  return 0;
 }

@@ -1,7 +1,7 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
-#include <graph.h>
+#include "graph.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
