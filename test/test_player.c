@@ -75,7 +75,7 @@ void dijkstra_test() {
 
 };
 
-void max_lentgh_move_test() {
+void max_length_move_test() {
   enum dir_t d1 = 1;
   enum dir_t d2 = 2;
   enum dir_t d3 = 3;
@@ -93,3 +93,15 @@ void max_lentgh_move_test() {
 void outgoing_edge_list_test() {
 
 };
+
+/*
+#ifdef TEST_PLAYER_MAIN
+int main() {
+  printf("Running player tests...\n");
+  get_player_name_test();
+  initialize_test();
+  // ... call other test functions ...
+  return 0;
+}
+#endif
+*/

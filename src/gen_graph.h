@@ -37,4 +37,7 @@ bool graph_has_path(graph_t *graph, size_t from, size_t to);
 // Fonction pour afficher la matrice d'adjacence complète
 void print_adjacency_matrix(graph_t *graph);
 
+// Fonction pour afficher les informations du graphe
+void print_graph_info(graph_t *graph);
+
 #endif // GRAPH_H

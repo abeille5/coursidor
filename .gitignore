@@ -6,10 +6,4 @@
 *.out
 *.so
 install/*
-example_gsl.c
-example_gsl
-generate_graph.c
-generate_graph
-graph_example.c
-graph_example
 *.so

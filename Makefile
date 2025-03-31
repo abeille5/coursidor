@@ -7,53 +7,58 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build install exec
 
-build: graph server client 
+build: server client graph
+	@echo "Building all components..."
 
 server: src/server.c src/player.h src/move.h src/graph.h
-	gcc $(CFLAGS) $< -o server $(LDFLAGS)
+	@echo "Compiling server..."
+	@gcc $(CFLAGS) $< -o $@ $(LDFLAGS)
 
 player2.o: src/player.c src/player2.h src/move.h src/graph.h
-	gcc $(CFLAGS) -c $< -o player2.o
+	@gcc $(CFLAGS) -c $< -o $@
 
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
-	gcc $(CFLAGS) -I src -c $< -o player_fpic.o
+	@gcc $(CFLAGS) -I src -c $< -o $@
 
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
-	gcc $(CFLAGS) -c $< -o gen_graph.o
+	@gcc $(CFLAGS) -c $< -o $@
 
 test_graph.o: test/test_graph.c src/gen_graph.h
-	gcc $(CFLAGS) -c $< -o test_graph.o
+	@gcc $(CFLAGS) -c $< -o $@
 
 test_player.o: test/test_player.c src/player2.h
-	gcc $(CFLAGS) -c $< -o test_player.o
+	@gcc $(CFLAGS) -c $< -o $@
 
-alltests.o: test/alltests.c
-	gcc $(CFLAGS) -c $< -o alltests.o
-
-libclient.so: player_fpic.o
-		gcc -I. -shared player_fpic.o -o libclient.so $(LDFLAGS)
+test_main.o: test/test_main.c
+	@gcc $(CFLAGS) -c $< -o $@
 
 client: player_fpic.o
-	gcc -I. -shared player_fpic.o -o libclient.so $(LDFLAGS)
+
+	@gcc -I. -shared player_fpic.o -o libclient.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
-	gcc $(CFLAGS) -I src $< -o $@ $(LDFLAGS)
+	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
 
 exec:
-	./install/server install/libclient.so install/libclient.so
+	@echo "Executing server..."
+	@./install/server install/libclient.so install/libclient.so
 
-alltests: alltests.o test_player.o player2.o gen_graph.o test_graph.o
-	gcc $^ ${LDFLAGS} -lgcov -o install/alltests*
+alltests: test_main.o test_graph.o test_player.o gen_graph.o player2.o
+	@echo "Compiling tests..."
+	@gcc $^ -lgcov -o alltests* $(LDFLAGS)
 
 test: alltests
 
 install: server client test
-	mkdir -p install
-	mv server install/
-	mv libclient.so install/
+	@echo "Installing..."
+	@mkdir -p install/tests
+	@mv server *.so alltests* install
+	@mv test_* install/tests
 
 clean:
-	@rm -f *~ src/*~ test/*~ player_fpic.o test_player test_player.o player2.o player.o gen_graph.o test_graph.o alltests.o
-	@rm -f install/* server libclient.so graph
+	@echo "Cleaning up..."
+	@rm -f *~ src/*~ test/*~ 
+	@rm -f *.o install/*/* alltests* *.so server graph
+	@rm -rf install/*
 
-.PHONY: all build client install test clean alltests graph exec
+.PHONY: all build server client install test clean graph exec alltests

@@ -314,4 +314,32 @@ void print_adjacency_matrix(graph_t *graph) {
   }
 }
 
+// Fonction pour afficher les informations du graphe
+void print_graph_info(graph_t *graph) {
+  if (!graph) {
+    printf("Graphe invalide!\n");
+    return;
+  }
+
+  printf("Graphe avec %zu sommets et %zu arêtes\n", graph->num_vertices,
+         graph->num_edges);
+  printf("Format de la matrice: %s\n", gsl_spmatrix_uint_type(graph->matrix));
+
+  // Affichage des arêtes
+  printf("Liste des arêtes:\n");
+  for (size_t i = 0; i < graph->num_vertices; i++) {
+    size_t max_k = graph->matrix->p[i + 1];
+    for (size_t k = graph->matrix->p[i]; k < max_k; k++) {
+      size_t j = graph->matrix->i[k];
+      enum dir_t dir = graph->matrix->data[k];
+      if (dir != NO_EDGE &&
+          i < j) { // Pour éviter d'afficher chaque arête deux fois
+        printf("  (%zu, %zu) - Direction: %d\n", i, j, dir);
+      }
+    }
+  }
+}
+
+#ifdef EXE
 int main() { return 0; }
+#endif

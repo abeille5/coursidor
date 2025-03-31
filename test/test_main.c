@@ -1,0 +1,40 @@
+#include <stdio.h>
+
+// Declare the test functions from test_graph.c
+void create_example_graph_test();
+void create_graph_test();
+
+// Declare the test functions from test_player.c
+void get_player_name_test();
+void initialize_test();
+void finalize_test();
+void cmp_length_test();
+void extractMin_test();
+void release_test();
+void dijkstra_test();
+void max_length_move_test();
+void outgoing_edge_list_test();
+
+int main() {
+  printf("Running all tests...\n");
+
+  // Run graph tests
+  printf("\n=== Graph Tests ===\n");
+  create_example_graph_test();
+  create_graph_test();
+
+  // Run player tests
+  printf("\n=== Player Tests ===\n");
+  get_player_name_test();
+  initialize_test();
+  finalize_test();
+  cmp_length_test();
+  extractMin_test();
+  release_test();
+  dijkstra_test();
+  max_length_move_test();
+  outgoing_edge_list_test();
+
+  printf("\nAll tests completed successfully.\n");
+  return 0;
+}
