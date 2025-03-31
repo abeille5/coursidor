@@ -22,7 +22,7 @@ void cmp_length_test()
     unsigned int a = 3;
     unsigned int b = 4;
     unsigned int c = 0; // inf
-    assert(cmp_length_test(a,b) != 0);
+    assert(cmp_length(a,b) != 0);
     assert(cmp_length(a,a) == 0);
     assert(cmp_length(b,a) == 0);
     assert(cmp_length(a,c) != 0);
@@ -66,8 +66,8 @@ void test_extractMin_test()
     r = extractMin(nonNoir, d);
     assert(r == 7 && d[7] == 0);
     r = extractMin(nonNoir, d);
-    assert(r == 6, d[8] == 0)
-    r = extractMin_test(nonNoir, d);
+    assert(r == 6 && d[8] == 0);
+    r = extractMin(nonNoir, d);
 
     
     free(nonNoir);
