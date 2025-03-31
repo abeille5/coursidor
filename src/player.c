@@ -84,11 +84,13 @@ int cmp_length(unsigned int d1, unsigned int d2){
   else return (d1<d2);
 }
 
-unsigned int extractMin(unsigned int* noir, unsigned int* d){
-  unsigned int min = graph_player.num_vertices;
-  for (unsigned int i = 0;i<graph_player.num_vertices;i++)
+unsigned int extractMin(unsigned int* noir, unsigned int* d, int n){
+  unsigned int min = n;
+  for (unsigned int i = 0;(int)i<n;i++) {
+    //printf("%d noir  ? %d \n < ? %d \n",d[i], noir[i] == 0, cmp_length(d[i], d[min]));
     if (noir[i]==0 && cmp_length(d[i], d[min]))
       min = i;
+  }
   noir[min] = 1;
   return min;
 }
@@ -172,7 +174,7 @@ unsigned int ** dijkstra(unsigned int start, unsigned int* objectives, unsigned 
   vertex_t *parent = calloc(graph_player.num_vertices, sizeof(vertex_t)); // le nombre de sommets représente l'absence de parent | TO BE FREE 4
   vertex_t *noir = calloc(graph_player.num_vertices, sizeof(vertex_t)); // 0 signifie que le sommet est dans l'ensemble nonNoir | TO BE FREE 5
   for (unsigned int i = 0; i < graph_player.num_vertices; i++){
-    unsigned int x = extractMin(noir, d);
+    unsigned int x = extractMin(noir, d, graph_player.num_vertices);
     unsigned int* dist = malloc(sizeof(unsigned int)*10); // tableau des distances des sommets | TO BE FREE 6
     vertex_t* vertices = malloc(sizeof(vertex_t)*10); // TO BE FREE 7
     outgoing_edge_list(direction(position_player, x), x, vertices, dist); // Récupération des arcs allant vers les sommets possibles

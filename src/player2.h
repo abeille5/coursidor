@@ -6,7 +6,7 @@
 
 int cmp_length(unsigned int d1, unsigned int d2);
 
-unsigned int extractMin(unsigned int* nonNoir, unsigned int* d);
+unsigned int extractMin(unsigned int* nonNoir, unsigned int* d, int n);
 
 void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* d, unsigned int* parent, unsigned int* nonNoir);
 

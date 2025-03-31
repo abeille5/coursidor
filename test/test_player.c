@@ -32,11 +32,12 @@ void cmp_length_test()
 
 void extractMin_test()
 {
-    unsigned int * nonNoir = malloc(10*sizeof(unsigned int));
+    unsigned int * noir = malloc(10*sizeof(unsigned int));
     unsigned int * d = malloc(10*sizeof(unsigned int));
+    int n = 9;
 
-    for (int i = 0; i<10; i++) {
-        nonNoir[i] = i;
+    for (int i = 0; i<n; i++) {
+        noir[i] = 0;
     }
     d[0] = 6; 
     d[1] = 5; 
@@ -47,30 +48,31 @@ void extractMin_test()
     d[6] = 12; 
     d[7] = 7; 
     d[8] = 0; //inf
-    d[9] = 5; 
+    d[9] = 5;   
 
-    unsigned int r = extractMin(nonNoir, d);
-    assert(r == 3 && d[3] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 4 && d[4] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 5 && d[5] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 2 && d[2] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 1 && d[1] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 9 && d[9] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 8 && d[8] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 7 && d[7] == 0);
-    r = extractMin(nonNoir, d);
-    assert(r == 6 && d[8] == 0);
-    r = extractMin(nonNoir, d);
+    unsigned int r = extractMin(noir, d, n);
+    assert(r == 3 && d[3] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 4 && d[4] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 5 && d[5] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 2 && d[2] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 9 && d[9] != 0);
+    r = extractMin(noir, d, n);
+    printf("%d \n", r);
+    assert(r == 1 && d[1] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 8 && d[8] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 7 && d[7] != 0);
+    r = extractMin(noir, d, n);
+    assert(r == 6 && d[8] != 0);
+    r = extractMin(noir, d, n);
 
     
-    free(nonNoir);
+    free(noir);
     free(d);
 };
 
