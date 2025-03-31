@@ -84,24 +84,12 @@ int cmp_length(unsigned int d1, unsigned int d2){
   else return (d1<d2);
 }
 
-<<<<<<< HEAD
-
-
-unsigned int extractMin(unsigned int* nonNoir, unsigned int* d){
-  unsigned int min = graph_player.num_vertices;
-  for (unsigned int i = 0;i<graph_player.num_vertices;i++) {
-    if (nonNoir[i]==0 && cmp_length(d[i], d[min]))
-      min = i;
-  }
-  nonNoir[min] = 1;
-=======
 unsigned int extractMin(unsigned int* noir, unsigned int* d){
   unsigned int min = graph_player.num_vertices;
   for (unsigned int i = 0;i<graph_player.num_vertices;i++)
     if (noir[i]==0 && cmp_length(d[i], d[min]))
       min = i;
   noir[min] = 1;
->>>>>>> origin/master
   return min;
 }
 
