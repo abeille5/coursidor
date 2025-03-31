@@ -51,9 +51,7 @@ test: alltests
 
 install: server client test
 	@echo "Installing..."
-	@mkdir -p install/tests
-	@mv server *.so alltests* install
-	@mv test_* install/tests
+	@mv server *.so alltests* test_* install
 
 clean:
 	@echo "Cleaning up..."
