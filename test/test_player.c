@@ -3,12 +3,12 @@
 #include <assert.h>
 #include "test_player.h"
 
-void test_get_player_name_test()
+void get_player_name_test()
 {
   
 };
 
-void test_initialize_test()
+void initialize_test()
 {
 
 };
@@ -31,7 +31,7 @@ void cmp_length_test()
 
 };
 
-void test_extractMin_test()
+void extractMin_test()
 {
     unsigned int * nonNoir = malloc(10*sizeof(unsigned int));
     unsigned int * d = malloc(10*sizeof(unsigned int));
@@ -76,16 +76,16 @@ void test_extractMin_test()
 };
 
 
-void test_release_test()
+void release_test()
 {
 };
 
-void test_dijkstra_test()
+void dijkstra_test()
 {
 
 };
 
-void test_max_lentgh_move_test()
+void max_lentgh_move_test()
 {
     enum dir_t d1 = 1;
     enum dir_t d2 = 2;
@@ -101,7 +101,7 @@ void test_max_lentgh_move_test()
     assert(max_lentgh_move(d1,d5) == 1);
 };
 
-void test_outgoing_edge_list_test()
+void outgoing_edge_list_test()
 {
 
 };
