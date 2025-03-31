@@ -7,7 +7,7 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build install exec
 
-build: move graph server client 
+build: graph server client 
 
 server: src/server.c src/player.h src/move.h src/graph.h
 	gcc $(CFLAGS) $< -o server $(LDFLAGS)
