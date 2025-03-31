@@ -1,8 +1,10 @@
-#include "player.c"
+#include "../src/player.h"
+#include "../src/player2.h"
+#include <assert.h>
 
 void get_player_name_test()
 {
-
+  
 };
 
 void initialize_test()
@@ -10,13 +12,14 @@ void initialize_test()
 
 };
 
-void finalize()
+void finalize_test()
 {
 
 };
 
 void cmp_length_test()
 {
+<<<<<<< HEAD
     unsigned int a = 3;
     unsigned int b = 4;
     unsigned int c = 0; // inf
@@ -26,6 +29,9 @@ void cmp_length_test()
     assert(cmp_length(a,c) != 0);
     assert(cmp_length(c,a) == 0);
 
+=======
+  unsigned int d1 = 1;
+>>>>>>> origin/master
 };
 
 void extractMin_test()
@@ -103,7 +109,7 @@ void outgoing_edge_list_test()
 
 };
 
-int main(int argc, char *argv[])
+int main()
 {
     get_player_name_test();
     initialize_test();
