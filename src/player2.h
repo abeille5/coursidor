@@ -10,7 +10,7 @@ unsigned int extractMin(unsigned int* nonNoir, unsigned int* d);
 
 void release(unsigned int x, unsigned int j, unsigned int length, unsigned int* d, unsigned int* parent, unsigned int* nonNoir);
 
-enum dir_t direction(vertex_t a, vertex_t b);
+unsigned int direction(vertex_t a, vertex_t b);
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after);
 
