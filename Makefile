@@ -46,17 +46,17 @@ exec:
 alltests: test_main.o test_graph.o test_player.o gen_graph.o player2.o
 	@echo "Compiling tests..."
 	@gcc $^ -lgcov -o alltests* $(LDFLAGS)
+	@rm -f *.o
 
 test: alltests
 
 install: server client test
 	@echo "Installing..."
-	@mv server *.so alltests* test_* install
+	@mv server *.so alltests* install
 
 clean:
 	@echo "Cleaning up..."
 	@rm -f *~ src/*~ test/*~ 
-	@rm -f *.o install/*/* alltests* *.so server graph
-	@rm -rf install/*
+	@rm -f *.o install/* alltests* *.so server graph
 
 .PHONY: all build server client install test clean graph exec alltests
