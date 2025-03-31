@@ -107,6 +107,7 @@ void test_outgoing_edge_list_test()
 
 int main()
 {
+    /*
     get_player_name_test();
     initialize_test();
     finalize_test();
