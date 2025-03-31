@@ -1,5 +1,4 @@
 #include "../src/gen_graph.h"
-#include "test_graph.h"
 
 // Fonction pour afficher les informations du graphe
 void print_graph_info(graph_t *graph) {

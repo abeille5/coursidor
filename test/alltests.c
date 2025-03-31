@@ -1,9 +1,9 @@
-#include <stdio.h>
+#include "test_graph.c"
+#include "test_player.c"
 #include <assert.h>
-#include "test_player.h"
-#include "test_graph.h"
+#include <stdio.h>
 
-int main(){
+int main() {
   printf("TEST GRAPH\n");
   // Test avec le graphe de l'exemple
   printf("=== Test du graphe de l'exemple ===\n");
