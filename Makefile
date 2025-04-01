@@ -33,7 +33,7 @@ test_main.o: test/test_main.c
 	@gcc $(CFLAGS) -c $< -o $@
 
 client: player_fpic.o
-
+	@echo "Compiling client..."
 	@gcc -I. -shared player_fpic.o -o libclient.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
