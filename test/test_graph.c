@@ -42,7 +42,7 @@ void create_example_graph_test() {
 void create_graph_test() {
   // Test de création d'un graphe triangular
   printf("\n=== Test du graphe triangular ===\n");
-  struct graph_t *triangular = graph_create_triangular(2);
+  struct graph_t *triangular = graph_create_triangular(5);
   print_graph_info(triangular);
 
   // Afficher la matrice d'adjacence complète

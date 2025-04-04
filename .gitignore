@@ -9,3 +9,4 @@ install/*
 *.so
 graph
 *.gch
+.gdb_history

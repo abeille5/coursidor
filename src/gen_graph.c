@@ -119,10 +119,10 @@ struct graph_t *graph_create_triangular(unsigned int m) {
       }
 
       // Arête diagonale (vers le sud-est)
-      graph_add_edge(graph, current, current + m + 1, SE);
+      graph_add_edge(graph, current, current + m + row + 1, SE);
 
       // Arête diagonale (vers le sud-ouest)
-      graph_add_edge(graph, current, current + m, SW);
+      graph_add_edge(graph, current, current + m + row, SW);
     }
   }
 
@@ -137,20 +137,20 @@ struct graph_t *graph_create_triangular(unsigned int m) {
   }
 
   // Ajout des arêtes pour la moitié du bas du pavage
-  for (unsigned int row = m - 1; row < num_row; row++) {
+  for (unsigned int row = m; row < num_row; row++) {
     for (unsigned int col = 0; col < m + num_row - row; col++) {
       unsigned int current = vertex++;
 
       // Arête horizontale (vers l'est)
-      if (col < 3 * m - 2 - row - 1) {
+      if (col < m + num_row - row - 1) {
         graph_add_edge(graph, current, current + 1, E);
       }
 
       // Arête diagonale (vers le nord-est)
-      graph_add_edge(graph, current, current - m, NE);
+      graph_add_edge(graph, current, current - (m + num_row - row), NE);
 
       // Arête diagonale (vers le nord-ouest)
-      graph_add_edge(graph, current, current - m - 1, NW);
+      graph_add_edge(graph, current, current - (m + num_row - row) - 1, NW);
     }
   }
 
