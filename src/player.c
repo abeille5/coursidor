@@ -119,13 +119,16 @@ int dot_product(int ax, int ay, int bx, int by) {
 }
 
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
+    struct hexa_pos * index_to_hex = malloc(graph_player.num_vertices*sizeof(struct hexa_pos*)); // TO BE FREE 11
+    build_index_to_hex_table(index_to_hex, graph_player.num_vertices);
+
     unsigned int count;
-    unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count);
+    unsigned int *neighbors = graph_get_neighbors(&graph_player, start, &count); // TO BE FREE 12
     if (neighbors == NULL || count == 0) {
         return start; 
     }
-    hexa_pos start_pos = index_to_hex[start];
-    hexa_pos dest_pos = index_to_hex[dest];
+    struct hexa_pos start_pos = index_to_hex[start];
+    struct hexa_pos dest_pos = index_to_hex[dest];
     // Vecteur direction 
     int vq = dest_pos.q - start_pos.q;
     int vr = dest_pos.r - start_pos.r;
@@ -135,7 +138,7 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     
     for (unsigned int i = 0; i < count; i++) {
         unsigned int neighbor = neighbors[i];
-        hexa_pos neigh_pos = index_to_hex[neighbor];
+        struct hexa_pos neigh_pos = index_to_hex[neighbor];
         int nvq = neigh_pos.q - start_pos.q;
         int nvr = neigh_pos.r - start_pos.r;
         // Calcul du produit scalaire
@@ -146,16 +149,14 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
             close_neighbor = neighbor;
         }
     }
-    free(neighbors);
+    free(neighbors); // FREE 12
+    free(index_to_hex); // FREE 11
     return close_neighbor;
 }
 
 struct move_t play(const struct move_t previous_move) {
   
   assert(previous_move.c == color_opponent);
-
-  struct hexa_pos * index_to_hex = malloc(n*sizeof(struct hexa_pos*)); // TO BE FREE 11
-  build_index_to_hex_table(index_to_hex, n);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
@@ -166,12 +167,12 @@ struct move_t play(const struct move_t previous_move) {
       position_opponent = previous_move.m;
   }
 
-  unsigned int next_objective_player = graph_player.objectives[0];
+  //unsigned int next_objective_player = graph_player.objectives[0];
   unsigned int next_vertice_player = position_player;
   unsigned int * result_A_star = A_star(position_player, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_player = result_A_star[2];
 
-  unsigned int next_objective_opponent = graph_player.objectives[0];
+  //unsigned int next_objective_opponent = graph_player.objectives[0];
   unsigned int next_vertice_opponent = position_opponent;
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star[2];
@@ -182,7 +183,7 @@ struct move_t play(const struct move_t previous_move) {
       if (result_A_star[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star[0];
         next_vertice_player = result_A_star[result_A_star[0]-1];
-        next_objective_player = graph_player.objectives[i];
+        //next_objective_player = graph_player.objectives[i];
       }
     }
     if (!visited_objective_oppponent[i]) {
@@ -190,7 +191,7 @@ struct move_t play(const struct move_t previous_move) {
       if (result_A_star[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star[0];
         next_vertice_opponent = result_A_star[result_A_star[0]-1];
-        next_objective_opponent = graph_player.objectives[i];
+        //next_objective_opponent = graph_player.objectives[i];
       }
     }
   }
@@ -198,24 +199,20 @@ struct move_t play(const struct move_t previous_move) {
   // Si le joueur adverse est plus proche de son objectif que nous, on place un mur
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
     unsigned int close_neighbor = get_close_neighbor(position_opponent, next_vertice_opponent);
-    edge_t w1 = {position_opponent, close_neighbor};
-    edge_t w2 = {position_opponent, close_neighbor + 1} // A MODIFIER peut poser plein de pb
-    edge_t w[2] = {w1, w2};
-    bool success_wall1 = graph_remove_edge(graph_player, w1[0], w1[1]);
-    bool success_wall2 = graph_remove_edge(graph_player, w2[0], w2[1]);
-    if (!success_wall1 || !success_wall2) {
-      return NULL;
-    }
-    struct move_t next_move = {.c = color_player, .t = 1, .m = 0, .e = w}; // .m est en réalité non défini
+    struct edge_t w1 = {position_opponent, close_neighbor};
+    struct edge_t w2 = {position_opponent, close_neighbor + 1}; // A MODIFIER peut poser plein de pb
+    graph_remove_edge(&graph_player, w1.fr, w1.to);
+    graph_remove_edge(&graph_player, w2.fr, w2.to);
+    
+    struct move_t next_move = {.c = color_player, .t = 1, .m = 0, .e = {w1,w2}}; // .m est en réalité non défini
     return next_move;
   }
   // Sinon on avance
   else {
     position_player = next_vertice_player;
-    edge_t w1 = {0, 0};
-    edge_t w2 = {0, 0}
-    edge_t w[2] = {w1, w2};
-    struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = w} // .e est en réalité non défini
+    struct edge_t w1 = {0, 0};
+    struct edge_t w2 = {0, 0};
+    struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = {w1, w2}}; // .e est en réalité non défini
     return next_move;
   }
   /*
