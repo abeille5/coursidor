@@ -66,7 +66,7 @@ int main(int argc, char *argv[]) {
     }
 
     // Initialize game graph here
-    struct graph_t *graph = graph_create_triangular(3);
+    struct graph_t *graph = graph_create_triangular(2);
     
     initialize_player(player1_handle, BLACK, graph);
     initialize_player(player2_handle, WHITE, graph);

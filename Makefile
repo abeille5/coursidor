@@ -32,9 +32,9 @@ test_player.o: test/test_player.c src/player2.h
 test_main.o: test/test_main.c
 	@gcc $(CFLAGS) -c $< -o $@
 
-client: player_fpic.o
+client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
-	@gcc -I. -shared player_fpic.o -o libclient.so $(LDFLAGS)
+	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
