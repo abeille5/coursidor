@@ -81,10 +81,11 @@ int cmp_length(unsigned int d1, unsigned int d2) {
 }
 
 unsigned int extractMin(unsigned int *noir, unsigned int *d, int n) {
-  unsigned int min = n;
-  for (unsigned int i = 0; (int)i < n; i++) {
-    // printf("%d noir  ? %d \n < ? %d \n",d[i], noir[i] == 0, cmp_length(d[i],
-    // d[min]));
+  // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans le tableau noir
+  unsigned int min = 0;
+  while (noir[min] != 0)
+    min += 1;
+  for (unsigned int i = min; (int)i < n; i++) {
     if (noir[i] == 0 && cmp_length(d[i], d[min]))
       min = i;
   }

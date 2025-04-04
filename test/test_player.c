@@ -23,58 +23,18 @@ void cmp_length_test() {
   assert(cmp_length(b, a) == 0);
   assert(cmp_length(a, c) != 0);
   assert(cmp_length(c, a) == 0);
-
-void extractMin_test()
-{
-    unsigned int * noir = malloc(10*sizeof(unsigned int));
-    unsigned int * d = malloc(10*sizeof(unsigned int));
-    int n = 9;
-
-    for (int i = 0; i<n; i++) {
-        noir[i] = 0;
-    }
-    d[0] = 6; 
-    d[1] = 5; 
-    d[2] = 3; 
-    d[3] = 1; 
-    d[4] = 2; 
-    d[5] = 2; 
-    d[6] = 12; 
-    d[7] = 7; 
-    d[8] = 0; //inf
-    d[9] = 5;   
-
-    unsigned int r = extractMin(noir, d, n);
-    assert(r == 3 && d[3] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 4 && d[4] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 5 && d[5] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 2 && d[2] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 9 && d[1] != 0);
-    r = extractMin(noir, d, n);
-    printf("%d \n", r);
-    assert(r == 1 && d[9] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 8 && d[8] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 7 && d[7] != 0);
-    r = extractMin(noir, d, n);
-    assert(r == 6 && d[8] != 0);
-    r = extractMin(noir, d, n);
-
-    
-    free(noir);
-    free(d);
->>>>>>> 45d708e (fixing extractMin test)
 };
+
+void dispTab(unsigned int* tab, int n){
+  for (int i  = 0 ; i < n ; i++)
+    printf("%d ", tab[i]);
+  printf("\n");
+}
 
 void extractMin_test() {
   unsigned int *noir = malloc(10 * sizeof(unsigned int));
   unsigned int *d = malloc(10 * sizeof(unsigned int));
-  int n = 9;
+  int n = 10;
 
   for (int i = 0; i < n; i++) {
     noir[i] = 0;
@@ -90,27 +50,29 @@ void extractMin_test() {
   d[8] = 0; // inf
   d[9] = 5;
 
-  unsigned int r = extractMin(noir, d, n);
-  assert(r == 3 && d[3] != 0);
+  unsigned int r;
+  
   r = extractMin(noir, d, n);
-  assert(r == 4 && d[4] != 0);
+  assert(r == 3 && noir[3] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 5 && d[5] != 0);
+  assert(r == 4 && noir[4] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 2 && d[2] != 0);
+  assert(r == 5 && noir[5] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 9 && d[9] != 0);
+  assert(r == 2 && noir[2] != 0);
   r = extractMin(noir, d, n);
-  printf("%d \n", r);
-  assert(r == 1 && d[1] != 0);
+  assert(r == 1 && noir[1] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 8 && d[8] != 0);
+  assert(r == 9 && noir[9] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 7 && d[7] != 0);
+  assert(r == 0 && noir[0] != 0);
   r = extractMin(noir, d, n);
-  assert(r == 6 && d[8] != 0);
+  assert(r == 7 && noir[7] != 0);
   r = extractMin(noir, d, n);
-
+  assert(r == 6 && noir[6] != 0);
+  r = extractMin(noir, d, n);
+  dispTab(d, 10);
+  assert(r == 8 && noir[8] != 0);
   free(noir);
   free(d);
 };
