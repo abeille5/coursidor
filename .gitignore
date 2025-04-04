@@ -11,3 +11,5 @@ graph
 *.gch
 .gdb_history
 alltests
+graph.png
+server
