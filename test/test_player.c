@@ -32,12 +32,14 @@ void dispTab(unsigned int* tab, int n){
 }
 /
 void extractMin_test() {
-  unsigned int *noir = malloc(10 * sizeof(unsigned int));
+  unsigned int *couleur = malloc(10 * sizeof(unsigned int));
   unsigned int *d = malloc(10 * sizeof(unsigned int));
+  unsigned int *h = malloc(10 * sizeof(unsigned int));
   int n = 10;
 
   for (int i = 0; i < n; i++) {
-    noir[i] = 0;
+    couleur[i] = 1;
+    h[i] = 0;
   }
   d[0] = 6;
   d[1] = 5;
@@ -52,34 +54,35 @@ void extractMin_test() {
 
   unsigned int r;
   
-  r = extractMin(noir, d, n);
-  assert(r == 3 && noir[3] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 4 && noir[4] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 5 && noir[5] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 2 && noir[2] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 1 && noir[1] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 9 && noir[9] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 0 && noir[0] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 7 && noir[7] != 0);
-  r = extractMin(noir, d, n);
-  assert(r == 6 && noir[6] != 0);
-  r = extractMin(noir, d, n);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 3 && couleur[3] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 4 && couleur[4] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 5 && couleur[5] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 2 && couleur[2] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 1 && couleur[1] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 9 && couleur[9] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 0 && couleur[0] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 7 && couleur[7] != 0);
+  r = extractMin(couleur, d, h, n);
+  assert(r == 6 && couleur[6] != 0);
+  r = extractMin(couleur, d, h, n);
   dispTab(d, 10);
-  assert(r == 8 && noir[8] != 0);
-  free(noir);
+  assert(r == 8 && couleur[8] != 0);
+  free(couleur);
   free(d);
+  free(h);
 };
 
 void release_test() {};
 
-void dijkstra_test() {
+void A_star_test() {
 
 };
 
