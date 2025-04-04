@@ -57,6 +57,7 @@ install: server client test
 clean:
 	@echo "Cleaning up..."
 	@rm -f *~ src/*~ test/*~ 
-	@rm -f *.o install/* alltests *.so server graph
+	@rm -f *.o install/* alltests *.so server graph *.png
+	@find . -name "*.gch" -exec rm -f {} \;
 
 .PHONY: all build server client install test clean graph exec alltests
