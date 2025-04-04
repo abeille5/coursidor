@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <dlfcn.h>
-#include "graph.h"
+#include "gen_graph.h"
 #include "move.h"
 #include "player.h"
 
@@ -66,19 +66,10 @@ int main(int argc, char *argv[]) {
     }
 
     // Initialize game graph here
-    struct graph_t graph;
-    graph.num_vertices = 10; // Example value
-    graph.num_edges = 20;    // Example value
-    graph.t = gsl_spmatrix_uint_alloc(graph.num_vertices, graph.num_vertices);
-    // Fill graph with example edges...
-
-    // Initialize players
-    graph.num_objectives = 1;
-    graph.objectives = malloc(sizeof(vertex_t));
-    graph.objectives[0] = 5; // ou un sommet valide de ton graphe
-
-    initialize_player(player1_handle, BLACK, &graph);
-    initialize_player(player2_handle, WHITE, &graph);
+    struct graph_t *graph = graph_create_triangular(3);
+    
+    initialize_player(player1_handle, BLACK, graph);
+    initialize_player(player2_handle, WHITE, graph);
 
 
 
@@ -102,7 +93,7 @@ int main(int argc, char *argv[]) {
     
 
     // Clean up
-    gsl_spmatrix_uint_free(graph.t);
+    gsl_spmatrix_uint_free(graph->t);
     dlclose(player1_handle);
     dlclose(player2_handle);
 

@@ -2,8 +2,8 @@
 #include <stdio.h>
 
 // Création d'un graphe correspondant exactement à l'exemple du sujet
-graph_t *create_example_graph() {
-  graph_t *graph = graph_create(4);
+struct graph_t *create_example_graph() {
+  struct graph_t *graph = graph_create(4);
   if (!graph)
     return NULL;
 
@@ -30,7 +30,7 @@ graph_t *create_example_graph() {
 void create_example_graph_test() {
   // Test avec le graphe de l'exemple
   printf("=== Test du graphe de l'exemple ===\n");
-  graph_t *example = create_example_graph();
+  struct graph_t *example = create_example_graph();
   print_graph_info(example);
 
   printf("\n=== Matrice d'adjacence du graphe de l'exemple ===\n");
@@ -40,16 +40,16 @@ void create_example_graph_test() {
 }
 
 void create_graph_test() {
-  // Test de création d'un graphe hexagonal
-  printf("\n=== Test du graphe hexagonal ===\n");
-  graph_t *hexagonal = graph_create_hexagonal(2);
-  print_graph_info(hexagonal);
+  // Test de création d'un graphe triangular
+  printf("\n=== Test du graphe triangular ===\n");
+  struct graph_t *triangular = graph_create_triangular(2);
+  print_graph_info(triangular);
 
   // Afficher la matrice d'adjacence complète
-  printf("\n=== Matrice d'adjacence du graphe hexagonal ===\n");
-  print_adjacency_matrix(hexagonal);
+  printf("\n=== Matrice d'adjacence du graphe triangular ===\n");
+  print_adjacency_matrix(triangular);
 
-  graph_destroy(hexagonal);
+  graph_destroy(triangular);
 }
 
 /**
@@ -57,7 +57,7 @@ void create_graph_test() {
 int main() {
   // Test avec le graphe de l'exemple
   printf("=== Test du graphe de l'exemple ===\n");
-  graph_t *example = create_example_graph();
+  struct graph_t *example = create_example_graph();
   print_graph_info(example);
 
   printf("\n=== Matrice d'adjacence du graphe de l'exemple ===\n");
@@ -65,26 +65,26 @@ int main() {
 
   graph_destroy(example);
 
-  // Test de création d'un graphe hexagonal
-  printf("\n=== Test du graphe hexagonal ===\n");
-  graph_t *hexagonal = graph_create_hexagonal(2);
-  print_graph_info(hexagonal);
+  // Test de création d'un graphe triangular
+  printf("\n=== Test du graphe triangular ===\n");
+  struct graph_t *triangular = graph_create_triangular(2);
+  print_graph_info(triangular);
 
   // Afficher la matrice d'adjacence complète
   printf("\n=== Matrice d'adjacence du graphe triangulaire ===\n");
-  print_adjacency_matrix(hexagonal);
+  print_adjacency_matrix(triangular);
 
-  graph_destroy(hexagonal);
+  graph_destroy(triangular);
 
   // Test de création d'un graphe cyclique
   printf("\n=== Test du graphe cyclique ===\n");
-  graph_t *cyclic = graph_create_cyclic(5);
+  struct graph_t *cyclic = graph_create_cyclic(5);
   print_graph_info(cyclic);
   graph_destroy(cyclic);
 
   // Test de création d'un graphe troué
   printf("\n=== Test du graphe troué ===\n");
-  graph_t *holed = graph_create_holed(6);
+  struct graph_t *holed = graph_create_holed(6);
   print_graph_info(holed);
   graph_destroy(holed);
 
