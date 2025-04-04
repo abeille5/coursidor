@@ -52,7 +52,7 @@ test: alltests
 
 install: server client test
 	@echo "Installing..."
-	@mv server *.so alltests graph install
+	@mv server *.so alltests install
 
 clean:
 	@echo "Cleaning up..."
