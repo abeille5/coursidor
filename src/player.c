@@ -214,13 +214,13 @@ unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int* h,
   return min;
 }
 
-void release(unsigned int x, unsigned int j, unsigned int length,
+void release(unsigned int x, unsigned int y, unsigned int length,
              unsigned int *d, unsigned int *parent, unsigned int *couleur) {
-  if (cmp_length(length, d[j])) {
-    d[j] = length;
-    parent[j] = x;
+  if (cmp_length(length + d[x], d[y])) {
+    d[y] = length;
+    parent[y] = x;
   }
-  couleur[x] = GRIS;
+  couleur[y] = GRIS;
 }
 
 unsigned int direction(vertex_t a, vertex_t b) {

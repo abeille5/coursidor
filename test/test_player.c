@@ -80,7 +80,42 @@ void extractMin_test() {
   free(h);
 };
 
-void release_test() {};
+void release_test() {
+  unsigned int* d = malloc(5*sizeof(unsigned int));
+  unsigned int* parent = malloc(5*sizeof(unsigned int));
+  unsigned int* couleur = malloc(5*sizeof(unsigned int));
+
+  d[0] = 1;
+  d[1] = 2;
+  d[2] = 1;
+  d[3] = 4;
+  d[4] = 1;
+
+  parent[0] = 0;
+  parent[1] = 2;
+  parent[2] = 3;
+  parent[3] = 1;
+  parent[4] = 3;
+
+  couleur[0] = 2;
+  couleur[1] = 2;
+  couleur[2] = 0;
+  couleur[3] = 0;
+  couleur[4] = 1;
+
+  release(4, 3, 2, d, parent, couleur);
+
+  assert(couleur[3] = 1);
+
+  assert(parent[3] = 4);
+
+  assert(d[4] = 1);
+  assert(d[3] = 3);
+
+  free(d);
+  free(parent);
+  free(couleur);
+};
 
 void A_star_test() {
 
