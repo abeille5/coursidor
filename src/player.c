@@ -114,9 +114,48 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   UNUSED(position_opponent);
 }
 
+int dot_product(int ax, int ay, int bx, int by) {
+    return ax * bx + ay * by;
+}
+
+unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
+    unsigned int count;
+    unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count);
+    if (neighbors == NULL || count == 0) {
+        return start; 
+    }
+    hexa_pos start_pos = index_to_hex[start];
+    hexa_pos dest_pos = index_to_hex[dest];
+    // Vecteur direction 
+    int vq = dest_pos.q - start_pos.q;
+    int vr = dest_pos.r - start_pos.r;
+    
+    double best_dot = -1e9;
+    unsigned int close_neighbor = neighbors[0]; // par défaut
+    
+    for (unsigned int i = 0; i < count; i++) {
+        unsigned int neighbor = neighbors[i];
+        hexa_pos neigh_pos = index_to_hex[neighbor];
+        int nvq = neigh_pos.q - start_pos.q;
+        int nvr = neigh_pos.r - start_pos.r;
+        // Calcul du produit scalaire
+        int dot = dot_product(vq, vr, nvq, nvr);
+        
+        if (dot > best_dot) {
+            best_dot = dot;
+            close_neighbor = neighbor;
+        }
+    }
+    free(neighbors);
+    return close_neighbor;
+}
+
 struct move_t play(const struct move_t previous_move) {
   
   assert(previous_move.c == color_opponent);
+
+  struct hexa_pos * index_to_hex = malloc(n*sizeof(struct hexa_pos*)); // TO BE FREE 11
+  build_index_to_hex_table(index_to_hex, n);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
@@ -158,16 +197,26 @@ struct move_t play(const struct move_t previous_move) {
 
   // Si le joueur adverse est plus proche de son objectif que nous, on place un mur
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
-    //edge_t w[2] = {...};
-    //place_wall(w);
-    //struct move_t next_move = {.c = color_player, .t = 1, .m = NULL, .e = w};
-    //return next_move;
+    unsigned int close_neighbor = get_close_neighbor(position_opponent, next_vertice_opponent);
+    edge_t w1 = {position_opponent, close_neighbor};
+    edge_t w2 = {position_opponent, close_neighbor + 1} // A MODIFIER peut poser plein de pb
+    edge_t w[2] = {w1, w2};
+    bool success_wall1 = graph_remove_edge(graph_player, w1[0], w1[1]);
+    bool success_wall2 = graph_remove_edge(graph_player, w2[0], w2[1]);
+    if (!success_wall1 || !success_wall2) {
+      return NULL;
+    }
+    struct move_t next_move = {.c = color_player, .t = 1, .m = 0, .e = w}; // .m est en réalité non défini
+    return next_move;
   }
   // Sinon on avance
   else {
     position_player = next_vertice_player;
-    //struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = NULL}
-    //return next_move;
+    edge_t w1 = {0, 0};
+    edge_t w2 = {0, 0}
+    edge_t w[2] = {w1, w2};
+    struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = w} // .e est en réalité non défini
+    return next_move;
   }
   /*
   struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
