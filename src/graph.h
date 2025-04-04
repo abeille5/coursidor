@@ -20,6 +20,7 @@ enum dir_t {
   FIRST_DIR = NW,
   LAST_DIR = W,
   NUM_DIRS = 6,
+  WALL_DIR = 7,
 };
 
 /* A function to determine the opposite direction of a direction `d` */
@@ -27,8 +28,13 @@ static inline enum dir_t opposite_dir(enum dir_t d) {
   return (d == 0) ? 0 : (d >= 4) ? (d - 3) : (d + 3);
 }
 
+/* A function to determine the next dir in the counterclockwise order */
+static inline enum dir_t next_dir(enum dir_t d) {
+  return (d == 0) ? 0 : (d == 1) ? LAST_DIR : (d - 1);
+}
+
 /* The different types of graphs on which the game is played */
-enum graph_type_t { TRIANGULAR = 0 };
+enum graph_type_t { TRIANGULAR = 0, CYCLIC = 1, HOLEY = 2 };
 
 /* The representation of a graph */
 struct graph_t {
