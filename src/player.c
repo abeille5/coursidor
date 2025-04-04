@@ -4,11 +4,50 @@
 
 #define UNUSED(x) (void)(x)
 
+typedef struct {
+  int q;
+  int r;
+} hexa_pos;
+
 static struct graph_t graph_player;
-static unsigned int position_player;
-static unsigned int position_opponent;
+static hexa_pos position_player;
+static hexa_pos position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
+
+
+void build_index_to_hex_table(hexa_pos *table, int m) {
+  unsigned int idx = 0;
+  // On part du centre et on ajoute les sommets avec les coordonnées en faisant des spirales autour du centre
+  for (int radius = 0; radius < m; radius++) {
+    int q = 0, r = -radius;
+    const int dq[6] = {1, 1, 0, -1, -1, 0};
+    const int dr[6] = {0, 1, 1, 0, -1, -1};
+
+    for (int dir = 0; dir < 6; dir++) {
+      for (int step = 0; step < radius; step++) {
+        if (idx >= graph_player.num_vertices) return;
+        table[idx].q = q;
+        table[idx].r = r;
+        q += dq[dir];
+        r += dr[dir];
+        idx++;
+      }
+    }
+  }
+  // On ajoute le centre
+  if (idx < graph_player.num_vertices) {
+    table[idx].q = 0;
+    table[idx].r = 0;
+  }
+}
+
+
+// Pour utiliser : 
+// hexa_pos *index_to_hex = malloc(num_vertices * sizeof(hexa_pos));
+// hex_pos pos_i = index_to_hex[i] pour récupérer les coordonnées du sommet i
+
+
 
 char const *get_player_name() { return "Jean"; }
 
@@ -169,6 +208,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
   // On rempli l'information dans des pointeurs
 }
 
+/*
 unsigned int **dijkstra(unsigned int start, unsigned int *objectives,
                         unsigned int nb_objectives) {
   // Renvoie un tableau de la forme
@@ -217,4 +257,4 @@ unsigned int **dijkstra(unsigned int start, unsigned int *objectives,
   free(parent); // FREE 4
   free(noir);   // FREE 5
   return ways;
-}
+}*/
