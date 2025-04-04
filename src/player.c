@@ -280,11 +280,10 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
   // On rempli l'information dans des pointeurs
 }
 
-/*
-unsigned int **dijkstra(unsigned int start, unsigned int *objectives,
-                        unsigned int nb_objectives) {
+
+unsigned int **A_star(unsigned int start, unsigned int end) {
   // Renvoie un tableau de la forme
-  //  [longueur d'un tableau, start, ..., end]
+  //  [longueur du tableau, start, ..., end]
 
   unsigned int *d = calloc(
       graph_player.num_vertices,
@@ -293,40 +292,41 @@ unsigned int **dijkstra(unsigned int start, unsigned int *objectives,
       calloc(graph_player.num_vertices,
              sizeof(vertex_t)); // le nombre de sommets représente l'absence de
                                 // parent | TO BE FREE 4
-  vertex_t *noir =
+  hexa_pos ** h = malloc(graph_player.num_vertices*sizeof(hexa_pos*)); // TO BE FREE 5
+  for (int i = 0; i < graph_player.num_vertices; i++){h[i] = malloc(graph_player.num_vertices*sizeof(hexa_pos));} // TO BE FREE 6
+  vertex_t *couleur =
       calloc(graph_player.num_vertices,
-             sizeof(vertex_t)); // 0 signifie que le sommet est dans l'ensemble
-                                // nonNoir | TO BE FREE 5
+             sizeof(vertex_t)); // 0 -> le sommet n'a pas de couleur
+                                // 1 -> le sommet est noir
+                                // 2 -> le sommet est gris | TO BE FREE 7
   for (unsigned int i = 0; i < graph_player.num_vertices; i++) {
     unsigned int x = extractMin(noir, d, graph_player.num_vertices);
     unsigned int *dist =
         malloc(sizeof(unsigned int) *
-               10); // tableau des distances des sommets | TO BE FREE 6
-    vertex_t *vertices = malloc(sizeof(vertex_t) * 10); // TO BE FREE 7
+               10); // tableau des distances des sommets | TO BE FREE 8
+    vertex_t *vertices = malloc(sizeof(vertex_t) * 10); // TO BE FREE 9
     outgoing_edge_list(
         direction(position_player, x), x, vertices,
         dist); // Récupération des arcs allant vers les sommets possibles
     for (unsigned int j = 0; j < 10; j++)
-      release(x, vertices[j], dist[j], d, parent, noir);
-    free(dist);     // FREE 6
-    free(vertices); // FREE 7
+      release(x, vertices[j], dist[j], d, parent, couleur, );
+    free(dist);     // FREE 8
+    free(vertices); // FREE 9
   }
-  unsigned int **ways =
-      malloc(sizeof(unsigned int *) * nb_objectives); // TO BE FREE 8
-  for (vertex_t k = 0; k < nb_objectives; k++) {
     vertex_t *way =
-        malloc(sizeof(vertex_t) * graph_player.num_vertices); // TO BE FREE 9
+        malloc(sizeof(vertex_t) * graph_player.num_vertices); // TO BE FREE 10
     way[0] = 0;
-    way[1] = objectives[k];
-    while (objectives[k] != start) {
+    way[1] = end;
+    while (end != start) {
       way[0] += 1;
-      objectives[k] = parent[objectives[k]];
-    }
+      end = parent[end];
     ways[k] = way;
     free(way);
-  }
-  free(d);      // FREE 3
-  free(parent); // FREE 4
-  free(noir);   // FREE 5
-  return ways;
-}*/
+    }
+    free(d);      // FREE 3
+    free(parent); // FREE 4
+    free(couleur);   // FREE 5
+    for (int i = 0; i < graph_player.num_vertices ; i++){free(h[i]);} // FREE 6
+    free(h); // FREE 5
+    return ways;
+}
