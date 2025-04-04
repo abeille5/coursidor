@@ -10,3 +10,4 @@ install/*
 graph
 *.gch
 .gdb_history
+alltests
