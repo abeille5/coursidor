@@ -7,12 +7,12 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build install exec
 
-build: server client graph
+build: graph server client 
 	@echo "Building all components..."
 
-server: src/server.c src/player.h src/move.h src/graph.h
+server: src/server.c gen_graph.o src/player.h src/move.h
 	@echo "Compiling server..."
-	@gcc $(CFLAGS) $< -o $@ $(LDFLAGS)
+	@gcc $(CFLAGS) $< gen_graph.o -o $@ $(LDFLAGS)
 
 player2.o: src/player.c src/player2.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
@@ -52,7 +52,7 @@ test: alltests
 
 install: server client test
 	@echo "Installing..."
-	@mv server *.so alltests install
+	@mv server *.so alltests graph install
 
 clean:
 	@echo "Cleaning up..."
