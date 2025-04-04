@@ -10,10 +10,6 @@
 #define INF 1000000
 #endif // INF
 
-typedef struct {
-  int q;
-  int r;
-} hexa_pos;
 
 enum couleur_t {
   EMPTY=0,
@@ -34,7 +30,7 @@ static unsigned int * visited_objective_oppponent;
 int min(int a, int b) { return a < b ? a : b; }
 int max(int a, int b) { return a > b ? a : b; }
 
-void build_index_to_hex_table(hexa_pos *table, int m) {
+void build_index_to_hex_table(struct hexa_pos *table, int m) {
   unsigned int idx = 0;
 
   // Parcours ligne par ligne selon q (axe horizontal)
@@ -56,11 +52,11 @@ void build_index_to_hex_table(hexa_pos *table, int m) {
 
 
 // Pour utiliser : 
-// hexa_pos *index_to_hex = malloc(num_vertices * sizeof(hexa_pos));
+// struct hexa_pos *index_to_hex = malloc(num_vertices * sizeof(struct hexa_pos));
 // build_index_to_hex_table(table, m) {
 // hex_pos pos_i = index_to_hex[i] pour récupérer les coordonnées du sommet i
 
-int hexagonal_distance(int i, int j, hexa_pos *index_to_hex)
+int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex)
 {
   int qi = index_to_hex[i].q;
   int ri = index_to_hex[i].r;
@@ -77,7 +73,7 @@ int hexagonal_distance(int i, int j, hexa_pos *index_to_hex)
   }
 }
 
-void fill_heuristique(unsigned int * heuristique, unsigned int n, hexa_pos *index_to_hex) {
+void fill_heuristique(unsigned int * heuristique, unsigned int n, struct hexa_pos *index_to_hex) {
   int m = graph_player.num_vertices;
   for (int i = 0; i<m; i++) {
       heuristique[i] = hexagonal_distance(i, n, index_to_hex);
@@ -120,11 +116,11 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 
 struct move_t play(const struct move_t previous_move) {
   
-  assert(previous_move.player_color_t == color_opponent);
+  assert(previous_move.c == color_opponent);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
-      place_wall(previous_move.e);
+      //place_wall(previous_move.e);
   }
   else if (previous_move.t == 2) {
     //change the position_opponent
@@ -134,28 +130,28 @@ struct move_t play(const struct move_t previous_move) {
   unsigned int next_objective_player = graph_player.objectives[0];
   unsigned int next_vertice_player = position_player;
   unsigned int * result_A_star = A_star(position_player, graph_player.objectives[0]);
-  int min_dist_next_objective_player = result_A_star[2];
+  unsigned int min_dist_next_objective_player = result_A_star[2];
 
   unsigned int next_objective_opponent = graph_player.objectives[0];
-  unsigned int next_vertice_oppopnent = position_opponent;
-  unsigned int * result_A_star = A_star(position_opponent, graph_player.objectives[0]);
-  int min_dist_next_objective_opponent = result_A_star[2];
+  unsigned int next_vertice_opponent = position_opponent;
+  result_A_star = A_star(position_opponent, graph_player.objectives[0]);
+  unsigned int min_dist_next_objective_opponent = result_A_star[2];
 
-  for (int i = 0; i<graph_player<num_objectives; i++) {
+  for (unsigned int i = 0; i<graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
       result_A_star = A_star(position_player, graph_player.objectives[i]);
-      if (result_A_star[0] < min_dist_next_vertice_player) {
+      if (result_A_star[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star[0];
         next_vertice_player = result_A_star[result_A_star[0]-1];
-        next_objective_player = objectives[i];
+        next_objective_player = graph_player.objectives[i];
       }
     }
     if (!visited_objective_oppponent[i]) {
-      result_A_star = A_star(position_opponent, graph_player.objectives[i])
-      if (result_A_star[0] < min_dist_next_vertice_opponent) {
+      result_A_star = A_star(position_opponent, graph_player.objectives[i]);
+      if (result_A_star[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star[0];
-        next_vertice_oppopnent = result_A_star[result_A_star[0]-1];
-        next_objective_opponent = objectives[i];
+        next_vertice_opponent = result_A_star[result_A_star[0]-1];
+        next_objective_opponent = graph_player.objectives[i];
       }
     }
   }
@@ -164,14 +160,14 @@ struct move_t play(const struct move_t previous_move) {
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
     //edge_t w[2] = {...};
     //place_wall(w);
-    struct move_t next_move = {.c = color_player, .t = 1, .m = NULL, .e = w};
-    return next_move;
+    //struct move_t next_move = {.c = color_player, .t = 1, .m = NULL, .e = w};
+    //return next_move;
   }
   // Sinon on avance
   else {
     position_player = next_vertice_player;
-    struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = NULL}
-    return next_move;
+    //struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = NULL}
+    //return next_move;
   }
   /*
   struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
@@ -315,7 +311,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   d[start] = 0;
   vertex_t *parent = calloc(n,sizeof(vertex_t)); // le nombre de sommets représente l'absence de
                                 // parent | TO BE FREE 4
-  hexa_pos * h_pos = malloc(n*sizeof(hexa_pos*)); // TO BE FREE 5
+  struct hexa_pos * h_pos = malloc(n*sizeof(struct hexa_pos*)); // TO BE FREE 5
   build_index_to_hex_table(h_pos, n);
   unsigned int* h = malloc(sizeof(unsigned int)*n); // TO BE FREE 6
   fill_heuristique(h, n, h_pos);

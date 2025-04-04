@@ -5,16 +5,16 @@
 #include "move.h"
 
 
-typedef struct hexa_pos{
+struct hexa_pos{
   int q;
   int r;
-} hexa_pos;
+};
 
-void build_index_to_hex_table(hexa_pos *table, int m);
+void build_index_to_hex_table(struct hexa_pos *table, int m);
 
-int hexagonal_distance(int i, int j, hexa_pos *index_to_hex);
+int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex);
 
-void fill_heuristique(unsigned int * heuristique, unsigned int n, hexa_pos *index_to_hex);
+void fill_heuristique(unsigned int * heuristique, unsigned int n, struct hexa_pos *index_to_hex);
 
 int cmp_length(unsigned int d1, unsigned int d2);
 
