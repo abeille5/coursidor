@@ -147,8 +147,8 @@ struct move_t play(const struct move_t previous_move) {
 
   // Si le joueur adverse est plus proche de son objectif que nous, on place un mur
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
-    edge_t w[2] = {...};
-    place_wall(w);
+    //edge_t w[2] = {...};
+    //place_wall(w);
     struct move_t next_move = {.c = color_player, .t = 1, .m = NULL, .e = w};
     return next_move;
   }
@@ -166,10 +166,10 @@ struct move_t play(const struct move_t previous_move) {
     m.c = 0;
   return m;*/
 }
-
+/*
 void place_wall(struct edge_t e[2]) {
   // à compléter
-};
+};*/
 
 
 void finalize() {

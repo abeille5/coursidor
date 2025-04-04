@@ -30,7 +30,7 @@ void dispTab(unsigned int* tab, int n){
     printf("%d ", tab[i]);
   printf("\n");
 }
-
+/
 void extractMin_test() {
   unsigned int *noir = malloc(10 * sizeof(unsigned int));
   unsigned int *d = malloc(10 * sizeof(unsigned int));
