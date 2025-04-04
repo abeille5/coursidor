@@ -141,19 +141,19 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
   // Ajout des arêtes pour la moitié du bas du pavage
   for (unsigned int row = m; row < num_row; row++) {
-    for (unsigned int col = 0; col < m + num_row - row; col++) {
+    for (unsigned int col = 0; col < m + num_row - row - 1; col++) {
       unsigned int current = vertex++;
 
       // Arête horizontale (vers l'est)
-      if (col < m + num_row - row - 1) {
+      if (col < m + num_row - row - 2) {
         graph_add_edge(graph, current, current + 1, E);
       }
 
       // Arête diagonale (vers le nord-est)
-      graph_add_edge(graph, current, current - (m + num_row - row), NE);
+      graph_add_edge(graph, current, current - (m + num_row - row) + 1, NE);
 
       // Arête diagonale (vers le nord-ouest)
-      graph_add_edge(graph, current, current - (m + num_row - row) - 1, NW);
+      graph_add_edge(graph, current, current - (m + num_row - row), NW);
     }
   }
 
@@ -287,7 +287,7 @@ void print_adjacency_matrix(struct graph_t *graph) {
          graph->num_vertices);
 
   // Afficher les indices des colonnes
-  printf("   ");
+  printf("    ");
   for (unsigned int j = 0; j < graph->num_vertices; j++) {
     printf("%2u ", j);
   }
