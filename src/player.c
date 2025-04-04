@@ -253,23 +253,22 @@ int cmp_length(unsigned int d1, unsigned int d2) {
 unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int* h, int n) {
   // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans le tableau noir
   unsigned int min = 0;
-  while (couleur[min] != 2)
+  while (couleur[min] != GRIS)
     min += 1;
   for (unsigned int i = min; (int)i < n; i++) {
-    if (couleur[i] == 2 && cmp_length(d[i] + h[i], d[min] + h[min]))
+    if (couleur[i] == GRIS && cmp_length(d[i] + h[i], d[min] + h[min]))
       min = i;
   }
-  couleur[min] = 1;
   return min;
 }
 
-void release(unsigned int x, unsigned int j, unsigned int length,
+void release(unsigned int x, unsigned int y, unsigned int length,
              unsigned int *d, unsigned int *parent, unsigned int *couleur) {
-  if (cmp_length(length, d[j])) {
-    d[j] = length;
-    parent[j] = x;
+  if (cmp_length(length + d[x], d[y])) {
+    d[y] = length;
+    parent[y] = x;
   }
-  couleur[x] = GRIS;
+  couleur[y] = GRIS;
 }
 
 unsigned int direction(vertex_t a, vertex_t b) {
@@ -340,7 +339,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
   // On rempli l'information dans des pointeurs
 }
 
-int is_empty(unsigned int* couleur, unsigned int c, int n){
+int is_empty_color(unsigned int* couleur, unsigned int c, int n){
   for (int i = 0; i < n ;i++){
     if (couleur[i] == c)
       return 0;
@@ -371,7 +370,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
                                 // 2 -> le sommet est gris | TO BE FREE 7
   couleur[start] = GRIS;
   while (1) {
-    if (is_empty(couleur, GRIS, n))
+    if (is_empty_color(couleur, GRIS, n))
 	break;
     unsigned int x = extractMin(couleur, d, h, n);
     if (x==end)

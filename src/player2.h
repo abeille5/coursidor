@@ -32,4 +32,6 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
 
 unsigned int *A_star(unsigned int start, unsigned int end);
 
+int is_empty_color(unsigned int* couleur, unsigned int c, int n);
+
 #endif // _CORS_PLAYER2_H_
