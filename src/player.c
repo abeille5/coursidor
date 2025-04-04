@@ -1,6 +1,7 @@
 #include "player.h"
 #include "player2.h"
 #include <assert.h>
+#include <stdlib.h>
 
 #define UNUSED(x) (void)(x)
 
@@ -45,7 +46,34 @@ void build_index_to_hex_table(hexa_pos *table, int m) {
 
 // Pour utiliser : 
 // hexa_pos *index_to_hex = malloc(num_vertices * sizeof(hexa_pos));
+// build_index_to_hex_table(table, m) {
 // hex_pos pos_i = index_to_hex[i] pour récupérer les coordonnées du sommet i
+
+int hexagonal_distance(int i, int j, hexa_pos *index_to_hex)
+{
+  int qi = index_to_hex[i].q;
+  int ri = index_to_hex[i].r;
+  int qj = index_to_hex[j].q;
+  int rj = index_to_hex[j].r;
+  if (abs(qi-qj) > abs(ri-rj) && abs(qi-qj) > abs((qi+ri)-(qj+rj))) {
+    return abs(qi-qj);
+  }
+  else if (abs(ri-rj) > abs(qi-qj) && abs(ri-rj) > abs((qi+ri)-(qj+rj))) {
+    return abs(ri-rj);
+  }
+  else {
+    return abs((qi+ri)-(qj+rj));
+  }
+}
+
+void fill_heuristique(int ** heuristique, hexa_pos *index_to_hex) {
+  int m = graph_player.num_vertices;
+  for (int i = 0; i<m; i++) {
+    for (int j = 0; j<m; j++) {
+      heuristique[i][j] = hexagonal_distance(i,j, index_to_hex);
+    }
+  }
+}
 
 
 
