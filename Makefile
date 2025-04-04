@@ -24,13 +24,13 @@ gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
 test_graph.o: test/test_graph.c src/gen_graph.h
-	@gcc $(CFLAGS) -c $< -o $@
+	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_player.o: test/test_player.c src/player2.h
-	@gcc $(CFLAGS) -c $< -o $@
+	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_main.o: test/test_main.c
-	@gcc $(CFLAGS) -c $< -o $@
+	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
@@ -61,7 +61,7 @@ install: server client test
 clean:
 	@echo "Cleaning up..."
 	@rm -f *~ src/*~ test/*~ 
-	@rm -f *.o install/* alltests *.so server graph *.png *.dot
+	@rm -f *.o install/* alltests *.so server graph *.png *.dot *.gcno
 	@find . -name "*.gch" -exec rm -f {} \;
 
 .PHONY: all build server client install test clean graph exec alltests
