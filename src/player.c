@@ -2,6 +2,7 @@
 #include "player2.h"
 #include <assert.h>
 #include <stdlib.h>
+#include "gen_graph.h"
 
 #define UNUSED(x) (void)(x)
 
@@ -77,11 +78,14 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   graph_player.num_vertices = graph->num_vertices;
   graph_player.num_edges = graph->num_edges;
   graph_player.num_objectives = graph->num_objectives;
-  graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices,
-                                           (size_t)graph->num_vertices);
+  graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices,(size_t)graph->num_vertices);
+  
+  graph_ensure_csr_format(&graph_player);
 
   int verif_copy_graphe = gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
   assert(verif_copy_graphe == 0);
+
+
 
   for (unsigned int i = 0; i < NUM_PLAYERS; i++) {
     graph_player.start[i] = graph->start[i];

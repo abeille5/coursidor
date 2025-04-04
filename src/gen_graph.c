@@ -1,6 +1,9 @@
 #include "gen_graph.h"
 #include <string.h>
 
+
+
+
 // Création d'un graphe vide
 struct graph_t *graph_create(unsigned int num_vertices) {
   struct graph_t *graph = malloc(sizeof(struct graph_t));
@@ -119,10 +122,10 @@ struct graph_t *graph_create_triangular(unsigned int m) {
       }
 
       // Arête diagonale (vers le sud-est)
-      graph_add_edge(graph, current, current + m + 1, SE);
+      graph_add_edge(graph, current, current + m + row + 1, SE);
 
       // Arête diagonale (vers le sud-ouest)
-      graph_add_edge(graph, current, current + m, SW);
+      graph_add_edge(graph, current, current + m + row, SW);
     }
   }
 
@@ -137,20 +140,20 @@ struct graph_t *graph_create_triangular(unsigned int m) {
   }
 
   // Ajout des arêtes pour la moitié du bas du pavage
-  for (unsigned int row = m - 1; row < num_row; row++) {
-    for (unsigned int col = 0; col < m + num_row - row; col++) {
+  for (unsigned int row = m; row < num_row; row++) {
+    for (unsigned int col = 0; col < m + num_row - row - 1; col++) {
       unsigned int current = vertex++;
 
       // Arête horizontale (vers l'est)
-      if (col < 3 * m - 2 - row - 1) {
+      if (col < m + num_row - row - 2) {
         graph_add_edge(graph, current, current + 1, E);
       }
 
       // Arête diagonale (vers le nord-est)
-      graph_add_edge(graph, current, current - m, NE);
+      graph_add_edge(graph, current, current - (m + num_row - row) + 1, NE);
 
       // Arête diagonale (vers le nord-ouest)
-      graph_add_edge(graph, current, current - m - 1, NW);
+      graph_add_edge(graph, current, current - (m + num_row - row), NW);
     }
   }
 
@@ -284,7 +287,7 @@ void print_adjacency_matrix(struct graph_t *graph) {
          graph->num_vertices);
 
   // Afficher les indices des colonnes
-  printf("   ");
+  printf("    ");
   for (unsigned int j = 0; j < graph->num_vertices; j++) {
     printf("%2u ", j);
   }

@@ -1,6 +1,43 @@
 #include "../src/gen_graph.h"
 #include <stdio.h>
 
+
+
+void export_graph_to_dot(struct graph_t* graph, const char* filename) {
+  FILE* f = fopen(filename, "w");
+  if (!f) return;
+
+  // Header du fichier DOT
+  fprintf(f, "digraph G {\n");
+  fprintf(f, "  node [shape=circle];\n");
+  
+  // Pour chaque sommet
+  for (size_t i = 0; i < graph->num_vertices; i++) {
+      // Parcours des arêtes sortantes
+      for (size_t j = 0; j < graph->num_vertices; j++) {
+          unsigned int val = gsl_spmatrix_uint_get(graph->t, i, j);
+          if (val > 0) {
+              // Définir la couleur selon la direction
+              const char* color;
+              switch(val) {
+                  case E:  color = "blue";    break; // Est
+                  case SE: color = "green";   break; // Sud-Est
+                  case SW: color = "red";     break; // Sud-Ouest
+                  case W:  color = "orange";  break; // Ouest
+                  case NW: color = "purple";  break; // Nord-Ouest
+                  case NE: color = "brown";   break; // Nord-Est
+                  default: color = "black";   break;
+              }
+              fprintf(f, "  %zu -> %zu [color=\"%s\",label=\"%u\"];\n", 
+                      i, j, color, val);
+          }
+      }
+  }
+  fprintf(f, "}\n");
+  fclose(f);
+}
+
+
 // Création d'un graphe correspondant exactement à l'exemple du sujet
 struct graph_t *create_example_graph() {
   struct graph_t *graph = graph_create(4);
@@ -49,8 +86,12 @@ void create_graph_test() {
   printf("\n=== Matrice d'adjacence du graphe triangular ===\n");
   print_adjacency_matrix(triangular);
 
+  export_graph_to_dot(triangular, "graph.dot");
+
+  system("dot -Tpng graph.dot -o graph.png");
   graph_destroy(triangular);
 }
+
 
 /**
 #ifdef TEST_GRAPH_MAIN
