@@ -7,37 +7,36 @@
 
 
 static struct graph_t graph_player;
-static hexa_pos position_player;
-static hexa_pos position_opponent;
+static unsigned int position_player;
+static unsigned int position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
+static unsigned int * visited_objective_player;
+static unsigned int * visited_objective_oppponent;
 
+
+int min(int a, int b) { return a < b ? a : b; }
+int max(int a, int b) { return a > b ? a : b; }
 
 void build_index_to_hex_table(hexa_pos *table, int m) {
   unsigned int idx = 0;
-  // On part du centre et on ajoute les sommets avec les coordonnées en faisant des spirales autour du centre
-  for (int radius = 0; radius < m; radius++) {
-    int q = 0, r = -radius;
-    const int dq[6] = {1, 1, 0, -1, -1, 0};
-    const int dr[6] = {0, 1, 1, 0, -1, -1};
 
-    for (int dir = 0; dir < 6; dir++) {
-      for (int step = 0; step < radius; step++) {
-        if (idx >= graph_player.num_vertices) return;
-        table[idx].q = q;
-        table[idx].r = r;
-        q += dq[dir];
-        r += dr[dir];
-        idx++;
+  // Parcours ligne par ligne selon q (axe horizontal)
+  for (int r = -m + 1; r <= m - 1; r++) {
+    int q_min = max(-m + 1, -r - m + 1);
+    int q_max = min(m - 1, -r + m - 1);
+
+    for (int q = q_min; q <= q_max; q++) {
+      if (idx >= graph_player.num_vertices) {
+        return;
       }
+      table[idx].q = q;
+      table[idx].r = r;
+      idx++;
     }
   }
-  // On ajoute le centre
-  if (idx < graph_player.num_vertices) {
-    table[idx].q = 0;
-    table[idx].r = 0;
-  }
 }
+
 
 
 // Pour utiliser : 
@@ -81,8 +80,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices,
                                            (size_t)graph->num_vertices);
 
-  int verif_copy_graphe =
-      gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
+  int verif_copy_graphe = gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
   assert(verif_copy_graphe == 0);
 
   for (unsigned int i = 0; i < NUM_PLAYERS; i++) {
@@ -102,26 +100,73 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 struct move_t play(const struct move_t previous_move) {
-  /*
+  
   assert(previous_move.player_color_t == color_opponent);
+
   if (previous_move.t == 1) {
-      //place the wall in the graph player
+    //place the wall in the graph player
+      place_wall(previous_move.e);
   }
   else if (previous_move.t == 2) {
-      //change the position_opponent
+    //change the position_opponent
+      position_opponent = previous_move.m;
   }
-  unsigned int * path_player_to_obj =  dijkstra(position_player, )
-  unsigned int * path_opponent_to_obj = dijkstra(position_opponent, )
 
-  return previous_move;
-  */
+  unsigned int next_objective_player = graph_player.objectives[0];
+  unsigned int next_vertice_player = position_player;
+  unsigned int * result_A_star = A_star(position_player, graph_player.objectives[0]);
+  int min_dist_next_objective_player = result_A_star[2];
+
+  unsigned int next_objective_opponent = graph_player.objectives[0];
+  unsigned int next_vertice_oppopnent = position_opponent;
+  unsigned int * result_A_star = A_star(position_opponent, graph_player.objectives[0]);
+  int min_dist_next_objective_opponent = result_A_star[2];
+
+  for (int i = 0; i<graph_player<num_objectives; i++) {
+    if (!visited_objective_player[i]) {
+      result_A_star = A_star(position_player, graph_player.objectives[i]);
+      if (result_A_star[0] < min_dist_next_vertice_player) {
+        min_dist_next_objective_player = result_A_star[0];
+        next_vertice_player = result_A_star[result_A_star[0]-1];
+        next_objective_player = objectives[i];
+      }
+    }
+    if (!visited_objective_oppponent[i]) {
+      result_A_star = A_star(position_opponent, graph_player.objectives[i])
+      if (result_A_star[0] < min_dist_next_vertice_opponent) {
+        min_dist_next_objective_opponent = result_A_star[0];
+        next_vertice_oppopnent = result_A_star[result_A_star[0]-1];
+        next_objective_opponent = objectives[i];
+      }
+    }
+  }
+
+  // Si le joueur adverse est plus proche de son objectif que nous, on place un mur
+  if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
+    edge_t w[2] = {...};
+    place_wall(w);
+    struct move_t next_move = {.c = color_player, .t = 1, .m = NULL, .e = w};
+    return next_move;
+  }
+  // Sinon on avance
+  else {
+    position_player = next_vertice_player;
+    struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = NULL}
+    return next_move;
+  }
+  /*
   struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
   if (previous_move.c == 0)
     m.c = 1;
   else
     m.c = 0;
-  return m;
+  return m;*/
 }
+
+void place_wall(struct edge_t e[2]) {
+  // à compléter
+};
+
 
 void finalize() {
   gsl_spmatrix_uint_free(graph_player.t); // FREED 1
