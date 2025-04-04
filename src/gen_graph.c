@@ -2,8 +2,6 @@
 #include <string.h>
 
 
-
-
 // Création d'un graphe vide
 struct graph_t *graph_create(unsigned int num_vertices) {
   struct graph_t *graph = malloc(sizeof(struct graph_t));
