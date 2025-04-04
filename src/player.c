@@ -5,10 +5,6 @@
 
 #define UNUSED(x) (void)(x)
 
-typedef struct {
-  int q;
-  int r;
-} hexa_pos;
 
 static struct graph_t graph_player;
 static hexa_pos position_player;
@@ -66,12 +62,10 @@ int hexagonal_distance(int i, int j, hexa_pos *index_to_hex)
   }
 }
 
-void fill_heuristique(int ** heuristique, hexa_pos *index_to_hex) {
+void fill_heuristique(unsigned int * heuristique, unsigned int n, hexa_pos *index_to_hex) {
   int m = graph_player.num_vertices;
   for (int i = 0; i<m; i++) {
-    for (int j = 0; j<m; j++) {
-      heuristique[i][j] = hexagonal_distance(i,j, index_to_hex);
-    }
+      heuristique[i] = hexagonal_distance(i, n, index_to_hex);
   }
 }
 
@@ -147,13 +141,13 @@ int cmp_length(unsigned int d1, unsigned int d2) {
     return (d1 < d2);
 }
 
-unsigned int extractMin(unsigned int *noir, unsigned int *d, int n) {
+unsigned int extractMin(unsigned int *noir, unsigned int *d, unsigned int * heuristique, int n) {
   // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans le tableau noir
   unsigned int min = 0;
   while (noir[min] != 0)
     min += 1;
   for (unsigned int i = min; (int)i < n; i++) {
-    if (noir[i] == 0 && cmp_length(d[i], d[min]))
+    if (noir[i] == 0 && cmp_length(d[i]+heuristique[i], d[min]+heuristique[i]))
       min = i;
   }
   noir[min] = 1;

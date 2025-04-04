@@ -4,9 +4,21 @@
 #include "graph.h"
 #include "move.h"
 
+
+typedef struct hexa_pos{
+  int q;
+  int r;
+} hexa_pos;
+
+void build_index_to_hex_table(hexa_pos *table, int m);
+
+int hexagonal_distance(int i, int j, hexa_pos *index_to_hex);
+
+void fill_heuristique(unsigned int * heuristique, unsigned int n, hexa_pos *index_to_hex);
+
 int cmp_length(unsigned int d1, unsigned int d2);
 
-unsigned int extractMin(unsigned int *nonNoir, unsigned int *d, int n);
+unsigned int extractMin(unsigned int *noir, unsigned int *d, unsigned int * heuristique, int n) 
 
 void release(unsigned int x, unsigned int j, unsigned int length,
              unsigned int *d, unsigned int *parent, unsigned int *nonNoir);
