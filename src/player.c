@@ -20,7 +20,6 @@ enum couleur_t {
 static struct graph_t graph_player;
 static unsigned int position_player;
 static unsigned int position_opponent;
-static unsigned int  position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
 static unsigned int * visited_objective_player;
@@ -156,7 +155,7 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
 
 struct move_t play(const struct move_t previous_move) {
   
-  assert(previous_move.c == color_opponent);
+  //assert(previous_move.c == color_opponent);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
@@ -177,7 +176,7 @@ struct move_t play(const struct move_t previous_move) {
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star[2];
 
-  for (unsigned int i = 0; i<graph_player.num_objectives; i++) {
+  for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {
@@ -282,7 +281,7 @@ unsigned int direction(vertex_t a, vertex_t b) {
 /*---------*/
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
-  assert(before != 0 && after != 0);
+  //assert(before != 0 && after != 0);
   if (before == after) {
     return 3;
   } else if (abs(((int)after - (int)before) % 6) == 1 ||

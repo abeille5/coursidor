@@ -4,7 +4,7 @@
 #include "gen_graph.h"
 #include "move.h"
 #include "player.h"
-
+#include <time.h>
 
 void initialize_player(void *handle, unsigned int player_id, struct graph_t *graph) {
     void (*initialize)(unsigned int, struct graph_t*);
@@ -51,11 +51,44 @@ void finalize_player(void *handle) {
     }
 }
 
+int is_game_over(int obj[][4])
+{
+    for (int i=0;i < 2;i++)
+    {
+        int nb=1;
+        for (int j=0;j < 4; j++)
+        {
+            if (obj[i][j] == 0)
+            {
+                nb = 0;
+                break;
+            }
+        }
+        if (nb == 1)
+            return i;
+    }
+    return -1;
+}
+
+int random_player()
+{
+    return rand() % 2;
+}
+
+void * switch_player(void *current, void * p1,void *p2)
+{
+    if (current == p1)
+        return p2;
+    return p1;
+}
+
+
 int main(int argc, char *argv[]) {
     if (argc < 3) {
         fprintf(stderr, "Usage: %s <player1.so> <player2.so>\n", argv[0]);
         return EXIT_FAILURE;
     }
+    srand(time(NULL));
 
     // Load players
     void *player1_handle = dlopen(argv[1], RTLD_LAZY);
@@ -65,25 +98,42 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    int spot[2][4] = { {0, 0, 0, 0}, {0, 0, 0, 0} };
+
+
     // Initialize game graph here
     struct graph_t *graph = graph_create_triangular(2);
     
-    initialize_player(player1_handle, BLACK, graph);
-    initialize_player(player2_handle, WHITE, graph);
 
-
+    int first_player = random_player();
+    void * current_player;
+    if (first_player == 0)
+    {
+        initialize_player(player1_handle, BLACK, graph);
+        initialize_player(player2_handle, WHITE, graph);    
+        current_player = player1_handle;
+    }
+    else
+    {
+        initialize_player(player1_handle, WHITE, graph);
+        initialize_player(player2_handle, BLACK, graph);
+        current_player = player2_handle;
+    }
+    
 
     char const *(*name)() = (char const*(*)()) dlsym(player1_handle, "get_player_name");
     printf("name : %s\n",name());
 
 
-    struct move_t previous_move = { .t = NO_TYPE, .c = NO_COLOR, .m = 0 };
-    struct move_t movetu;
+
+    struct move_t current_move = {.t=NO_TYPE,.c=NO_COLOR};
     int i=0;
     while (i < 5) {
-        movetu = play_move(player1_handle,previous_move);
-        previous_move = movetu;
-        printf("move : %d, type : %d, player : %d\n",movetu.m,movetu.t,movetu.c);
+        current_move = play_move(current_player,current_move);
+        printf("move : %d, type : %d, player : %d\n",current_move.m,current_move.t,current_move.c);
+        if (is_game_over(spot) != -1)
+            break;
+        current_player = switch_player(current_player,player1_handle,player2_handle);
         i++;
     }
 
