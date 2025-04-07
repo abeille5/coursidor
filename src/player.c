@@ -156,11 +156,12 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
 
 struct move_t play(const struct move_t previous_move) {
   
-  assert(previous_move.c == color_opponent);
+  //assert(previous_move.c == color_opponent);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
-      //place_wall(previous_move.e);
+    graph_remove_edge(&graph_player, previous_move.e[0].fr, previous_move.e[0].to);
+    graph_remove_edge(&graph_player, previous_move.e[1].fr, previous_move.e[1].to);
   }
   else if (previous_move.t == 2) {
     //change the position_opponent
@@ -215,18 +216,7 @@ struct move_t play(const struct move_t previous_move) {
     struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = {w1, w2}}; // .e est en réalité non défini
     return next_move;
   }
-  /*
-  struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
-  if (previous_move.c == 0)
-    m.c = 1;
-  else
-    m.c = 0;
-  return m;*/
 }
-/*
-void place_wall(struct edge_t e[2]) {
-  // à compléter
-};*/
 
 
 void finalize() {
@@ -282,7 +272,7 @@ unsigned int direction(vertex_t a, vertex_t b) {
 /*---------*/
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
-  assert(before != 0 && after != 0);
+  //assert(before != 0 && after != 0);
   if (before == after) {
     return 3;
   } else if (abs(((int)after - (int)before) % 6) == 1 ||
