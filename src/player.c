@@ -309,8 +309,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
   int n = 0;
   for (int k = graph_player.t->p[v]; k < graph_player.t->p[v + 1];
        k++) { // Parcours les sommet accessibles depuis v
-    tab[n] =
-        graph_player.t->i[k]; // Tableau représentant les sommets accessibles
+    tab[n] = graph_player.t->i[k]; // Tableau représentant les sommets accessibles
     dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
     n++;
 
@@ -324,7 +323,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
         // Si le mouvement pour atteindre ce sommet est le même que le mouvement
         // utilisé pour atteindre v,
         //  on rajoute le sommet s1 à la liste des sommets accessible
-        if (graph_player.t->data[j] == graph_player.t->data[k]) {
+        if (graph_player.t->data[j] == before) {
           tab[n] = graph_player.t->i[j];
           dist[n] = 2;
           n++;
