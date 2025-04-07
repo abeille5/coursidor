@@ -20,7 +20,6 @@ enum couleur_t {
 static struct graph_t graph_player;
 static unsigned int position_player;
 static unsigned int position_opponent;
-static unsigned int  position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
 static unsigned int * visited_objective_player;
@@ -199,7 +198,7 @@ struct move_t play(const struct move_t previous_move) {
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star[2];
 
-  for (unsigned int i = 0; i<graph_player.num_objectives; i++) {
+  for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {

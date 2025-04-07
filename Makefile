@@ -7,7 +7,7 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 
 all: build install exec
 
-build: graph server client client2
+build: graph server client 
 	@echo "Building all components..."
 
 server: src/server.c gen_graph.o src/player.h src/move.h
@@ -36,9 +36,6 @@ client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
 	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient.so $(LDFLAGS)
 
-client2: player_fpic.o gen_graph.o
-	@echo "Compiling client2..."
-	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient2.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
