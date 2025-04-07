@@ -159,7 +159,8 @@ struct move_t play(const struct move_t previous_move) {
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
-      //place_wall(previous_move.e);
+    graph_remove_edge(&graph_player, previous_move.e[0].fr, previous_move.e[0].to);
+    graph_remove_edge(&graph_player, previous_move.e[1].fr, previous_move.e[1].to);
   }
   else if (previous_move.t == 2) {
     //change the position_opponent
@@ -214,18 +215,7 @@ struct move_t play(const struct move_t previous_move) {
     struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = {w1, w2}}; // .e est en réalité non défini
     return next_move;
   }
-  /*
-  struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
-  if (previous_move.c == 0)
-    m.c = 1;
-  else
-    m.c = 0;
-  return m;*/
 }
-/*
-void place_wall(struct edge_t e[2]) {
-  // à compléter
-};*/
 
 
 void finalize() {
