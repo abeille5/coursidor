@@ -1,8 +1,8 @@
 #include "../src/player.h"
 #include "../src/our_player.h"
 #include <assert.h>
-#include "graph.h"
-#include "gen_graph.h"
+#include "../src/graph.h"
+#include "../src/gen_graph.h"
 
 #ifndef INF
 #define INF 1000000
@@ -136,14 +136,24 @@ void A_star_test() {
   printf("Test %s ", __func__);
 
   struct graph_t* g = graph_create(4);
-
   graph_add_edge(g, 0, 1, 6);
   graph_add_edge(g, 0, 2, 5);
   graph_add_edge(g, 1, 3, 5);
   graph_add_edge(g, 2, 3, 6);
 
-  unsigned int* c = A_star(0, 3);
+  graph_ensure_csr_format(g);
+  
+  initialize(0, g);
+  
+  graph_add_edge(g, 0, 1, 6);
+  graph_add_edge(g, 0, 2, 5);
+  graph_add_edge(g, 1, 3, 5);
+  graph_add_edge(g, 2, 3, 6);
 
+  
+  printf("===== Begin A* ======\n");
+  unsigned int* c = A_star(0, 3);
+  printf("===== End A* ======\n");
   for (unsigned int i = 0; i <= c[0]; i++){
     printf("%u, ", c[i]);
   }
@@ -152,7 +162,7 @@ void A_star_test() {
   assert(c[0] ==  2);
   assert(c[1] == 3);
   
-
+  free(c);
   
 };
 
