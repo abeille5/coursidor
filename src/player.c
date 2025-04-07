@@ -1,5 +1,5 @@
 #include "player.h"
-#include "player2.h"
+#include "our_player.h"
 #include <assert.h>
 #include <stdlib.h>
 #include "gen_graph.h"
@@ -154,6 +154,27 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     return close_neighbor;
 }
 
+void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
+  unsigned int nb_n_v1 = 0;
+  unsigned int nb_n_v2 = 0;
+  unsigned int *n_v1 = graph_get_neighbors(&graph_player, e.fr, &nb_n_v1); // TO BE FREE 13
+  unsigned int *n_v2 = graph_get_neighbors(&graph_player, e.to, &nb_n_v2); // TO BE FREE 14
+  unsigned int count = 0;
+  for (unsigned int i = 0; i<nb_n_v1; i++) {
+    for (unsigned int j = 0; j<nb_n_v2; j++) {
+      if (n_v1[i] == n_v2[j]) {
+        struct edge_t e1 = {e.fr, n_v1[i]};
+        neighbors[count] = e1;
+        struct edge_t e2 = {e.to, n_v1[i]};
+        neighbors[count+1] = e2;
+        count+=2;
+      }
+    }
+  }
+  free(n_v1); // FREE 13
+  free(n_v2); // FREE 14
+}
+
 struct move_t play(const struct move_t previous_move) {
   
   //assert(previous_move.c == color_opponent);
@@ -201,7 +222,9 @@ struct move_t play(const struct move_t previous_move) {
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
     unsigned int close_neighbor = get_close_neighbor(position_opponent, next_vertice_opponent);
     struct edge_t w1 = {position_opponent, close_neighbor};
-    struct edge_t w2 = {position_opponent, close_neighbor + 1}; // A MODIFIER peut poser plein de pb
+    struct edge_t *edge_neighbors = malloc(4*(sizeof(struct edge_t)));
+    get_edge_neighbors(edge_neighbors, w1);
+    struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
     graph_remove_edge(&graph_player, w1.fr, w1.to);
     graph_remove_edge(&graph_player, w2.fr, w2.to);
     

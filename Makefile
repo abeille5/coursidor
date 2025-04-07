@@ -14,7 +14,7 @@ server: src/server.c gen_graph.o src/player.h src/move.h
 	@echo "Compiling server..."
 	@gcc $(CFLAGS) $< gen_graph.o -o $@ $(LDFLAGS)
 
-player2.o: src/player.c src/player2.h src/move.h src/graph.h
+player2.o: src/player.c src/our_player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
@@ -26,7 +26,7 @@ gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 test_graph.o: test/test_graph.c src/gen_graph.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
-test_player.o: test/test_player.c src/player2.h
+test_player.o: test/test_player.c src/our_player.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_main.o: test/test_main.c
