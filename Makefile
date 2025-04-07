@@ -27,7 +27,7 @@ test_graph.o: test/test_graph.c src/gen_graph.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 
-test_player.o: test/test_player.c src/player2.h src/gen_graph.h src/graph.h
+test_player.o: test/test_player.c src/our_player.h src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_main.o: test/test_main.c

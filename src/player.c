@@ -276,8 +276,8 @@ void release(unsigned int x, unsigned int y, unsigned int length,
   if (cmp_length(length + d[x], d[y])) {
     d[y] = length;
     parent[y] = x;
+    couleur[y] = GRIS;
   }
-  couleur[y] = GRIS;
 }
 
 unsigned int direction(vertex_t a, vertex_t b) {
@@ -308,13 +308,10 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
                         unsigned int *dist) {
   int n = 0;
   for (int k = graph_player.t->p[v]; k < graph_player.t->p[v + 1];
-       k++) {
-    fprintf(stderr, "n = %d\n", n);// Parcours les sommet accessibles depuis v
+       k++) { // Parcours les sommet accessibles depuis v
     tab[n] =
         graph_player.t->i[k]; // Tableau représentant les sommets accessibles
-    printf("dist[%d] = %u\n", n, dist[n]);
     dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
-    printf("dist[%d] = %u\n", n, dist[n]);
     n++;
 
     // On regarde si le mouvement d'avant permet de continuer d'avancer à un
@@ -373,12 +370,12 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   //  [longueur du tableau, start, ..., end]
 
   unsigned int n = graph_player.num_vertices;
-  printf("Graph n = %u\n", n);
   unsigned int *d = calloc(n, sizeof(unsigned int)); //TO BE FREE 3
-  for (unsigned int i = 0; i < n; i++){d[i]=INF;printf("%u\n", i);}
+  for (unsigned int i = 0; i < n; i++){d[i]=INF;}
   d[start] = 0;
   vertex_t *parent = calloc(n,sizeof(vertex_t)); // le nombre de sommets représente l'absence de
                                 // parent | TO BE FREE 4
+    for (unsigned int i = 1; i < n; i++){parent[i]=n;}
   struct hexa_pos * h_pos = malloc(n*sizeof(struct hexa_pos*)); // TO BE FREE 5
   build_index_to_hex_table(h_pos, n);
   unsigned int* h = malloc(sizeof(unsigned int)*n); // TO BE FREE 6
@@ -390,10 +387,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
                                 // 2 -> le sommet est gris | TO BE FREE 7
   couleur[start] = GRIS;
   unsigned int x;
-  fprintf(stderr, "BEGIN WHILE LOOP\n");
   while (1) {
-    fprintf(stderr, "Couleur = ");
-    dispTab(couleur, (int)n);
     if (is_empty_color(couleur, GRIS, n))
 	break;
     x = extractMin(couleur, d, h, n);
@@ -404,10 +398,6 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
 
     outgoing_edge_list(direction(position_player, x), x, vertices, dist); // Récupération des arcs allant vers les sommets possibles
-        fprintf(stderr, "dist = ");
-    dispTab(dist, 10);
-        fprintf(stderr, "vertices = ");
-    dispTab(vertices, 10);
     for (unsigned int j = 0; j < 10 && vertices[j]!=INF; j++)
       release(x, vertices[j], dist[j], d, parent, couleur);
     free(dist);     // FREE 8
@@ -415,14 +405,17 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     couleur[x] = NOIR;
   }
   vertex_t *way = malloc(sizeof(vertex_t) * n); // TO BE FREE 10
-    way[0] = 1;
+    way[0] = 0;
     way[1] = end;
     int i = 2;
     while (end != start) {
       way[0] += 1;
-      way[i] = parent[start];
-      start = parent[start];
+      end = parent[end];
+      way[i] = end;
+      i++;
     }
+    way[0] += 1;
+    way[i] = start;
     free(d);      // FREE 3
     free(parent); // FREE 4
     free(couleur);   // FREE 7

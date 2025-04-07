@@ -135,35 +135,28 @@ void release_test() {
 void A_star_test() {
   printf("Test %s ", __func__);
 
-  struct graph_t* g = graph_create(4);
+  struct graph_t* g = graph_create(6);
   graph_add_edge(g, 0, 1, 6);
   graph_add_edge(g, 0, 2, 5);
   graph_add_edge(g, 1, 3, 5);
   graph_add_edge(g, 2, 3, 6);
-
+  graph_add_edge(g, 1, 5, 2);
+  graph_add_edge(g, 3, 4, 1);
+  
   graph_ensure_csr_format(g);
   
   initialize(0, g);
   
-  graph_add_edge(g, 0, 1, 6);
-  graph_add_edge(g, 0, 2, 5);
-  graph_add_edge(g, 1, 3, 5);
-  graph_add_edge(g, 2, 3, 6);
-
+  unsigned int* c = A_star(0, 4);
   
-  printf("===== Begin A* ======\n");
-  unsigned int* c = A_star(0, 3);
-  printf("===== End A* ======\n");
-  for (unsigned int i = 0; i <= c[0]; i++){
-    printf("%u, ", c[i]);
-  }
-  printf("\n");
-  
-  assert(c[0] ==  2);
-  assert(c[1] == 3);
+  assert(c[0] ==  4);
+  assert(c[1] == 4);
+  assert(c[2] == 3);
+  assert(c[3] == 1 || c[3] == 2);
+  assert(c[4] == 0);
   
   free(c);
-  
+  printf("OK\n");
 };
 
 void max_length_move_test() {
