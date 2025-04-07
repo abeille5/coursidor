@@ -93,7 +93,7 @@ int main(int argc, char *argv[]) {
     // Load players
     void *player1_handle = dlopen(argv[1], RTLD_LAZY);
     void *player2_handle = dlopen(argv[2], RTLD_LAZY);
-    if (!player1_handle) {
+    if (!player1_handle || !player2_handle) {
         fprintf(stderr, "Error loading player shared libraries.\n");
         return EXIT_FAILURE;
     }
