@@ -1,5 +1,5 @@
 #include "player.h"
-#include "player2.h"
+#include "our_player.h"
 #include <assert.h>
 #include <stdlib.h>
 #include "gen_graph.h"
@@ -20,7 +20,6 @@ enum couleur_t {
 static struct graph_t graph_player;
 static unsigned int position_player;
 static unsigned int position_opponent;
-static unsigned int  position_opponent;
 static const unsigned int color_player;
 static const unsigned int color_opponent;
 static unsigned int * visited_objective_player;
@@ -154,13 +153,35 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     return close_neighbor;
 }
 
+void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
+  unsigned int nb_n_v1 = 0;
+  unsigned int nb_n_v2 = 0;
+  unsigned int *n_v1 = graph_get_neighbors(&graph_player, e.fr, &nb_n_v1); // TO BE FREE 13
+  unsigned int *n_v2 = graph_get_neighbors(&graph_player, e.to, &nb_n_v2); // TO BE FREE 14
+  unsigned int count = 0;
+  for (unsigned int i = 0; i<nb_n_v1; i++) {
+    for (unsigned int j = 0; j<nb_n_v2; j++) {
+      if (n_v1[i] == n_v2[j]) {
+        struct edge_t e1 = {e.fr, n_v1[i]};
+        neighbors[count] = e1;
+        struct edge_t e2 = {e.to, n_v1[i]};
+        neighbors[count+1] = e2;
+        count+=2;
+      }
+    }
+  }
+  free(n_v1); // FREE 13
+  free(n_v2); // FREE 14
+}
+
 struct move_t play(const struct move_t previous_move) {
   
-  assert(previous_move.c == color_opponent);
+  //assert(previous_move.c == color_opponent);
 
   if (previous_move.t == 1) {
     //place the wall in the graph player
-      //place_wall(previous_move.e);
+    graph_remove_edge(&graph_player, previous_move.e[0].fr, previous_move.e[0].to);
+    graph_remove_edge(&graph_player, previous_move.e[1].fr, previous_move.e[1].to);
   }
   else if (previous_move.t == 2) {
     //change the position_opponent
@@ -177,7 +198,7 @@ struct move_t play(const struct move_t previous_move) {
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star[2];
 
-  for (unsigned int i = 0; i<graph_player.num_objectives; i++) {
+  for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {
@@ -200,7 +221,9 @@ struct move_t play(const struct move_t previous_move) {
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
     unsigned int close_neighbor = get_close_neighbor(position_opponent, next_vertice_opponent);
     struct edge_t w1 = {position_opponent, close_neighbor};
-    struct edge_t w2 = {position_opponent, close_neighbor + 1}; // A MODIFIER peut poser plein de pb
+    struct edge_t *edge_neighbors = malloc(4*(sizeof(struct edge_t)));
+    get_edge_neighbors(edge_neighbors, w1);
+    struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
     graph_remove_edge(&graph_player, w1.fr, w1.to);
     graph_remove_edge(&graph_player, w2.fr, w2.to);
     
@@ -215,18 +238,7 @@ struct move_t play(const struct move_t previous_move) {
     struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = {w1, w2}}; // .e est en réalité non défini
     return next_move;
   }
-  /*
-  struct move_t m = {.m = previous_move.m + 1, .t = previous_move.t};
-  if (previous_move.c == 0)
-    m.c = 1;
-  else
-    m.c = 0;
-  return m;*/
 }
-/*
-void place_wall(struct edge_t e[2]) {
-  // à compléter
-};*/
 
 
 void finalize() {
@@ -282,7 +294,7 @@ unsigned int direction(vertex_t a, vertex_t b) {
 /*---------*/
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
-  assert(before != 0 && after != 0);
+  //assert(before != 0 && after != 0);
   if (before == after) {
     return 3;
   } else if (abs(((int)after - (int)before) % 6) == 1 ||
@@ -297,8 +309,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
   int n = 0;
   for (int k = graph_player.t->p[v]; k < graph_player.t->p[v + 1];
        k++) { // Parcours les sommet accessibles depuis v
-    tab[n] =
-        graph_player.t->i[k]; // Tableau représentant les sommets accessibles
+    tab[n] = graph_player.t->i[k]; // Tableau représentant les sommets accessibles
     dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
     n++;
 
@@ -312,7 +323,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
         // Si le mouvement pour atteindre ce sommet est le même que le mouvement
         // utilisé pour atteindre v,
         //  on rajoute le sommet s1 à la liste des sommets accessible
-        if (graph_player.t->data[j] == graph_player.t->data[k]) {
+        if (graph_player.t->data[j] == before) {
           tab[n] = graph_player.t->i[j];
           dist[n] = 2;
           n++;

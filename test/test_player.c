@@ -1,5 +1,5 @@
 #include "../src/player.h"
-#include "../src/player2.h"
+#include "../src/our_player.h"
 #include <assert.h>
 
 #ifndef INF
