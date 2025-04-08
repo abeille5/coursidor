@@ -20,7 +20,7 @@ player.o: src/player.c src/our_player.h src/move.h src/graph.h
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -I src -c $< -o $@
 
-player_fpic2.o: src/player.c src/player.h src/move.h src/graph.h
+player2_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -I src -c $< -o $@	
 
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
@@ -40,9 +40,9 @@ client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
 	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient.so $(LDFLAGS)
 
-client2: player_fpic2.o gen_graph.o
+client2: player2_fpic.o gen_graph.o
 	@echo "Compiling client2..."
-	@gcc -I. -shared player_fpic2.o gen_graph.o -o libclient2.so $(LDFLAGS)
+	@gcc -I. -shared player2_fpic.o gen_graph.o -o libclient2.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
@@ -68,4 +68,4 @@ clean:
 	@rm -f *.o install/* alltests *.so server graph *.png *.dot *.gcno
 	@find . -name "*.gch" -exec rm -f {} \;
 
-.PHONY: all build server client install test clean graph exec alltests
+.PHONY: all build server client client2 install test clean graph exec alltests
