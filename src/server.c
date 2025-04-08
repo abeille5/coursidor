@@ -124,7 +124,7 @@ int main(int argc, char *argv[]) {
   int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
   // Initialize game graph here
-  struct graph_t *graph = graph_create_triangular(2);
+  struct graph_t *graph = graph_create_triangular(5);
 
   int first_player = random_player();
   void *current_player;
@@ -157,7 +157,7 @@ int main(int argc, char *argv[]) {
 
   // Finalize players
   finalize_player(player1_handle);
-  // finalize_player(player2_handle);
+  finalize_player(player2_handle);
 
   // Clean up
   gsl_spmatrix_uint_free(graph->t);
