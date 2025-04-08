@@ -1,8 +1,8 @@
-#include "../src/player.h"
-#include "../src/our_player.h"
-#include <assert.h>
-#include "../src/graph.h"
 #include "../src/gen_graph.h"
+#include "../src/graph.h"
+#include "../src/our_player.h"
+#include "../src/player.h"
+#include <assert.h>
 
 #ifndef INF
 #define INF 1000000
@@ -56,7 +56,7 @@ void extractMin_test() {
   d[9] = 5;
 
   unsigned int r;
-  
+
   r = extractMin(couleur, d, h, n);
   couleur[r] = 2;
   assert(r == 3 && couleur[3] == 2);
@@ -95,9 +95,9 @@ void extractMin_test() {
 
 void release_test() {
   printf("Test %s ", __func__);
-  unsigned int* d = malloc(5*sizeof(unsigned int));
-  unsigned int* parent = malloc(5*sizeof(unsigned int));
-  unsigned int* couleur = malloc(5*sizeof(unsigned int));
+  unsigned int *d = malloc(5 * sizeof(unsigned int));
+  unsigned int *parent = malloc(5 * sizeof(unsigned int));
+  unsigned int *couleur = malloc(5 * sizeof(unsigned int));
 
   d[0] = 1;
   d[1] = 2;
@@ -135,26 +135,39 @@ void release_test() {
 void A_star_test() {
   printf("Test %s ", __func__);
 
-  struct graph_t* g = graph_create(6);
-  graph_add_edge(g, 0, 1, 6);
-  graph_add_edge(g, 0, 2, 5);
-  graph_add_edge(g, 1, 3, 5);
-  graph_add_edge(g, 2, 3, 6);
-  graph_add_edge(g, 1, 5, 2);
-  graph_add_edge(g, 3, 4, 1);
-  
+  struct graph_t *g = graph_create(6);
+  struct edge_t edge;
+
+  edge = (struct edge_t){0, 1};
+  graph_add_edge(g, edge, 6);
+
+  edge = (struct edge_t){0, 2};
+  graph_add_edge(g, edge, 5);
+
+  edge = (struct edge_t){1, 3};
+  graph_add_edge(g, edge, 5);
+
+  edge = (struct edge_t){2, 3};
+  graph_add_edge(g, edge, 6);
+
+  edge = (struct edge_t){1, 5};
+  graph_add_edge(g, edge, 2);
+
+  edge = (struct edge_t){3, 4};
+  graph_add_edge(g, edge, 1);
+
   graph_ensure_csr_format(g);
-  
+
   initialize(0, g);
-  
-  unsigned int* c = A_star(0, 4);
-  
-  assert(c[0] ==  4);
+
+  unsigned int *c = A_star(0, 4);
+
+  assert(c[0] == 4);
   assert(c[1] == 4);
   assert(c[2] == 3);
   assert(c[3] == 1 || c[3] == 2);
   assert(c[4] == 0);
-  
+
   free(c);
   printf("OK\n");
 };
@@ -178,7 +191,7 @@ void max_length_move_test() {
 
 void is_empty_color_test() {
   printf("Test %s ", __func__);
-  unsigned int* couleur = malloc(3*sizeof(unsigned int));
+  unsigned int *couleur = malloc(3 * sizeof(unsigned int));
   couleur[0] = 1;
   couleur[1] = 0;
   couleur[2] = 2;
