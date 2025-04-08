@@ -104,6 +104,10 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  max_round++;
+  type++;
+  size++;
+
   // Load players
   void *player1_handle = dlopen(argv[1], RTLD_LAZY);
   void *player2_handle = dlopen(argv[2], RTLD_LAZY);
