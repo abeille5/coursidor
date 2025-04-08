@@ -144,7 +144,7 @@ void A_star_test() {
   graph_add_edge(g, 3, 4, 1);
   
   graph_ensure_csr_format(g);
-  
+  print_adjacency_matrix(g);
   initialize(0, g);
   
   unsigned int* c = A_star(0, 4);

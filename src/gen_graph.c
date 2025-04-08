@@ -168,7 +168,6 @@ struct graph_t *graph_create_triangular(unsigned int m) {
   graph->type = TRIANGULAR;
   graph->num_objectives = 4;
   graph->objectives = malloc(graph->num_objectives * sizeof(vertex_t));
-
   graph_ensure_csr_format(graph);
   return graph;
 }
