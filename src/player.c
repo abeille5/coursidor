@@ -396,11 +396,10 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   for (unsigned int i = 1; i < n; i++) {
     parent[i] = n;
   }
-  struct hexa_pos *h_pos =
-      malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
+  struct hexa_pos *h_pos = malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
   build_index_to_hex_table(h_pos, n);
   unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
-  fill_heuristique(h, n, h_pos);
+  fill_heuristique(h, start, h_pos);
   free(h_pos); // FREE 5
   vertex_t *couleur =
       calloc(n, sizeof(vertex_t)); // 0 -> le sommet n'a pas de couleur
