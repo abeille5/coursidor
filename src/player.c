@@ -7,7 +7,7 @@
 #define UNUSED(x) (void)(x)
 
 #ifndef INF
-#define INF 1000000
+#define INF 10000000
 #endif // INF
 
 enum couleur_t {
@@ -173,7 +173,6 @@ void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
 struct move_t play(const struct move_t previous_move) {
 
   // assert(previous_move.c == color_opponent);
-
   if (previous_move.t == 1) {
     // place the wall in the graph player
     graph_remove_edge(&graph_player, previous_move.e[0]);
@@ -196,6 +195,7 @@ struct move_t play(const struct move_t previous_move) {
 
   for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
+      printf("A* from : %u to %u\n", position_player, graph_player.objectives[i]);
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star[0];
@@ -204,6 +204,7 @@ struct move_t play(const struct move_t previous_move) {
       }
     }
     if (!visited_objective_oppponent[i]) {
+      printf("A* from : %u to %u\n", position_player, graph_player.objectives[i]);
       result_A_star = A_star(position_opponent, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star[0];
@@ -363,17 +364,20 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
   return 1;
 }
 
-void dispTab(unsigned int *t, int n) {
-  for (int i = 0; i < n; i++) {
-    fprintf(stderr, "%u ", t[i]);
+void dispTab(unsigned int*t, int n){
+  for (int i = 0; i < n; i++){
+    printf("%u ", t[i]);
   }
-  fprintf(stderr, "\n");
+  printf("\n");
 }
 
 unsigned int *A_star(unsigned int start, unsigned int end) {
   // Renvoie un tableau de la forme
   //  [longueur du tableau, start, ..., end]
 
+  printf("objectives = ");
+  dispTab(graph_player.objectives, (int) graph_player.num_objectives);
+  
   unsigned int n = graph_player.num_vertices;
   unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
   for (unsigned int i = 0; i < n; i++) {
@@ -420,11 +424,16 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     free(vertices); // FREE 9
     couleur[x] = NOIR;
   }
-  vertex_t *way = malloc(sizeof(vertex_t) * n); // TO BE FREE 10
-  way[0] = 0;
-  way[1] = end;
-  int i = 2;
-  while (end != start) {
+  vertex_t *way = calloc(n, sizeof(vertex_t)); // TO BE FREE 10
+    way[0] = 0;
+    way[1] = end;
+    int i = 2;
+    while (end != start) {
+      way[0] += 1;
+      end = parent[end];
+      way[i] = end;
+      i++;
+    }
     way[0] += 1;
     end = parent[end];
     way[i] = end;
