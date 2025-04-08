@@ -26,7 +26,8 @@ gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 test_graph.o: test/test_graph.c src/gen_graph.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
-test_player.o: test/test_player.c src/our_player.h
+
+test_player.o: test/test_player.c src/our_player.h src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_main.o: test/test_main.c
@@ -46,7 +47,7 @@ exec:
 
 alltests: test_main.o test_graph.o test_player.o gen_graph.o player2.o
 	@echo "Compiling tests..."
-	@gcc $^ -lgcov -o alltests $(LDFLAGS)
+	@gcc $^ -o alltests $(LDFLAGS) -lgcov
 	@rm -f *.o
 
 test: alltests

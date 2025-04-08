@@ -11,7 +11,7 @@ void finalize_test();
 void cmp_length_test();
 void extractMin_test();
 void release_test();
-void dijkstra_test();
+void A_star_test();
 void max_length_move_test();
 void outgoing_edge_list_test();
 void is_empty_color_test();
@@ -32,7 +32,7 @@ int main() {
   cmp_length_test();
   extractMin_test();
   release_test();
-  // A_star_test();
+  A_star_test();
   max_length_move_test();
   is_empty_color_test();
   // outgoing_edge_list_test();
