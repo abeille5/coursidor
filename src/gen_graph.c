@@ -25,6 +25,7 @@ void graph_destroy(struct graph_t *graph) {
     if (graph->t) {
       gsl_spmatrix_uint_free(graph->t);
     }
+    free(graph->objectives);
     free(graph);
   }
 }
