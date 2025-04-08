@@ -1,7 +1,6 @@
 #include "gen_graph.h"
 #include <string.h>
 
-
 // Création d'un graphe vide
 struct graph_t *graph_create(unsigned int num_vertices) {
   struct graph_t *graph = malloc(sizeof(struct graph_t));
@@ -31,61 +30,61 @@ void graph_destroy(struct graph_t *graph) {
 }
 
 // Ajout d'une arête au graphe
-bool graph_add_edge(struct graph_t *graph, unsigned int from, unsigned int to,
-                    enum dir_t dir) {
-  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices ||
-      dir == NO_EDGE) {
+bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices || dir == NO_EDGE) {
     return false;
   }
 
   // On vérifie si l'arête existe déjà
-  if (gsl_spmatrix_uint_get(graph->t, from, to) != NO_EDGE) {
+  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE) {
     return false;
   }
 
   // On ajoute l'arête dans les deux sens (graphe non dirigé)
-  gsl_spmatrix_uint_set(graph->t, from, to, dir);
-  gsl_spmatrix_uint_set(graph->t, to, from, opposite_dir(dir));
+  gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, dir);
+  gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, opposite_dir(dir));
 
   graph->num_edges++;
   return true;
 }
 
 // Suppression d'une arête du graphe
-bool graph_remove_edge(struct graph_t *graph, unsigned int from,
-                       unsigned int to) {
-  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices) {
+bool graph_remove_edge(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return false;
   }
 
   // On vérifie si l'arête existe
-  if (gsl_spmatrix_uint_get(graph->t, from, to) == NO_EDGE) {
+  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) == NO_EDGE) {
     return false;
   }
 
   // On supprime l'arête dans les deux sens
-  gsl_spmatrix_uint_set(graph->t, from, to, NO_EDGE);
-  gsl_spmatrix_uint_set(graph->t, to, from, NO_EDGE);
+  gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, NO_EDGE);
+  gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, NO_EDGE);
 
   graph->num_edges--;
   return true;
 }
 
 // Obtenir la direction d'une arête
-enum dir_t graph_get_edge_direction(struct graph_t *graph, unsigned int from,
-                                    unsigned int to) {
-  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices) {
+enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return NO_EDGE;
   }
-  return gsl_spmatrix_uint_get(graph->t, from, to);
+  return gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to);
 }
 
 // Vérifier si une arête existe
-bool graph_has_edge(struct graph_t *graph, unsigned int from, unsigned int to) {
-  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices) {
+bool graph_has_edge(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return false;
   }
-  return gsl_spmatrix_uint_get(graph->t, from, to) != NO_EDGE;
+  return gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE;
 }
 
 // Conversion de la matrice au format CSR
@@ -116,14 +115,15 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
       // Arête horizontale (vers l'est)
       if (col < m + row - 1) {
-        graph_add_edge(graph, current, current + 1, E);
+        graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
       }
 
       // Arête diagonale (vers le sud-est)
-      graph_add_edge(graph, current, current + m + row + 1, SE);
+      graph_add_edge(graph, (struct edge_t){current, current + m + row + 1},
+                     SE);
 
       // Arête diagonale (vers le sud-ouest)
-      graph_add_edge(graph, current, current + m + row, SW);
+      graph_add_edge(graph, (struct edge_t){current, current + m + row}, SW);
     }
   }
 
@@ -133,7 +133,7 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
     // Arête horizontale (vers l'est)
     if (col < num_row - 1) {
-      graph_add_edge(graph, current, current + 1, E);
+      graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
     }
   }
 
@@ -144,14 +144,17 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
       // Arête horizontale (vers l'est)
       if (col < m + num_row - row - 2) {
-        graph_add_edge(graph, current, current + 1, E);
+        graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
       }
 
       // Arête diagonale (vers le nord-est)
-      graph_add_edge(graph, current, current - (m + num_row - row) + 1, NE);
+      graph_add_edge(
+          graph, (struct edge_t){current, current - (m + num_row - row) + 1},
+          NE);
 
       // Arête diagonale (vers le nord-ouest)
-      graph_add_edge(graph, current, current - (m + num_row - row), NW);
+      graph_add_edge(
+          graph, (struct edge_t){current, current - (m + num_row - row)}, NW);
     }
   }
 
@@ -163,6 +166,8 @@ struct graph_t *graph_create_triangular(unsigned int m) {
   }
 
   graph->type = TRIANGULAR;
+  graph->num_objectives = 4;
+  graph->objectives = malloc(graph->num_objectives * sizeof(vertex_t));
 
   graph_ensure_csr_format(graph);
   return graph;

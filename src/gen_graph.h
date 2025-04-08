@@ -9,13 +9,10 @@
 // Fonctions pour manipuler le graphe
 struct graph_t *graph_create(unsigned int num_vertices);
 void graph_destroy(struct graph_t *graph);
-bool graph_add_edge(struct graph_t *graph, unsigned int from, unsigned int to,
-                    enum dir_t dir);
-bool graph_remove_edge(struct graph_t *graph, unsigned int from,
-                       unsigned int to);
-enum dir_t graph_get_edge_direction(struct graph_t *graph, unsigned int from,
-                                    unsigned int to);
-bool graph_has_edge(struct graph_t *graph, unsigned int from, unsigned int to);
+bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir);
+bool graph_remove_edge(struct graph_t *graph, struct edge_t edge);
+enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge);
+bool graph_has_edge(struct graph_t *graph, struct edge_t edge);
 
 // Fonction pour s'assurer que la matrice est au format CSR
 void graph_ensure_csr_format(struct graph_t *graph);
