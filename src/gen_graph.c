@@ -15,6 +15,8 @@ struct graph_t *graph_create(unsigned int num_vertices) {
 
   graph->num_vertices = num_vertices;
   graph->num_edges = 0;
+  graph->objectives = NULL;
+  graph->num_objectives = 0;
 
   return graph;
 }
@@ -25,7 +27,9 @@ void graph_destroy(struct graph_t *graph) {
     if (graph->t) {
       gsl_spmatrix_uint_free(graph->t);
     }
-    free(graph->objectives);
+    if (graph->objectives) {
+      free(graph->objectives);
+    }
     free(graph);
   }
 }
@@ -88,6 +92,28 @@ bool graph_has_edge(struct graph_t *graph, struct edge_t edge) {
   return gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE;
 }
 
+// Ajout des objectifs au graphe
+bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives) {
+  if (!graph || graph->num_objectives >= max_objectives) {
+    return false;
+  }
+
+  graph->num_objectives = 0;
+  vertex_t *objectives = malloc(max_objectives * sizeof(vertex_t));
+
+  if (!objectives) {
+    return false;
+  }
+
+  graph->objectives = objectives;
+  // à modif selon choix des bases
+  for (unsigned int i = 0; i < max_objectives; i++) {
+    graph->objectives[i] = i;
+    graph->num_objectives++;
+  }
+  return true;
+}
+
 // Conversion de la matrice au format CSR
 void graph_ensure_csr_format(struct graph_t *graph) {
   if (strcmp(gsl_spmatrix_uint_type(graph->t), "CSR") != 0) {
@@ -107,6 +133,10 @@ struct graph_t *graph_create_triangular(unsigned int m) {
   struct graph_t *graph = graph_create(num_vertices);
   if (!graph)
     return NULL;
+
+  graph->type = TRIANGULAR;
+
+  graph_add_objectives(graph, 1);
 
   // Ajout des arêtes pour la moitié du haut du pavage
   unsigned int vertex = 0;
@@ -165,11 +195,6 @@ struct graph_t *graph_create_triangular(unsigned int m) {
            "(%u)\n",
            graph->num_edges, num_edges);
   }
-
-  graph->type = TRIANGULAR;
-  graph->num_objectives = 1;
-  graph->objectives = malloc(graph->num_objectives * sizeof(vertex_t));
-  graph->objectives[0] = (3 * m * m - 3 * m) / 2;
 
   graph_ensure_csr_format(graph);
   return graph;

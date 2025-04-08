@@ -13,6 +13,7 @@ bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir);
 bool graph_remove_edge(struct graph_t *graph, struct edge_t edge);
 enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge);
 bool graph_has_edge(struct graph_t *graph, struct edge_t edge);
+bool graph_add_objective(struct graph_t *graph, vertex_t objective);
 
 // Fonction pour s'assurer que la matrice est au format CSR
 void graph_ensure_csr_format(struct graph_t *graph);
