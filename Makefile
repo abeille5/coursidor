@@ -47,7 +47,7 @@ exec:
 
 alltests: test_main.o test_graph.o test_player.o gen_graph.o player2.o
 	@echo "Compiling tests..."
-	@gcc $^ -o alltests $(LDFLAGS) -lgcov
+	@gcc $^ -lgcov -o alltests $(LDFLAGS)
 	@rm -f *.o
 
 test: alltests

@@ -87,6 +87,11 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 
   graph_ensure_csr_format(&graph_player);
 
+  visited_objective_player =
+      calloc(graph->num_objectives, sizeof(unsigned int));
+  visited_objective_oppponent =
+      calloc(graph->num_objectives, sizeof(unsigned int));
+
   int verif_copy_graphe =
       gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
   assert(verif_copy_graphe == 0);
@@ -195,7 +200,8 @@ struct move_t play(const struct move_t previous_move) {
 
   for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
-      printf("A* from : %u to %u\n", position_player, graph_player.objectives[i]);
+      printf("A* from : %u to %u\n", position_player,
+             graph_player.objectives[i]);
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star[0];
@@ -204,7 +210,8 @@ struct move_t play(const struct move_t previous_move) {
       }
     }
     if (!visited_objective_oppponent[i]) {
-      printf("A* from : %u to %u\n", position_player, graph_player.objectives[i]);
+      printf("A* from : %u to %u\n", position_player,
+             graph_player.objectives[i]);
       result_A_star = A_star(position_opponent, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star[0];
@@ -248,6 +255,8 @@ struct move_t play(const struct move_t previous_move) {
 void finalize() {
   gsl_spmatrix_uint_free(graph_player.t); // FREED 1
   free(graph_player.objectives);          // FREED 2
+  free(visited_objective_player);         // Free the objective tracking arrays
+  free(visited_objective_oppponent);
 }
 
 /*Dijkstra implementation*/
@@ -364,8 +373,8 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
   return 1;
 }
 
-void dispTab(unsigned int*t, int n){
-  for (int i = 0; i < n; i++){
+void dispTab(unsigned int *t, int n) {
+  for (int i = 0; i < n; i++) {
     printf("%u ", t[i]);
   }
   printf("\n");
@@ -375,9 +384,6 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   // Renvoie un tableau de la forme
   //  [longueur du tableau, start, ..., end]
 
-  printf("objectives = ");
-  dispTab(graph_player.objectives, (int) graph_player.num_objectives);
-  
   unsigned int n = graph_player.num_vertices;
   unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
   for (unsigned int i = 0; i < n; i++) {
@@ -425,22 +431,15 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     couleur[x] = NOIR;
   }
   vertex_t *way = calloc(n, sizeof(vertex_t)); // TO BE FREE 10
-    way[0] = 0;
-    way[1] = end;
-    int i = 2;
-    while (end != start) {
-      way[0] += 1;
-      end = parent[end];
-      way[i] = end;
-      i++;
-    }
-    way[0] += 1;
+  way[0] = 0;
+  way[1] = end;
+  while (end != start) {
+    way[0]++;
+    way[way[0]] = end;
     end = parent[end];
-    way[i] = end;
-    i++;
   }
-  way[0] += 1;
-  way[i] = start;
+  way[0]++;
+  way[way[0]] = start;
   free(d);       // FREE 3
   free(parent);  // FREE 4
   free(couleur); // FREE 7
