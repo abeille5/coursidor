@@ -73,10 +73,6 @@ void *switch_player(void *current, void *p1, void *p2) {
 }
 
 int main(int argc, char *argv[]) {
-  //   if (argc < 3) {
-  //     fprintf(stderr, "Usage: %s <player1.so> <player2.so>\n", argv[0]);
-  //     return EXIT_FAILURE;
-  //   }
   srand(time(NULL));
 
   int size = 0;
@@ -97,20 +93,29 @@ int main(int argc, char *argv[]) {
       break;
     default:
       fprintf(stderr,
-              "Usage: %s [-s seed] [-p players] [-c game_mode] [-d 1 for "
-              "display]\n",
+              "Usage: %s [-m width] [-t type] [-M max round] <player1.so> "
+              "<player2.so>\n",
               argv[0]);
       exit(EXIT_FAILURE);
     }
+  }
+
+  // Check if we have enough arguments after options
+  if (argc - optind < 2) {
+    fprintf(stderr,
+            "Usage: %s [-m width] [-t type] [-M max round] <player1.so> "
+            "<player2.so>\n",
+            argv[0]);
+    return EXIT_FAILURE;
   }
 
   max_round++;
   type++;
   size++;
 
-  // Load players
-  void *player1_handle = dlopen(argv[1], RTLD_LAZY);
-  void *player2_handle = dlopen(argv[2], RTLD_LAZY);
+  // Load players - use optind to get the first non-option argument
+  void *player1_handle = dlopen(argv[optind], RTLD_LAZY);
+  void *player2_handle = dlopen(argv[optind + 1], RTLD_LAZY);
   if (!player1_handle || !player2_handle) {
     fprintf(stderr, "Error loading player shared libraries.\n");
     return EXIT_FAILURE;
