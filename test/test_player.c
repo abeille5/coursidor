@@ -169,6 +169,7 @@ void A_star_test() {
   assert(c[4] == 0);
 
   free(c);
+  graph_destroy(g);
   printf("OK\n");
 };
 
@@ -214,15 +215,3 @@ void is_empty_color_test() {
 void outgoing_edge_list_test() {
 
 };
-
-/*
-#ifdef TEST_PLAYER_MAIN
-int main() {
-  printf("Running player tests...\n");
-  get_player_name_test();
-  initialize_test();
-  // ... call other test functions ...
-  return 0;
-}
-#endif
-*/
