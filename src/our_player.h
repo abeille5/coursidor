@@ -1,11 +1,10 @@
-#ifndef _CORS_PLAYER2_H_
-#define _CORS_PLAYER2_H_
+#ifndef _PLAYER_H_
+#define _PLAYER_H_
 
 #include "graph.h"
 #include "move.h"
 
-
-struct hexa_pos{
+struct hexa_pos {
   int q;
   int r;
 };
@@ -14,11 +13,13 @@ void build_index_to_hex_table(struct hexa_pos *table, int m);
 
 int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex);
 
-void fill_heuristique(unsigned int * heuristique, unsigned int n, struct hexa_pos *index_to_hex);
+void fill_heuristique(unsigned int *heuristique, unsigned int n,
+                      struct hexa_pos *index_to_hex);
 
 int cmp_length(unsigned int d1, unsigned int d2);
 
-unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int* h, int n);
+unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h,
+                        int n);
 
 void release(unsigned int x, unsigned int j, unsigned int length,
              unsigned int *d, unsigned int *parent, unsigned int *nonNoir);
@@ -32,6 +33,6 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
 
 unsigned int *A_star(unsigned int start, unsigned int end);
 
-int is_empty_color(unsigned int* couleur, unsigned int c, int n);
+int is_empty_color(unsigned int *couleur, unsigned int c, int n);
 
-#endif // _CORS_PLAYER2_H_
+#endif // _PLAYER_H_

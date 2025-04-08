@@ -14,11 +14,14 @@ server: src/server.c gen_graph.o src/player.h src/move.h
 	@echo "Compiling server..."
 	@gcc $(CFLAGS) $< gen_graph.o -o $@ $(LDFLAGS)
 
-player2.o: src/player.c src/our_player.h src/move.h src/graph.h
+player.o: src/player.c src/our_player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
 player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -I src -c $< -o $@
+
+player_fpic2.o: src/player.c src/player.h src/move.h src/graph.h
+	@gcc $(CFLAGS) -I src -c $< -o $@	
 
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
@@ -37,25 +40,25 @@ client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
 	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient.so $(LDFLAGS)
 
-client2: player_fpic.o gen_graph.o
+client2: player_fpic2.o gen_graph.o
 	@echo "Compiling client2..."
-	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient2.so $(LDFLAGS)
+	@gcc -I. -shared player_fpic2.o gen_graph.o -o libclient2.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
 
 exec:
 	@echo "Executing server..."
-	@./install/server install/libclient.so install/libclient.so
+	@./install/server install/libclient.so install/libclient2.so
 
-alltests: test_main.o test_graph.o test_player.o gen_graph.o player2.o
+alltests: test_main.o test_graph.o test_player.o gen_graph.o player.o
 	@echo "Compiling tests..."
 	@gcc $^ -lgcov -o alltests $(LDFLAGS)
 	@rm -f *.o
 
 test: alltests
 
-install: server client test
+install: server client client2 test
 	@echo "Installing..."
 	@mv server *.so alltests install
 
