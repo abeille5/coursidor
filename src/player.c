@@ -92,7 +92,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     color_opponent = WHITE;
   else
     color_opponent = BLACK;
-  position_player = start[color_player];
+  position_player = graph_player->start[color_player];
   UNUSED(position_opponent);
 }
 
