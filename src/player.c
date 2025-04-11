@@ -312,7 +312,7 @@ int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l){
 
 unsigned int direction(vertex_t a, vertex_t b) {
   //Renvoie la direction à prendre pour aller de a vers b
-  for (unsigned int dir = FIRST_DIR; dir < LAST_DIR; dir++){
+  for (unsigned int dir = FIRST_DIR; dir < LAST_DIR+1; dir++){
     if (is_in_dir(a, b, dir, 3))
       return dir;
   }

@@ -177,9 +177,35 @@ void is_in_dir_test(){
 }
 
 void direction_test(){
-  printf("Test %s\n", __func__);
+  printf("Test %s", __func__);
 
+  struct graph_t *g = graph_create(9);
+  struct edge_t edge;
   
+  for (int i = 1; i < 7; i++){
+    edge = (struct edge_t){0, i};
+    graph_add_edge(g, edge, (unsigned int) i);
+    }
+
+  edge = (struct edge_t){1, 7};
+  graph_add_edge(g, edge, 1);
+
+  edge = (struct edge_t){7, 8};
+  graph_add_edge(g, edge, 1);
+
+  graph_ensure_csr_format(g);
+  
+  initialize(0, g);
+
+  for (unsigned int d = 1; d < 7; d++){
+    assert(direction(0, d) == d);
+    }
+
+  assert(direction(0, 7) == 1);
+
+  assert(direction(0, 8) == 1);
+
+  finalize();
   
   printf("OK\n");
 }
