@@ -25,8 +25,10 @@ struct graph_t *graph_create(unsigned int num_vertices) {
 void graph_destroy(struct graph_t *graph) {
   if (graph) {
     if (graph->t != NULL) {
-      gsl_spmatrix_uint_free(graph->t);
-      graph->t = NULL;
+      if (graph->t) {
+        gsl_spmatrix_uint_free(graph->t);
+        graph->t = NULL;
+      }
     }
     if (graph->objectives) {
       free(graph->objectives);
