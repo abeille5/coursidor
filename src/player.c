@@ -409,6 +409,10 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   for (unsigned int i = 1; i < n; i++) {
     parent[i] = n;
   }
+  unsigned int nb_neighbors = 0;
+  unsigned int* voisins = graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
+  parent[start] = voisins[nb_neighbors - 1];
+  free(voisins); // FREE 12
   struct hexa_pos *h_pos =
       malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
   build_index_to_hex_table(h_pos, n);
