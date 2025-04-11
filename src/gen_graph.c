@@ -67,8 +67,8 @@ bool graph_remove_edge(struct graph_t *graph, struct edge_t edge) {
   }
 
   // On supprime l'arête dans les deux sens
-  gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, NO_EDGE);
-  gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, NO_EDGE);
+  gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, WALL_DIR);
+  gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, WALL_DIR);
 
   graph->num_edges--;
   return true;
