@@ -16,7 +16,7 @@ enum couleur_t {
   NOIR = 2,
 };
 
-static struct graph_t graph_player;
+static struct graph_t *graph_player;
 static unsigned int position_player;
 static unsigned int position_opponent;
 static unsigned int color_player;
@@ -36,7 +36,7 @@ void build_index_to_hex_table(struct hexa_pos *table, int m) {
     int q_max = min(m - 1, -r + m - 1);
 
     for (int q = q_min; q <= q_max; q++) {
-      if (idx >= graph_player.num_vertices) {
+      if (idx >= graph_player->num_vertices) {
         return;
       }
       table[idx].q = q;
@@ -69,7 +69,7 @@ int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex) {
 
 void fill_heuristique(unsigned int *heuristique, unsigned int n,
                       struct hexa_pos *index_to_hex) {
-  int m = graph_player.num_vertices;
+  int m = graph_player->num_vertices;
   for (int i = 0; i < m; i++) {
     heuristique[i] = hexagonal_distance(i, n, index_to_hex);
   }
@@ -78,32 +78,13 @@ void fill_heuristique(unsigned int *heuristique, unsigned int n,
 char const *get_player_name() { return "Jean"; }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  graph_player.type = graph->type;
-  graph_player.num_vertices = graph->num_vertices;
-  graph_player.num_edges = graph->num_edges;
-  graph_player.num_objectives = graph->num_objectives;
-  graph_player.t = gsl_spmatrix_uint_alloc((size_t)graph->num_vertices,
-                                           (size_t)graph->num_vertices);
-
-  graph_ensure_csr_format(&graph_player);
-
+  graph_player = graph;
+  
   visited_objective_player =
       calloc(graph->num_objectives, sizeof(unsigned int));
   visited_objective_oppponent =
       calloc(graph->num_objectives, sizeof(unsigned int));
 
-  int verif_copy_graphe =
-      gsl_spmatrix_uint_memcpy(graph_player.t, graph->t); // TO FREE 1
-  assert(verif_copy_graphe == 0);
-
-  for (unsigned int i = 0; i < NUM_PLAYERS; i++) {
-    graph_player.start[i] = graph->start[i];
-  }
-
-  graph_player.objectives = malloc(sizeof(vertex_t) * graph->num_objectives);
-  for (unsigned int j = 0; j < graph->num_objectives; j++) {
-    graph_player.objectives[j] = graph->objectives[j];
-  }
 
   UNUSED(player_id);
   color_player = player_id;
@@ -119,12 +100,12 @@ int dot_product(int ax, int ay, int bx, int by) { return ax * bx + ay * by; }
 
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
   struct hexa_pos *index_to_hex = malloc(
-      graph_player.num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
-  build_index_to_hex_table(index_to_hex, graph_player.num_vertices);
+      graph_player->num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
+  build_index_to_hex_table(index_to_hex, graph_player->num_vertices);
 
   unsigned int count;
   unsigned int *neighbors =
-      graph_get_neighbors(&graph_player, start, &count); // TO BE FREE 12
+      graph_get_neighbors(graph_player, start, &count); // TO BE FREE 12
   if (neighbors == NULL || count == 0) {
     return start;
   }
@@ -159,9 +140,9 @@ void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
   unsigned int nb_n_v1 = 0;
   unsigned int nb_n_v2 = 0;
   unsigned int *n_v1 =
-      graph_get_neighbors(&graph_player, e.fr, &nb_n_v1); // TO BE FREE 13
+      graph_get_neighbors(graph_player, e.fr, &nb_n_v1); // TO BE FREE 13
   unsigned int *n_v2 =
-      graph_get_neighbors(&graph_player, e.to, &nb_n_v2); // TO BE FREE 14
+      graph_get_neighbors(graph_player, e.to, &nb_n_v2); // TO BE FREE 14
   unsigned int count = 0;
   for (unsigned int i = 0; i < nb_n_v1; i++) {
     for (unsigned int j = 0; j < nb_n_v2; j++) {
@@ -182,40 +163,40 @@ struct move_t play(const struct move_t previous_move) {
   // assert(previous_move.c == color_opponent);
   if (previous_move.t == 1) {
     // place the wall in the graph player
-    graph_remove_edge(&graph_player, previous_move.e[0]);
-    graph_remove_edge(&graph_player, previous_move.e[1]);
+    graph_remove_edge(graph_player, previous_move.e[0]);
+    graph_remove_edge(graph_player, previous_move.e[1]);
   } else if (previous_move.t == 2) {
     // change the position_opponent
     position_opponent = previous_move.m;
   }
 
-  // unsigned int next_objective_player = graph_player.objectives[0];
+  // unsigned int next_objective_player = graph_player->objectives[0];
   unsigned int next_vertice_player = position_player;
   unsigned int *result_A_star_player =
-    A_star(position_player, graph_player.objectives[0]);
+    A_star(position_player, graph_player->objectives[0]);
   unsigned int min_dist_next_objective_player = result_A_star_player[2];
   free(result_A_star_player); // FREE 10
-  // unsigned int next_objective_opponent = graph_player.objectives[0];
+  // unsigned int next_objective_opponent = graph_player->objectives[0];
   unsigned int next_vertice_opponent = position_opponent;
-  unsigned int* result_A_star_opponent = A_star(position_opponent, graph_player.objectives[0]);
+  unsigned int* result_A_star_opponent = A_star(position_opponent, graph_player->objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star_opponent[2];
   free(result_A_star_opponent); // FREE 10
-  for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
+  for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
     if (!visited_objective_player[i]) {
-      unsigned int* result_A_star_player_obj = A_star(position_player, graph_player.objectives[i]);
+      unsigned int* result_A_star_player_obj = A_star(position_player, graph_player->objectives[i]);
       if (result_A_star_player_obj[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star_player_obj[0];
         next_vertice_player = result_A_star_player_obj[result_A_star_player_obj[0] - 1];
-        // next_objective_player = graph_player.objectives[i];
+        // next_objective_player = graph_player->objectives[i];
       }
       free(result_A_star_player_obj); // FREE 10
     }
     if (!visited_objective_oppponent[i]) {
-      unsigned int* result_A_star_opponent_obj = A_star(position_opponent, graph_player.objectives[i]);
+      unsigned int* result_A_star_opponent_obj = A_star(position_opponent, graph_player->objectives[i]);
       if (result_A_star_opponent_obj[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star_opponent_obj[0];
         next_vertice_opponent = result_A_star_opponent_obj[result_A_star_opponent_obj[0] - 1];
-        // next_objective_opponent = graph_player.objectives[i];
+        // next_objective_opponent = graph_player->objectives[i];
       }
       free(result_A_star_opponent_obj); // FREE 10
     }
@@ -242,8 +223,8 @@ struct move_t play(const struct move_t previous_move) {
         malloc(4 * (sizeof(struct edge_t))); // TO BE FREE 15
     get_edge_neighbors(edge_neighbors, w1);
     struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
-    graph_remove_edge(&graph_player, w1);
-    graph_remove_edge(&graph_player, w2);
+    graph_remove_edge(graph_player, w1);
+    graph_remove_edge(graph_player, w2);
 
     struct move_t next_move = {.c = color_player,
                                .t = 1,
@@ -266,8 +247,9 @@ struct move_t play(const struct move_t previous_move) {
 }
 
 void finalize() {
-  gsl_spmatrix_uint_free(graph_player.t); // FREED 1
-  free(graph_player.objectives);          // FREED 2
+  gsl_spmatrix_uint_free(graph_player->t); // FREED 1
+  free(graph_player->objectives);         // FREED 2
+  free(graph_player);
   free(visited_objective_player);         // Free the objective tracking arrays
   free(visited_objective_oppponent);
 }
@@ -310,11 +292,11 @@ void release(unsigned int x, unsigned int y, unsigned int length,
 
 unsigned int direction(vertex_t a, vertex_t b) {
   int b_cpy = b;
-  unsigned int ind_deb = graph_player.t->i[graph_player.t->p[a]];
-  unsigned int ind_fin = graph_player.t->i[graph_player.t->p[a + 1]];
+  unsigned int ind_deb = graph_player->t->i[graph_player->t->p[a]];
+  unsigned int ind_fin = graph_player->t->i[graph_player->t->p[a + 1]];
   for (unsigned int k = ind_deb; k < ind_fin; k++) {
-    if (graph_player.t->i[k] == b_cpy)
-      return graph_player.t->data[graph_player.t->i[k]];
+    if (graph_player->t->i[k] == b_cpy)
+      return graph_player->t->data[graph_player->t->i[k]];
   }
   return 0;
 }
@@ -335,25 +317,25 @@ unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
 void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
                         unsigned int *dist) {
   int n = 0;
-  for (int k = graph_player.t->p[v]; k < graph_player.t->p[v + 1];
+  for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
        k++) { // Parcours les sommet accessibles depuis v
     tab[n] =
-        graph_player.t->i[k]; // Tableau représentant les sommets accessibles
+        graph_player->t->i[k]; // Tableau représentant les sommets accessibles
     dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
     n++;
 
     // On regarde si le mouvement d'avant permet de continuer d'avancer à un
     // sommet suivant s1
-    if (max_lentgh_move(before, (enum dir_t)graph_player.t->data[k]) == 2) {
+    if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 2) {
       // On parcours les sommets accessibles de s1
-      unsigned int next_v = graph_player.t->i[k];
-      for (int j = graph_player.t->p[next_v]; j < graph_player.t->p[next_v + 1];
+      unsigned int next_v = graph_player->t->i[k];
+      for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
            j++) {
         // Si le mouvement pour atteindre ce sommet est le même que le mouvement
         // utilisé pour atteindre v,
         //  on rajoute le sommet s1 à la liste des sommets accessible
-        if (graph_player.t->data[j] == before) {
-          tab[n] = graph_player.t->i[j];
+        if (graph_player->t->data[j] == before) {
+          tab[n] = graph_player->t->i[j];
           dist[n] = 2;
           n++;
         }
@@ -361,12 +343,12 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
     }
 
     // De même pour les sommets acessibles avec 3 mouvements successifs
-    if (max_lentgh_move(before, (enum dir_t)graph_player.t->data[k]) == 3) {
-      unsigned int next_v = graph_player.t->i[k];
-      for (int j = graph_player.t->p[next_v]; j < graph_player.t->p[next_v + 1];
+    if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
+      unsigned int next_v = graph_player->t->i[k];
+      for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
            j++) {
-        if (graph_player.t->data[j] == before) {
-          tab[n] = graph_player.t->i[j];
+        if (graph_player->t->data[j] == before) {
+          tab[n] = graph_player->t->i[j];
           dist[n] = 3;
           n++;
         }
@@ -397,7 +379,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   // Renvoie un tableau de la forme
   //  [longueur du tableau, start, ..., end]
 
-  unsigned int n = graph_player.num_vertices;
+  unsigned int n = graph_player->num_vertices;
   unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
   for (unsigned int i = 0; i < n; i++) {
     d[i] = INF;

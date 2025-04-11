@@ -72,6 +72,19 @@ void *switch_player(void *current, void *p1, void *p2) {
   return p1;
 }
 
+int on_obj(struct graph_t* t, struct move_t move)
+{
+  for (unsigned int i=0; i < t->num_objectives;i++)
+  {
+    if (t->objectives[i] == move.m)
+    {
+      return i;
+    }
+  }
+  return -1;
+}
+
+
 int main(int argc, char *argv[]) {
   srand(time(NULL));
 
@@ -125,16 +138,18 @@ int main(int argc, char *argv[]) {
 
   // Initialize game graph here
   struct graph_t *graph = graph_create_triangular(5);
+  struct graph_t *graph_p1 = graph_create_triangular(5);
+  struct graph_t *graph_p2 = graph_create_triangular(5);
 
   int first_player = random_player();
   void *current_player;
   if (first_player == 0) {
-    initialize_player(player1_handle, BLACK, graph);
-    initialize_player(player2_handle, WHITE, graph);
+    initialize_player(player1_handle, BLACK, graph_p1);
+    initialize_player(player2_handle, WHITE, graph_p2);
     current_player = player1_handle;
   } else {
-    initialize_player(player1_handle, WHITE, graph);
-    initialize_player(player2_handle, BLACK, graph);
+    initialize_player(player1_handle, WHITE, graph_p1);
+    initialize_player(player2_handle, BLACK, graph_p2);
     current_player = player2_handle;
   }
 
@@ -148,6 +163,20 @@ int main(int argc, char *argv[]) {
     current_move = play_move(current_player, current_move);
     printf("move : %d, type : %d, player : %d\n", current_move.m,
            current_move.t, current_move.c);
+    if (current_move.t == 1) { 
+      graph_remove_edge(graph, current_move.e[0]);
+      graph_remove_edge(graph, current_move.e[1]);
+      }
+    else if ((current_move.t == 2) && (on_obj(graph,current_move) != -1)) {
+      if (current_player == player1_handle)
+      {
+        spot[0][on_obj(graph,current_move)] = 1;
+      }
+      else
+      {
+        spot[1][on_obj(graph,current_move)] = 1;
+      }
+    }
     if (is_game_over(spot) != -1)
       break;
     current_player =
