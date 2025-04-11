@@ -190,28 +190,28 @@ struct move_t play(const struct move_t previous_move) {
   unsigned int next_vertice_player = position_player;
   unsigned int *result_A_star_player =
     A_star(position_player, graph_player.objectives[0]);
-  unsigned int min_dist_next_objective_player = result_A_star[2];
+  unsigned int min_dist_next_objective_player = result_A_star_player[2];
   free(result_A_star_player); // FREE 10
   // unsigned int next_objective_opponent = graph_player.objectives[0];
   unsigned int next_vertice_opponent = position_opponent;
   unsigned int* result_A_star_opponent = A_star(position_opponent, graph_player.objectives[0]);
-  unsigned int min_dist_next_objective_opponent = result_A_star[2];
+  unsigned int min_dist_next_objective_opponent = result_A_star_opponent[2];
   free(result_A_star_opponent); // FREE 10
   for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
       unsigned int* result_A_star_player_obj = A_star(position_player, graph_player.objectives[i]);
-      if (result_A_star[0] < min_dist_next_objective_player) {
-        min_dist_next_objective_player = result_A_star[0];
-        next_vertice_player = result_A_star[result_A_star[0] - 1];
+      if (result_A_star_player_obj[0] < min_dist_next_objective_player) {
+        min_dist_next_objective_player = result_A_star_player_obj[0];
+        next_vertice_player = result_A_star_player_obj[result_A_star_player_obj[0] - 1];
         // next_objective_player = graph_player.objectives[i];
       }
       free(result_A_star_player_obj); // FREE 10
     }
     if (!visited_objective_oppponent[i]) {
       unsigned int* result_A_star_opponent_obj = A_star(position_opponent, graph_player.objectives[i]);
-      if (result_A_star[0] < min_dist_next_objective_opponent) {
+      if (result_A_star_opponent_obj[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star_opponent_obj[0];
-        next_vertice_opponent = result_A_star_opponent_obj[result_A_star[0] - 1];
+        next_vertice_opponent = result_A_star_opponent_obj[result_A_star_opponent_obj[0] - 1];
         // next_objective_opponent = graph_player.objectives[i];
       }
       free(result_A_star_opponent_obj); // FREE 10
