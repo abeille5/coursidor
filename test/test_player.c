@@ -8,6 +8,7 @@
 #define INF 1000000
 #endif // INF
 
+
 void get_player_name_test() {
 
 };
@@ -157,7 +158,6 @@ void A_star_test() {
   graph_add_edge(g, edge, 1);
 
   graph_ensure_csr_format(g);
-  print_adjacency_matrix(g);
   initialize(0, g);
 
   unsigned int *c = A_star(0, 4);
@@ -212,6 +212,17 @@ void is_empty_color_test() {
   printf("OK\n");
 }
 
-void outgoing_edge_list_test() {
+void outgoing_edge_list_test() {/*
+  printf("Test %s", __func__);
 
+  int n = 5;
+  
+  unsigned int* dist = cmalloc(n, sizeof(unsigned int));
+  vertex_t *tab = calloc(n, sizeof(vertex_t));
+
+  unsigned int before = NE;
+
+
+				*/
+  
 };

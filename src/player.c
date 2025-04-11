@@ -23,6 +23,7 @@ static const unsigned int color_player;
 static const unsigned int color_opponent;
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_oppponent;
+static long long int test;
 
 int min(int a, int b) { return a < b ? a : b; }
 int max(int a, int b) { return a > b ? a : b; }
@@ -200,8 +201,6 @@ struct move_t play(const struct move_t previous_move) {
 
   for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
-      printf("A* from : %u to %u\n", position_player,
-             graph_player.objectives[i]);
       result_A_star = A_star(position_player, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star[0];
@@ -210,8 +209,6 @@ struct move_t play(const struct move_t previous_move) {
       }
     }
     if (!visited_objective_oppponent[i]) {
-      printf("A* from : %u to %u\n", position_player,
-             graph_player.objectives[i]);
       result_A_star = A_star(position_opponent, graph_player.objectives[i]);
       if (result_A_star[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star[0];
@@ -366,6 +363,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
 }
 
 int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
+  UNUSED(test);
   for (int i = 0; i < n; i++) {
     if (couleur[i] == c)
       return 0;
