@@ -234,7 +234,7 @@ struct move_t play(const struct move_t previous_move) {
     unsigned int close_neighbor =
         get_close_neighbor(position_opponent, next_vertice_opponent);
     struct edge_t w1 = {position_opponent, close_neighbor};
-    struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
+    struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t))); // TO BE FREE 15
     get_edge_neighbors(edge_neighbors, w1);
     struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
     graph_remove_edge(&graph_player, w1);
@@ -244,19 +244,8 @@ struct move_t play(const struct move_t previous_move) {
                                .t = 1,
                                .m = 0,
                                .e = {w1, w2}}; // .m est en réalité non défini
-    free(result_A_star);
-    return next_move;
-  }
-  // Sinon on avance
-  else {
-    position_player = next_vertice_player;
-    struct edge_t w1 = {0, 0};
-    struct edge_t w2 = {0, 0};
-    struct move_t next_move = {.c = color_player,
-                               .t = 2,
-                               .m = position_player,
-                               .e = {w1, w2}}; // .e est en réalité non défini
-    free(result_A_star);
+    free(result_A_star); // FREE 10
+    free(edge_neighbors); // FREE 15
     return next_move;
   }
 }
