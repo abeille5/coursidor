@@ -26,7 +26,7 @@ int main() {
 
   // Run player tests
   printf("\n=== Player Tests ===\n");
-  // get_player_name_test();
+  get_player_name_test();
   // initialize_test();
   // finalize_test();
   cmp_length_test();

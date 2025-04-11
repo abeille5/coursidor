@@ -10,7 +10,12 @@
 
 
 void get_player_name_test() {
+  printf("Test %s ", __func__);
 
+  const char* c = get_player_name();
+  assert(c != NULL);
+
+  printf("OK\n");
 };
 
 void initialize_test() {
