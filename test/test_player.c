@@ -156,8 +156,6 @@ void is_in_dir_test(){
   graph_add_edge(g, edge, 1);
 
   graph_ensure_csr_format(g);
-
-  print_adjacency_matrix(g);
   
   initialize(0, g);
 
@@ -181,6 +179,8 @@ void is_in_dir_test(){
 void direction_test(){
   printf("Test %s\n", __func__);
 
+  
+  
   printf("OK\n");
 }
 

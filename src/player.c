@@ -293,9 +293,9 @@ void release(unsigned int x, unsigned int y, unsigned int length,
 int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l){
   if (l == 0)
     return 0;
-  for (int k = graph_player.t->p[(int) deb]; k < graph_player.t->p[(int) deb +1]; k++){
-    vertex_t next = graph_player.t->i[k];
-    enum dir_t d = gsl_spmatrix_uint_get(graph_player.t, deb, next);
+  for (int k = graph_player->t->p[(int) deb]; k < graph_player->t->p[(int) deb +1]; k++){
+    vertex_t next = graph_player->t->i[k];
+    enum dir_t d = gsl_spmatrix_uint_get(graph_player->t, deb, next);
     if (d == dir){
       if (next == fin)
 	return 1;

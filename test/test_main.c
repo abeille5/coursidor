@@ -35,7 +35,7 @@ int main() {
   extractMin_test();
   release_test();
   is_in_dir_test();
-  //direction_test();
+  direction_test();
   A_star_test();
   max_length_move_test();
   is_empty_color_test();
