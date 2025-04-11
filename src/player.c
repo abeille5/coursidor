@@ -176,7 +176,6 @@ void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
 }
 
 struct move_t play(const struct move_t previous_move) {
-
   // assert(previous_move.c == color_opponent);
   if (previous_move.t == 1) {
     // place the wall in the graph player
@@ -217,6 +216,18 @@ struct move_t play(const struct move_t previous_move) {
     }
   }
 
+  if (previous_move.t == 0 || previous_move.c == NO_COLOR) {
+    position_player = next_vertice_player;
+    struct edge_t w1 = {0, 0};
+    struct edge_t w2 = {0, 0};
+    struct move_t next_move = {.c = color_player,
+                               .t = 2,
+                               .m = position_player,
+                               .e = {w1, w2}}; // .e est en réalité non défini
+    free(result_A_star); // FREE 10
+    return next_move;
+  }
+
   // Si le joueur adverse est plus proche de son objectif que nous, on place un
   // mur
   if (min_dist_next_objective_opponent < min_dist_next_objective_player) {
@@ -233,6 +244,7 @@ struct move_t play(const struct move_t previous_move) {
                                .t = 1,
                                .m = 0,
                                .e = {w1, w2}}; // .m est en réalité non défini
+    free(result_A_star);
     return next_move;
   }
   // Sinon on avance
@@ -244,6 +256,7 @@ struct move_t play(const struct move_t previous_move) {
                                .t = 2,
                                .m = position_player,
                                .e = {w1, w2}}; // .e est en réalité non défini
+    free(result_A_star);
     return next_move;
   }
 }
