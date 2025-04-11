@@ -5,7 +5,7 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
 	-Wl,--rpath=${GSL_PATH}/lib
 
-all: build install exec
+all: build install
 
 build: graph server client client2
 	@echo "Building all components..."
