@@ -196,6 +196,7 @@ struct move_t play(const struct move_t previous_move) {
   unsigned int next_vertice_opponent = position_opponent;
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_opponent = result_A_star[2];
+  free(result_A_star);
 
   for (unsigned int i = 0; i < graph_player.num_objectives; i++) {
     if (!visited_objective_player[i]) {
@@ -205,6 +206,7 @@ struct move_t play(const struct move_t previous_move) {
         next_vertice_player = result_A_star[result_A_star[0] - 1];
         // next_objective_player = graph_player.objectives[i];
       }
+      free(result_A_star);
     }
     if (!visited_objective_oppponent[i]) {
       result_A_star = A_star(position_opponent, graph_player.objectives[i]);
@@ -213,6 +215,7 @@ struct move_t play(const struct move_t previous_move) {
         next_vertice_opponent = result_A_star[result_A_star[0] - 1];
         // next_objective_opponent = graph_player.objectives[i];
       }
+      free(result_A_star);
     }
   }
 
@@ -224,7 +227,6 @@ struct move_t play(const struct move_t previous_move) {
                                .t = 2,
                                .m = position_player,
                                .e = {w1, w2}}; // .e est en réalité non défini
-    free(result_A_star); // FREE 10
     return next_move;
   }
 
@@ -234,7 +236,8 @@ struct move_t play(const struct move_t previous_move) {
     unsigned int close_neighbor =
         get_close_neighbor(position_opponent, next_vertice_opponent);
     struct edge_t w1 = {position_opponent, close_neighbor};
-    struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t))); // TO BE FREE 15
+    struct edge_t *edge_neighbors =
+        malloc(4 * (sizeof(struct edge_t))); // TO BE FREE 15
     get_edge_neighbors(edge_neighbors, w1);
     struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
     graph_remove_edge(&graph_player, w1);
@@ -244,8 +247,8 @@ struct move_t play(const struct move_t previous_move) {
                                .t = 1,
                                .m = 0,
                                .e = {w1, w2}}; // .m est en réalité non défini
-    free(result_A_star); // FREE 10
-    free(edge_neighbors); // FREE 15
+    free(result_A_star);                       // FREE 10
+    free(edge_neighbors);                      // FREE 15
     return next_move;
   }
 }
@@ -394,7 +397,8 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
   for (unsigned int i = 1; i < n; i++) {
     parent[i] = n;
   }
-  struct hexa_pos *h_pos = malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
+  struct hexa_pos *h_pos =
+      malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
   build_index_to_hex_table(h_pos, n);
   unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
   fill_heuristique(h, start, h_pos);
