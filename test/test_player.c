@@ -138,6 +138,52 @@ void release_test() {
   printf("OK\n");
 };
 
+void is_in_dir_test(){
+  printf("Test %s ", __func__);
+
+  struct graph_t *g = graph_create(9);
+  struct edge_t edge;
+  
+  for (int i = 1; i < 7; i++){
+    edge = (struct edge_t){0, i};
+    graph_add_edge(g, edge, (unsigned int) i);
+    }
+
+  edge = (struct edge_t){1, 7};
+  graph_add_edge(g, edge, 1);
+
+  edge = (struct edge_t){7, 8};
+  graph_add_edge(g, edge, 1);
+
+  graph_ensure_csr_format(g);
+
+  print_adjacency_matrix(g);
+  
+  initialize(0, g);
+
+  for (unsigned int d = 1; d < 7; d++){
+    assert(is_in_dir(0, d, d, 3) != 0);
+    assert(is_in_dir(0, d, (d+1)%NUM_DIRS, 3) == 0);
+    }
+
+
+  assert(is_in_dir(0, 7, 1, 3) != 0);
+  assert(is_in_dir(0, 7, 2, 3) == 0);
+
+  assert(is_in_dir(0, 8, 1, 3) != 0);
+  assert(is_in_dir(0, 8, 2, 3) == 0);
+
+  finalize();
+  printf("OK\n");
+
+}
+
+void direction_test(){
+  printf("Test %s\n", __func__);
+
+  printf("OK\n");
+}
+
 void A_star_test() {
   printf("Test %s ", __func__);
 

@@ -11,6 +11,8 @@ void finalize_test();
 void cmp_length_test();
 void extractMin_test();
 void release_test();
+void is_in_dir_test();
+void direction_test();
 void A_star_test();
 void max_length_move_test();
 void outgoing_edge_list_test();
@@ -32,6 +34,8 @@ int main() {
   cmp_length_test();
   extractMin_test();
   release_test();
+  is_in_dir_test();
+  //direction_test();
   A_star_test();
   max_length_move_test();
   is_empty_color_test();

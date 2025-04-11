@@ -290,13 +290,31 @@ void release(unsigned int x, unsigned int y, unsigned int length,
   }
 }
 
+int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l){
+  if (l == 0)
+    return 0;
+  for (int k = graph_player.t->p[(int) deb]; k < graph_player.t->p[(int) deb +1]; k++){
+    vertex_t next = graph_player.t->i[k];
+    enum dir_t d = gsl_spmatrix_uint_get(graph_player.t, deb, next);
+    if (d == dir){
+      if (next == fin)
+	return 1;
+      else if (d == NO_EDGE)
+	return 0;
+      else if (is_in_dir(next, fin, dir, l-1))
+	return 1;
+    }
+    if (d == NO_EDGE)
+      return 0;
+  }
+  return 0;
+}
+
 unsigned int direction(vertex_t a, vertex_t b) {
-  int b_cpy = b;
-  unsigned int ind_deb = graph_player->t->i[graph_player->t->p[a]];
-  unsigned int ind_fin = graph_player->t->i[graph_player->t->p[a + 1]];
-  for (unsigned int k = ind_deb; k < ind_fin; k++) {
-    if (graph_player->t->i[k] == b_cpy)
-      return graph_player->t->data[graph_player->t->i[k]];
+  //Renvoie la direction à prendre pour aller de a vers b
+  for (unsigned int dir = FIRST_DIR; dir < LAST_DIR; dir++){
+    if (is_in_dir(a, b, dir, 3))
+      return dir;
   }
   return 0;
 }

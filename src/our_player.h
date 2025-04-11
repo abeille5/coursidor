@@ -31,6 +31,8 @@ unsigned int max_lentgh_move(enum dir_t before, enum dir_t after);
 void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
                         unsigned int *dist);
 
+int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l);
+
 unsigned int *A_star(unsigned int start, unsigned int end);
 
 int is_empty_color(unsigned int *couleur, unsigned int c, int n);
