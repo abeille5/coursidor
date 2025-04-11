@@ -19,8 +19,8 @@ enum couleur_t {
 static struct graph_t graph_player;
 static unsigned int position_player;
 static unsigned int position_opponent;
-static const unsigned int color_player;
-static const unsigned int color_opponent;
+static unsigned int color_player;
+static unsigned int color_opponent;
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_oppponent;
 
@@ -106,8 +106,11 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   }
 
   UNUSED(player_id);
-  UNUSED(color_player);
-  UNUSED(color_opponent);
+  color_player = player_id;
+  if (color_player == BLACK)
+    color_opponent = WHITE;
+  else
+    color_opponent = BLACK;
   UNUSED(position_player);
   UNUSED(position_opponent);
 }
@@ -432,7 +435,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
 
     outgoing_edge_list(
-        direction(position_player, x), x, vertices,
+		       direction(parent[x], x), x, vertices,
         dist); // Récupération des arcs allant vers les sommets possibles
     for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++)
       release(x, vertices[j], dist[j], d, parent, couleur);
