@@ -67,12 +67,38 @@ bool graph_remove_edge(struct graph_t *graph, struct edge_t edge) {
   }
 
   // On supprime l'arête dans les deux sens
-  gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, WALL_DIR);
-  gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, WALL_DIR);
+  //gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, WALL_DIR);
+  //gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, WALL_DIR);
+  manual_edge_set(graph, edge, WALL_DIR);
 
   graph->num_edges--;
   return true;
 }
+
+void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t replace) {
+  unsigned int from = edge.fr;
+  unsigned int to = edge.to;
+
+  gsl_spmatrix_uint *mat = graph->t;
+  int *p = mat->p;    
+  int *i = mat->i;          
+  unsigned int *data = mat->data; 
+
+  for (int j = p[from]; j < p[from + 1]; ++j) {
+    if (i[j] == (int)to) {
+      data[j] = replace;
+      break;
+    }
+  }
+
+  for (int j = p[to]; j < p[to + 1]; ++j) {
+    if (i[j] == (int)from) {
+      data[j] = replace;
+      break;
+    }
+  }
+}
+
 
 // Obtenir la direction d'une arête
 enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge) {
