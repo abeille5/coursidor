@@ -6,7 +6,7 @@
 
 #ifndef INF
 #define INF 1000000
-#endif // INF
+#endif
 
 
 void get_player_name_test() {
@@ -174,7 +174,6 @@ void A_star_test() {
   assert(c[4] == 0);
 
   free(c);
-  graph_destroy(g);
   finalize();
   printf("OK\n");
 };
