@@ -72,18 +72,14 @@ void *switch_player(void *current, void *p1, void *p2) {
   return p1;
 }
 
-int on_obj(struct graph_t* t, struct move_t move)
-{
-  for (unsigned int i=0; i < t->num_objectives;i++)
-  {
-    if (t->objectives[i] == move.m)
-    {
+int on_obj(struct graph_t *t, struct move_t move) {
+  for (unsigned int i = 0; i < t->num_objectives; i++) {
+    if (t->objectives[i] == move.m) {
       return i;
     }
   }
   return -1;
 }
-
 
 int main(int argc, char *argv[]) {
   srand(time(NULL));
@@ -157,24 +153,24 @@ int main(int argc, char *argv[]) {
       (char const *(*)())dlsym(player1_handle, "get_player_name");
   printf("name : %s\n", name());
 
-  struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR,.m=0,.e={{0, 0}, {0, 0}}};
+  struct edge_t edge1 = {.fr = 0, .to = 1};
+  struct edge_t edge2 = {.fr = 1, .to = 2};
+
+  struct move_t current_move = {
+      .t = NO_TYPE, .c = NO_COLOR, .m = 0, .e = {edge1, edge2}};
   int i = 0;
   while (i < 5) {
     current_move = play_move(current_player, current_move);
     printf("move : %d, type : %d, player : %d\n", current_move.m,
            current_move.t, current_move.c);
-    if (current_move.t == 1) { 
+    if (current_move.t == 1) {
       graph_remove_edge(graph, current_move.e[0]);
       graph_remove_edge(graph, current_move.e[1]);
-      }
-    else if ((current_move.t == 2) && (on_obj(graph,current_move) != -1)) {
-      if (current_player == player1_handle)
-      {
-        spot[0][on_obj(graph,current_move)] = 1;
-      }
-      else
-      {
-        spot[1][on_obj(graph,current_move)] = 1;
+    } else if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
+      if (current_player == player1_handle) {
+        spot[0][on_obj(graph, current_move)] = 1;
+      } else {
+        spot[1][on_obj(graph, current_move)] = 1;
       }
     }
     if (is_game_over(spot) != -1)
