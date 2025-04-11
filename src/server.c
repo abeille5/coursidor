@@ -142,7 +142,7 @@ int main(int argc, char *argv[]) {
       (char const *(*)())dlsym(player1_handle, "get_player_name");
   printf("name : %s\n", name());
 
-  struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR};
+  struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR,.m=0,.e={{0, 0}, {0, 0}}};
   int i = 0;
   while (i < 5) {
     current_move = play_move(current_player, current_move);
