@@ -191,7 +191,7 @@ struct move_t play(const struct move_t previous_move) {
   unsigned int *result_A_star =
       A_star(position_player, graph_player.objectives[0]);
   unsigned int min_dist_next_objective_player = result_A_star[2];
-
+  free(result_A_star);
   // unsigned int next_objective_opponent = graph_player.objectives[0];
   unsigned int next_vertice_opponent = position_opponent;
   result_A_star = A_star(position_opponent, graph_player.objectives[0]);
