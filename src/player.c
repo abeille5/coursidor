@@ -23,7 +23,6 @@ static const unsigned int color_player;
 static const unsigned int color_opponent;
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_oppponent;
-static long long int *test;
 
 int min(int a, int b) { return a < b ? a : b; }
 int max(int a, int b) { return a > b ? a : b; }
@@ -79,7 +78,6 @@ void fill_heuristique(unsigned int *heuristique, unsigned int n,
 char const *get_player_name() { return "Jean"; }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
-  test = malloc(sizeof(long long int));
   graph_player.type = graph->type;
   graph_player.num_vertices = graph->num_vertices;
   graph_player.num_edges = graph->num_edges;
@@ -255,7 +253,6 @@ void finalize() {
   free(graph_player.objectives);          // FREED 2
   free(visited_objective_player);         // Free the objective tracking arrays
   free(visited_objective_oppponent);
-  free(test);
 }
 
 /*Dijkstra implementation*/

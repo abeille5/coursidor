@@ -170,6 +170,7 @@ void A_star_test() {
 
   free(c);
   graph_destroy(g);
+  finalize();
   printf("OK\n");
 };
 
