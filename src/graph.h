@@ -4,7 +4,7 @@
 #include <gsl/gsl_spblas.h>
 #include <gsl/gsl_spmatrix.h>
 #include <gsl/gsl_spmatrix_uint.h>
-#include <stddef.h> // Necessary for gsl
+#include <stddef.h>
 
 #include "move.h"
 

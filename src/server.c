@@ -160,7 +160,6 @@ int main(int argc, char *argv[]) {
   finalize_player(player2_handle);
 
   // Clean up
-  gsl_spmatrix_uint_free(graph->t);
   graph_destroy(graph);
   dlclose(player1_handle);
   dlclose(player2_handle);
