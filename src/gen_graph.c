@@ -18,6 +18,10 @@ struct graph_t *graph_create(unsigned int num_vertices) {
   graph->objectives = NULL;
   graph->num_objectives = 0;
 
+  vertex_t start[NUM_PLAYERS] = {0, num_vertices - 1};
+  graph->start[0] = start[0];
+  graph->start[1] = start[1];
+
   return graph;
 }
 
@@ -67,22 +71,23 @@ bool graph_remove_edge(struct graph_t *graph, struct edge_t edge) {
   }
 
   // On supprime l'arête dans les deux sens
-  //gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, WALL_DIR);
-  //gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, WALL_DIR);
+  // gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, WALL_DIR);
+  // gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, WALL_DIR);
   manual_edge_set(graph, edge, WALL_DIR);
 
   graph->num_edges--;
   return true;
 }
 
-void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t replace) {
+void manual_edge_set(struct graph_t *graph, struct edge_t edge,
+                     enum dir_t replace) {
   unsigned int from = edge.fr;
   unsigned int to = edge.to;
 
   gsl_spmatrix_uint *mat = graph->t;
-  int *p = mat->p;    
-  int *i = mat->i;          
-  unsigned int *data = mat->data; 
+  int *p = mat->p;
+  int *i = mat->i;
+  unsigned int *data = mat->data;
 
   for (int j = p[from]; j < p[from + 1]; ++j) {
     if (i[j] == (int)to) {
@@ -98,7 +103,6 @@ void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t repla
     }
   }
 }
-
 
 // Obtenir la direction d'une arête
 enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge) {
