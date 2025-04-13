@@ -17,12 +17,13 @@ enum couleur_t {
 };
 
 static struct graph_t *graph_player;
+static unsigned int origin_position;
 static unsigned int position_player;
 static unsigned int position_opponent;
 static unsigned int color_player;
 static unsigned int color_opponent;
 static unsigned int *visited_objective_player;
-static unsigned int *visited_objective_oppponent;
+static unsigned int *visited_objective_opponent;
 
 int min(int a, int b) { return a < b ? a : b; }
 int max(int a, int b) { return a > b ? a : b; }
@@ -82,7 +83,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   
   visited_objective_player =
       calloc(graph->num_objectives, sizeof(unsigned int));
-  visited_objective_oppponent =
+  visited_objective_opponent =
       calloc(graph->num_objectives, sizeof(unsigned int));
 
 
@@ -93,7 +94,8 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
   else
     color_opponent = BLACK;
   position_player = graph_player->start[color_player];
-  UNUSED(position_opponent);
+  origin_position = graph_player->start[color_player];
+  position_opponent = graph_player->start[color_opponent];;
 }
 
 int dot_product(int ax, int ay, int bx, int by) { return ax * bx + ay * by; }
@@ -168,19 +170,22 @@ struct move_t play(const struct move_t previous_move) {
   } else if (previous_move.t == 2) {
     // change the position_opponent
     position_opponent = previous_move.m;
+    for (unsigned int i = 0; i < graph_player->num_objectives; i++){
+      if (position_opponent == graph_player->objectives[i])
+	visited_objective_opponent[i] = 1;
+    }
   }
 
   // unsigned int next_objective_player = graph_player->objectives[0];
-  unsigned int next_vertice_player = position_player;
-  unsigned int *result_A_star_player =
-    A_star(position_player, graph_player->objectives[0]);
-  unsigned int min_dist_next_objective_player = result_A_star_player[2];
-  free(result_A_star_player); // FREE 10
+  unsigned int* return_way_player = A_star(position_player, origin_position);
+  unsigned int next_vertice_player = return_way_player[return_way_player[0] -1];
+  unsigned int min_dist_next_objective_player = return_way_player[0];
+  free(return_way_player); // FREE 10
   // unsigned int next_objective_opponent = graph_player->objectives[0];
-  unsigned int next_vertice_opponent = position_opponent;
-  unsigned int* result_A_star_opponent = A_star(position_opponent, graph_player->objectives[0]);
-  unsigned int min_dist_next_objective_opponent = result_A_star_opponent[2];
-  free(result_A_star_opponent); // FREE 10
+  unsigned int* return_way_opponent = A_star(position_opponent, origin_position);
+  unsigned int next_vertice_opponent = return_way_opponent[return_way_opponent[0] -1];
+  unsigned int min_dist_next_objective_opponent = return_way_opponent[0];
+  free(return_way_opponent); // FREE 10
   for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
     if (!visited_objective_player[i]) {
       unsigned int* result_A_star_player_obj = A_star(position_player, graph_player->objectives[i]);
@@ -191,7 +196,7 @@ struct move_t play(const struct move_t previous_move) {
       }
       free(result_A_star_player_obj); // FREE 10
     }
-    if (!visited_objective_oppponent[i]) {
+    if (!visited_objective_opponent[i]) {
       unsigned int* result_A_star_opponent_obj = A_star(position_opponent, graph_player->objectives[i]);
       if (result_A_star_opponent_obj[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star_opponent_obj[0];
@@ -236,6 +241,11 @@ struct move_t play(const struct move_t previous_move) {
   // Sinon on avance
   else {
     position_player = next_vertice_player;
+
+    for (unsigned int i = 0; i < graph_player->num_objectives; i++){
+      if (position_player == graph_player->objectives[i])
+	visited_objective_player[i] = 1;
+    }
     struct edge_t w1 = {0, 0};
     struct edge_t w2 = {0, 0};
     struct move_t next_move = {.c = color_player,
@@ -251,7 +261,7 @@ void finalize() {
   free(graph_player->objectives);         // FREED 2
   free(graph_player);
   free(visited_objective_player);         // Free the objective tracking arrays
-  free(visited_objective_oppponent);
+  free(visited_objective_opponent);
 }
 
 /*Dijkstra implementation*/
@@ -395,7 +405,7 @@ void dispTab(unsigned int *t, int n) {
 
 unsigned int *A_star(unsigned int start, unsigned int end) {
   // Renvoie un tableau de la forme
-  //  [longueur du tableau, start, ..., end]
+  //  [longueur du tableau, end, ..., start]
 
   unsigned int n = graph_player->num_vertices;
   unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
