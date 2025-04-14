@@ -1,7 +1,8 @@
 #include "../src/gen_graph.h"
 #include <stdio.h>
 
-void export_graph_to_dot(struct graph_t *graph, const char *filename) {
+void export_graph_to_dot(struct graph_t *graph, const char *filename)
+{
   FILE *f = fopen(filename, "w");
   if (!f)
     return;
@@ -28,10 +29,13 @@ void export_graph_to_dot(struct graph_t *graph, const char *filename) {
   fprintf(f, "  6 [pos=\"4.0,0.0!\", label=\"6\"];\n");
 
   // Arêtes minimalistes
-  for (size_t i = 0; i < graph->num_vertices; i++) {
-    for (size_t j = 0; j < graph->num_vertices; j++) {
+  for (size_t i = 0; i < graph->num_vertices; i++)
+  {
+    for (size_t j = 0; j < graph->num_vertices; j++)
+    {
       unsigned int val = gsl_spmatrix_uint_get(graph->t, i, j);
-      if (val > 0) {
+      if (val > 0)
+      {
         fprintf(f, "  %zu -> %zu [dir=both];\n", i, j);
       }
     }
@@ -46,7 +50,8 @@ void export_graph_to_dot(struct graph_t *graph, const char *filename) {
 //      [ 1 0 0 3 ]
 //      [ 0 1 6 0 ]]
 
-struct graph_t *create_example_graph() {
+struct graph_t *create_example_graph()
+{
   struct graph_t *graph = graph_create(4);
   struct edge_t edge;
 
@@ -67,7 +72,8 @@ struct graph_t *create_example_graph() {
   return graph;
 }
 
-void create_example_graph_test() {
+void create_example_graph_test()
+{
   // Test avec le graphe de l'exemple
   printf("=== Test du graphe de l'exemple ===\n");
   struct graph_t *example = create_example_graph();
@@ -79,7 +85,8 @@ void create_example_graph_test() {
   graph_destroy(example);
 }
 
-void create_graph_test() {
+void create_graph_test()
+{
   // Test de création d'un graphe triangular
   printf("\n=== Test du graphe triangular ===\n");
   struct graph_t *triangular = graph_create_triangular(2);

@@ -25,8 +25,7 @@ struct graph_t *graph_create_triangular(unsigned int m);
 // struct graph_t *graph_create_holed(unsigned int m);
 
 // Fonctions pour parcourir le graphe
-unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex,
-                                  unsigned int *count);
+unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, unsigned int *count);
 bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to);
 
 // Fonction pour afficher la matrice d'adjacence complète
