@@ -287,17 +287,5 @@ void is_empty_color_test() {
 }
 
 void outgoing_edge_list_test(){
-    /*
-printf("Test %s", __func__);
-
-int n = 5;
-
-unsigned int* dist = cmalloc(n, sizeof(unsigned int));
-vertex_t *tab = calloc(n, sizeof(vertex_t));
-
-unsigned int before = NE;
-
-
-    */
 
 };
