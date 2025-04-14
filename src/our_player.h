@@ -5,31 +5,28 @@
 #include "move.h"
 
 struct hexa_pos {
-  int q;
-  int r;
+    int q;
+    int r;
 };
 
 void build_index_to_hex_table(struct hexa_pos *table, int m);
 
 int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex);
 
-void fill_heuristique(unsigned int *heuristique, unsigned int n,
-                      struct hexa_pos *index_to_hex);
+void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos *index_to_hex);
 
 int cmp_length(unsigned int d1, unsigned int d2);
 
-unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h,
-                        int n);
+unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h, int n);
 
-void release(unsigned int x, unsigned int j, unsigned int length,
-             unsigned int *d, unsigned int *parent, unsigned int *nonNoir);
+void release(unsigned int x, unsigned int j, unsigned int length, unsigned int *d,
+             unsigned int *parent, unsigned int *nonNoir);
 
 unsigned int direction(vertex_t a, vertex_t b);
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after);
 
-void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab,
-                        unsigned int *dist);
+void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist);
 
 int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l);
 

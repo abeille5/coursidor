@@ -19,15 +19,15 @@ typedef unsigned int vertex_t;
 
 /* The representation of an edge in the graph */
 struct edge_t {
-  vertex_t fr, to;
+    vertex_t fr, to;
 };
 
 /* A move in the game */
 struct move_t {
-  enum player_color_t c; // The color of the player
-  enum move_type_t t;    // The type of the move
-  vertex_t m;            // The id of a vertex
-  struct edge_t e[2];    // The two edges for the wall
+    enum player_color_t c; // The color of the player
+    enum move_type_t t;    // The type of the move
+    vertex_t m;            // The id of a vertex
+    struct edge_t e[2];    // The two edges for the wall
 };
 
 #endif // _CORS_MOVE_H_

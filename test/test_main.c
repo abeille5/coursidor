@@ -19,28 +19,28 @@ void outgoing_edge_list_test();
 void is_empty_color_test();
 
 int main() {
-  printf("Running all tests...\n");
+    printf("Running all tests...\n");
 
-  // Run graph tests
-  printf("\n=== Graph Tests ===\n");
-  create_example_graph_test();
-  create_graph_test();
+    // Run graph tests
+    printf("\n=== Graph Tests ===\n");
+    create_example_graph_test();
+    create_graph_test();
 
-  // Run player tests
-  printf("\n=== Player Tests ===\n");
-  get_player_name_test();
-  // initialize_test();
-  // finalize_test();
-  cmp_length_test();
-  extractMin_test();
-  release_test();
-  is_in_dir_test();
-  direction_test();
-  A_star_test();
-  max_length_move_test();
-  is_empty_color_test();
-  // outgoing_edge_list_test();
+    // Run player tests
+    printf("\n=== Player Tests ===\n");
+    get_player_name_test();
+    // initialize_test();
+    // finalize_test();
+    cmp_length_test();
+    extractMin_test();
+    release_test();
+    is_in_dir_test();
+    direction_test();
+    A_star_test();
+    max_length_move_test();
+    is_empty_color_test();
+    // outgoing_edge_list_test();
 
-  printf("\nAll tests completed successfully.\n");
-  return 0;
+    printf("\nAll tests completed successfully.\n");
+    return 0;
 }
