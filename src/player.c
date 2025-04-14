@@ -17,7 +17,8 @@ enum couleur_t {
 };
 
 static struct graph_t *graph_player;
-static unsigned int origin_position;
+static unsigned int origin_position_player;
+static unsigned int origin_position_opponent;
 static unsigned int position_player;
 static unsigned int position_opponent;
 static unsigned int color_player;
@@ -87,15 +88,15 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
       calloc(graph->num_objectives, sizeof(unsigned int));
 
 
-  UNUSED(player_id);
   color_player = player_id;
   if (color_player == BLACK)
     color_opponent = WHITE;
   else
     color_opponent = BLACK;
   position_player = graph_player->start[color_player];
-  origin_position = graph_player->start[color_player];
-  position_opponent = graph_player->start[color_opponent];;
+  origin_position_player = graph_player->start[color_player];
+  position_opponent = graph_player->start[color_opponent];
+  origin_position_opponent = graph_player->start[color_opponent];
 }
 
 int dot_product(int ax, int ay, int bx, int by) { return ax * bx + ay * by; }
@@ -176,6 +177,7 @@ struct move_t play(const struct move_t previous_move) {
     }
   }
 
+
   // unsigned int next_objective_player = graph_player->objectives[0];
   unsigned int next_vertice_player = position_player;
   unsigned int *result_A_star_player =
@@ -214,13 +216,13 @@ struct move_t play(const struct move_t previous_move) {
     }
   }
   if (back_to_base_player) {
-    unsigned int* return_way_player = A_star(position_player, origin_position);
+    unsigned int* return_way_player = A_star(position_player, origin_position_player);
     next_vertice_player = return_way_player[return_way_player[0] -1];
     min_dist_next_objective_player = return_way_player[0];
     free(return_way_player); // FREE 10
   }
   if (back_to_base_opponent) {
-    unsigned int* return_way_opponent = A_star(position_opponent, origin_position);
+    unsigned int* return_way_opponent = A_star(position_opponent, origin_position_opponent);
     next_vertice_opponent = return_way_opponent[return_way_opponent[0] -1];
     min_dist_next_objective_opponent = return_way_opponent[0];
     free(return_way_opponent); // FREE 10
