@@ -177,17 +177,23 @@ struct move_t play(const struct move_t previous_move) {
   }
 
   // unsigned int next_objective_player = graph_player->objectives[0];
-  unsigned int* return_way_player = A_star(position_player, origin_position);
-  unsigned int next_vertice_player = return_way_player[return_way_player[0] -1];
-  unsigned int min_dist_next_objective_player = return_way_player[0];
-  free(return_way_player); // FREE 10
+  unsigned int next_vertice_player = position_player;
+  unsigned int *result_A_star_player =
+    A_star(position_player, graph_player->objectives[0]);
+  unsigned int min_dist_next_objective_player = result_A_star_player[2];
+  free(result_A_star_player); // FREE 10
   // unsigned int next_objective_opponent = graph_player->objectives[0];
-  unsigned int* return_way_opponent = A_star(position_opponent, origin_position);
-  unsigned int next_vertice_opponent = return_way_opponent[return_way_opponent[0] -1];
-  unsigned int min_dist_next_objective_opponent = return_way_opponent[0];
-  free(return_way_opponent); // FREE 10
+  unsigned int next_vertice_opponent = position_opponent;
+  unsigned int* result_A_star_opponent = A_star(position_opponent, graph_player->objectives[0]);
+  unsigned int min_dist_next_objective_opponent = result_A_star_opponent[2];
+  free(result_A_star_opponent); // FREE 
+  
+  int back_to_base_player = 1;
+  int back_to_base_opponent = 1;
+
   for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
     if (!visited_objective_player[i]) {
+      back_to_base_player = 0;
       unsigned int* result_A_star_player_obj = A_star(position_player, graph_player->objectives[i]);
       if (result_A_star_player_obj[0] < min_dist_next_objective_player) {
         min_dist_next_objective_player = result_A_star_player_obj[0];
@@ -197,6 +203,7 @@ struct move_t play(const struct move_t previous_move) {
       free(result_A_star_player_obj); // FREE 10
     }
     if (!visited_objective_opponent[i]) {
+      back_to_base_opponent = 0;
       unsigned int* result_A_star_opponent_obj = A_star(position_opponent, graph_player->objectives[i]);
       if (result_A_star_opponent_obj[0] < min_dist_next_objective_opponent) {
         min_dist_next_objective_opponent = result_A_star_opponent_obj[0];
@@ -205,6 +212,18 @@ struct move_t play(const struct move_t previous_move) {
       }
       free(result_A_star_opponent_obj); // FREE 10
     }
+  }
+  if (back_to_base_player) {
+    unsigned int* return_way_player = A_star(position_player, origin_position);
+    next_vertice_player = return_way_player[return_way_player[0] -1];
+    min_dist_next_objective_player = return_way_player[0];
+    free(return_way_player); // FREE 10
+  }
+  if (back_to_base_opponent) {
+    unsigned int* return_way_opponent = A_star(position_opponent, origin_position);
+    next_vertice_opponent = return_way_opponent[return_way_opponent[0] -1];
+    min_dist_next_objective_opponent = return_way_opponent[0];
+    free(return_way_opponent); // FREE 10
   }
 
   if (previous_move.t == 0 || previous_move.c == NO_COLOR) {
