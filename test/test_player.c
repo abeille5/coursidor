@@ -17,11 +17,11 @@ void get_player_name_test() {
     printf("OK\n");
 };
 
-void initialize_test(){
+void initialize_test() {
 
 };
 
-void finalize_test(){
+void finalize_test() {
 
 };
 
@@ -286,6 +286,6 @@ void is_empty_color_test() {
     printf("OK\n");
 }
 
-void outgoing_edge_list_test(){
+void outgoing_edge_list_test() {
 
 };
