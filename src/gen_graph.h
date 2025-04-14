@@ -11,7 +11,8 @@ struct graph_t *graph_create(unsigned int num_vertices);
 void graph_destroy(struct graph_t *graph);
 bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir);
 bool graph_remove_edge(struct graph_t *graph, struct edge_t edge);
-void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t replace);
+void manual_edge_set(struct graph_t *graph, struct edge_t edge,
+                     enum dir_t replace);
 enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge);
 bool graph_has_edge(struct graph_t *graph, struct edge_t edge);
 bool graph_add_objective(struct graph_t *graph, vertex_t objective);
@@ -25,7 +26,8 @@ struct graph_t *graph_create_triangular(unsigned int m);
 // struct graph_t *graph_create_holed(unsigned int m);
 
 // Fonctions pour parcourir le graphe
-unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, unsigned int *count);
+unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex,
+                                  unsigned int *count);
 bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to);
 
 // Fonction pour afficher la matrice d'adjacence complète

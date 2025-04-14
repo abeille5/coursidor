@@ -8,8 +8,7 @@
 #define INF 1000000
 #endif
 
-void get_player_name_test()
-{
+void get_player_name_test() {
   printf("Test %s ", __func__);
 
   const char *c = get_player_name();
@@ -26,8 +25,7 @@ void finalize_test(){
 
 };
 
-void cmp_length_test()
-{
+void cmp_length_test() {
   printf("Test %s ", __func__);
   unsigned int a = 3;
   unsigned int b = 4;
@@ -40,16 +38,14 @@ void cmp_length_test()
   printf("OK\n");
 };
 
-void extractMin_test()
-{
+void extractMin_test() {
   printf("Test %s ", __func__);
   unsigned int *couleur = malloc(10 * sizeof(unsigned int));
   unsigned int *d = malloc(10 * sizeof(unsigned int));
   unsigned int *h = malloc(10 * sizeof(unsigned int));
   int n = 10;
 
-  for (int i = 0; i < n; i++)
-  {
+  for (int i = 0; i < n; i++) {
     couleur[i] = 1;
     h[i] = 0;
   }
@@ -102,8 +98,7 @@ void extractMin_test()
   printf("OK\n");
 };
 
-void release_test()
-{
+void release_test() {
   printf("Test %s ", __func__);
   unsigned int *d = malloc(5 * sizeof(unsigned int));
   unsigned int *parent = malloc(5 * sizeof(unsigned int));
@@ -142,15 +137,13 @@ void release_test()
   printf("OK\n");
 };
 
-void is_in_dir_test()
-{
+void is_in_dir_test() {
   printf("Test %s ", __func__);
 
   struct graph_t *g = graph_create(9);
   struct edge_t edge;
 
-  for (int i = 1; i < 7; i++)
-  {
+  for (int i = 1; i < 7; i++) {
     edge = (struct edge_t){0, i};
     graph_add_edge(g, edge, (unsigned int)i);
   }
@@ -165,8 +158,7 @@ void is_in_dir_test()
 
   initialize(0, g);
 
-  for (unsigned int d = 1; d < 7; d++)
-  {
+  for (unsigned int d = 1; d < 7; d++) {
     assert(is_in_dir(0, d, d, 3) != 0);
     assert(is_in_dir(0, d, (d + 1) % NUM_DIRS, 3) == 0);
   }
@@ -181,15 +173,13 @@ void is_in_dir_test()
   printf("OK\n");
 }
 
-void direction_test()
-{
+void direction_test() {
   printf("Test %s", __func__);
 
   struct graph_t *g = graph_create(9);
   struct edge_t edge;
 
-  for (int i = 1; i < 7; i++)
-  {
+  for (int i = 1; i < 7; i++) {
     edge = (struct edge_t){0, i};
     graph_add_edge(g, edge, (unsigned int)i);
   }
@@ -204,8 +194,7 @@ void direction_test()
 
   initialize(0, g);
 
-  for (unsigned int d = 1; d < 7; d++)
-  {
+  for (unsigned int d = 1; d < 7; d++) {
     assert(direction(0, d) == d);
   }
 
@@ -218,8 +207,7 @@ void direction_test()
   printf("OK\n");
 }
 
-void A_star_test()
-{
+void A_star_test() {
   printf("Test %s ", __func__);
 
   struct graph_t *g = graph_create(6);
@@ -259,8 +247,7 @@ void A_star_test()
   printf("OK\n");
 };
 
-void max_length_move_test()
-{
+void max_length_move_test() {
   printf("Test %s ", __func__);
   enum dir_t d1 = 1;
   enum dir_t d2 = 2;
@@ -277,8 +264,7 @@ void max_length_move_test()
   printf("OK\n");
 };
 
-void is_empty_color_test()
-{
+void is_empty_color_test() {
   printf("Test %s ", __func__);
   unsigned int *couleur = malloc(3 * sizeof(unsigned int));
   couleur[0] = 1;

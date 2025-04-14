@@ -18,8 +18,7 @@ void max_length_move_test();
 void outgoing_edge_list_test();
 void is_empty_color_test();
 
-int main()
-{
+int main() {
   printf("Running all tests...\n");
 
   // Run graph tests

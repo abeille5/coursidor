@@ -2,15 +2,13 @@
 #include <string.h>
 
 // Création d'un graphe vide
-struct graph_t *graph_create(unsigned int num_vertices)
-{
+struct graph_t *graph_create(unsigned int num_vertices) {
   struct graph_t *graph = malloc(sizeof(struct graph_t));
   if (!graph)
     return NULL;
 
   graph->t = gsl_spmatrix_uint_alloc(num_vertices, num_vertices);
-  if (!graph->t)
-  {
+  if (!graph->t) {
     free(graph);
     return NULL;
   }
@@ -28,16 +26,12 @@ struct graph_t *graph_create(unsigned int num_vertices)
 }
 
 // Libération des ressources d'un graphe
-void graph_destroy(struct graph_t *graph)
-{
-  if (graph)
-  {
-    if (graph->t)
-    {
+void graph_destroy(struct graph_t *graph) {
+  if (graph) {
+    if (graph->t) {
       gsl_spmatrix_uint_free(graph->t);
     }
-    if (graph->objectives)
-    {
+    if (graph->objectives) {
       free(graph->objectives);
     }
     free(graph);
@@ -45,16 +39,14 @@ void graph_destroy(struct graph_t *graph)
 }
 
 // Ajout d'une arête au graphe
-bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir)
-{
-  if (!graph || edge.fr >= graph->num_vertices || edge.to >= graph->num_vertices || dir == NO_EDGE)
-  {
+bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices || dir == NO_EDGE) {
     return false;
   }
 
   // On vérifie si l'arête existe déjà
-  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE)
-  {
+  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE) {
     return false;
   }
 
@@ -67,16 +59,14 @@ bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir)
 }
 
 // Suppression d'une arête du graphe
-bool graph_remove_edge(struct graph_t *graph, struct edge_t edge)
-{
-  if (!graph || edge.fr >= graph->num_vertices || edge.to >= graph->num_vertices)
-  {
+bool graph_remove_edge(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return false;
   }
 
   // On vérifie si l'arête existe
-  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) == NO_EDGE)
-  {
+  if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) == NO_EDGE) {
     return false;
   }
 
@@ -89,8 +79,8 @@ bool graph_remove_edge(struct graph_t *graph, struct edge_t edge)
   return true;
 }
 
-void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t replace)
-{
+void manual_edge_set(struct graph_t *graph, struct edge_t edge,
+                     enum dir_t replace) {
   unsigned int from = edge.fr;
   unsigned int to = edge.to;
 
@@ -99,19 +89,15 @@ void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t repla
   int *i = mat->i;
   unsigned int *data = mat->data;
 
-  for (int j = p[from]; j < p[from + 1]; ++j)
-  {
-    if (i[j] == (int)to)
-    {
+  for (int j = p[from]; j < p[from + 1]; ++j) {
+    if (i[j] == (int)to) {
       data[j] = replace;
       break;
     }
   }
 
-  for (int j = p[to]; j < p[to + 1]; ++j)
-  {
-    if (i[j] == (int)from)
-    {
+  for (int j = p[to]; j < p[to + 1]; ++j) {
+    if (i[j] == (int)from) {
       data[j] = replace;
       break;
     }
@@ -119,45 +105,39 @@ void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t repla
 }
 
 // Obtenir la direction d'une arête
-enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge)
-{
-  if (!graph || edge.fr >= graph->num_vertices || edge.to >= graph->num_vertices)
-  {
+enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return NO_EDGE;
   }
   return gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to);
 }
 
 // Vérifier si une arête existe
-bool graph_has_edge(struct graph_t *graph, struct edge_t edge)
-{
-  if (!graph || edge.fr >= graph->num_vertices || edge.to >= graph->num_vertices)
-  {
+bool graph_has_edge(struct graph_t *graph, struct edge_t edge) {
+  if (!graph || edge.fr >= graph->num_vertices ||
+      edge.to >= graph->num_vertices) {
     return false;
   }
   return gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE;
 }
 
 // Ajout des objectifs au graphe
-bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives)
-{
-  if (!graph || graph->num_objectives >= max_objectives)
-  {
+bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives) {
+  if (!graph || graph->num_objectives >= max_objectives) {
     return false;
   }
 
   graph->num_objectives = 0;
   vertex_t *objectives = malloc(max_objectives * sizeof(vertex_t));
 
-  if (!objectives)
-  {
+  if (!objectives) {
     return false;
   }
 
   graph->objectives = objectives;
   // à modif selon choix des bases
-  for (unsigned int i = 0; i < max_objectives; i++)
-  {
+  for (unsigned int i = 0; i < max_objectives; i++) {
     graph->objectives[i] = i;
     graph->num_objectives++;
   }
@@ -165,19 +145,17 @@ bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives)
 }
 
 // Conversion de la matrice au format CSR
-void graph_ensure_csr_format(struct graph_t *graph)
-{
-  if (strcmp(gsl_spmatrix_uint_type(graph->t), "CSR") != 0)
-  {
-    gsl_spmatrix_uint *csr = gsl_spmatrix_uint_compress(graph->t, GSL_SPMATRIX_CSR);
+void graph_ensure_csr_format(struct graph_t *graph) {
+  if (strcmp(gsl_spmatrix_uint_type(graph->t), "CSR") != 0) {
+    gsl_spmatrix_uint *csr =
+        gsl_spmatrix_uint_compress(graph->t, GSL_SPMATRIX_CSR);
     gsl_spmatrix_uint_free(graph->t);
     graph->t = csr;
   }
 }
 
 // Création d'un pavage triangular de largeur m
-struct graph_t *graph_create_triangular(unsigned int m)
-{
+struct graph_t *graph_create_triangular(unsigned int m) {
   unsigned int num_vertices = 3 * m * m - 3 * m + 1;
   unsigned int num_edges = 9 * m * m - 15 * m + 6;
   unsigned int num_row = 2 * m - 1;
@@ -192,20 +170,18 @@ struct graph_t *graph_create_triangular(unsigned int m)
 
   // Ajout des arêtes pour la moitié du haut du pavage
   unsigned int vertex = 0;
-  for (unsigned int row = 0; row < m - 1; row++)
-  {
-    for (unsigned int col = 0; col < m + row; col++)
-    {
+  for (unsigned int row = 0; row < m - 1; row++) {
+    for (unsigned int col = 0; col < m + row; col++) {
       unsigned int current = vertex++;
 
       // Arête horizontale (vers l'est)
-      if (col < m + row - 1)
-      {
+      if (col < m + row - 1) {
         graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
       }
 
       // Arête diagonale (vers le sud-est)
-      graph_add_edge(graph, (struct edge_t){current, current + m + row + 1}, SE);
+      graph_add_edge(graph, (struct edge_t){current, current + m + row + 1},
+                     SE);
 
       // Arête diagonale (vers le sud-ouest)
       graph_add_edge(graph, (struct edge_t){current, current + m + row}, SW);
@@ -213,41 +189,38 @@ struct graph_t *graph_create_triangular(unsigned int m)
   }
 
   // Ajout des arêtes pour la ligne du milieu du pavage
-  for (unsigned int col = 0; col < num_row; col++)
-  {
+  for (unsigned int col = 0; col < num_row; col++) {
     unsigned int current = vertex++;
 
     // Arête horizontale (vers l'est)
-    if (col < num_row - 1)
-    {
+    if (col < num_row - 1) {
       graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
     }
   }
 
   // Ajout des arêtes pour la moitié du bas du pavage
-  for (unsigned int row = m; row < num_row; row++)
-  {
-    for (unsigned int col = 0; col < m + num_row - row - 1; col++)
-    {
+  for (unsigned int row = m; row < num_row; row++) {
+    for (unsigned int col = 0; col < m + num_row - row - 1; col++) {
       unsigned int current = vertex++;
 
       // Arête horizontale (vers l'est)
-      if (col < m + num_row - row - 2)
-      {
+      if (col < m + num_row - row - 2) {
         graph_add_edge(graph, (struct edge_t){current, current + 1}, E);
       }
 
       // Arête diagonale (vers le nord-est)
-      graph_add_edge(graph, (struct edge_t){current, current - (m + num_row - row) + 1}, NE);
+      graph_add_edge(
+          graph, (struct edge_t){current, current - (m + num_row - row) + 1},
+          NE);
 
       // Arête diagonale (vers le nord-ouest)
-      graph_add_edge(graph, (struct edge_t){current, current - (m + num_row - row)}, NW);
+      graph_add_edge(
+          graph, (struct edge_t){current, current - (m + num_row - row)}, NW);
     }
   }
 
   // Vérification du nombre d'arêtes ajoutées
-  if (graph->num_edges != num_edges)
-  {
+  if (graph->num_edges != num_edges) {
     printf("Erreur: Nombre d'arêtes ajoutées (%u) différent du nombre attendu "
            "(%u)\n",
            graph->num_edges, num_edges);
@@ -258,10 +231,9 @@ struct graph_t *graph_create_triangular(unsigned int m)
 }
 
 // Obtenir les voisins d'un sommet
-unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, unsigned int *count)
-{
-  if (!graph || vertex >= graph->num_vertices || !count)
-  {
+unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex,
+                                  unsigned int *count) {
+  if (!graph || vertex >= graph->num_vertices || !count) {
     *count = 0;
     return NULL;
   }
@@ -272,10 +244,8 @@ unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, un
   // Comptage du nombre de voisins
   *count = 0;
   unsigned int max_k = graph->t->p[vertex + 1];
-  for (unsigned int k = graph->t->p[vertex]; k < max_k; k++)
-  {
-    if (graph->t->data[k] != NO_EDGE)
-    {
+  for (unsigned int k = graph->t->p[vertex]; k < max_k; k++) {
+    if (graph->t->data[k] != NO_EDGE) {
       (*count)++;
     }
   }
@@ -285,18 +255,15 @@ unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, un
 
   // Allocation du tableau de voisins
   unsigned int *neighbors = malloc(*count * sizeof(unsigned int));
-  if (!neighbors)
-  {
+  if (!neighbors) {
     *count = 0;
     return NULL;
   }
 
   // Remplissage du tableau
   unsigned int idx = 0;
-  for (unsigned int k = graph->t->p[vertex]; k < max_k; k++)
-  {
-    if (graph->t->data[k] != NO_EDGE)
-    {
+  for (unsigned int k = graph->t->p[vertex]; k < max_k; k++) {
+    if (graph->t->data[k] != NO_EDGE) {
       neighbors[idx++] = graph->t->i[k];
     }
   }
@@ -306,10 +273,8 @@ unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, un
 
 // Implémentation d'un algorithme de parcours en largeur pour vérifier si un
 // chemin existe
-bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to)
-{
-  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices)
-  {
+bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to) {
+  if (!graph || from >= graph->num_vertices || to >= graph->num_vertices) {
     return false;
   }
 
@@ -324,8 +289,7 @@ bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to)
 
   // File pour le parcours en largeur
   unsigned int *queue = malloc(graph->num_vertices * sizeof(unsigned int));
-  if (!queue)
-  {
+  if (!queue) {
     free(visited);
     return false;
   }
@@ -339,28 +303,24 @@ bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to)
   bool path_found = false;
 
   // Parcours en largeur
-  while (front < rear && !path_found)
-  {
+  while (front < rear && !path_found) {
     unsigned int current = queue[front++];
 
     // Récupération des voisins
     unsigned int neighbor_count;
-    unsigned int *neighbors = graph_get_neighbors(graph, current, &neighbor_count);
+    unsigned int *neighbors =
+        graph_get_neighbors(graph, current, &neighbor_count);
 
-    if (neighbors)
-    {
-      for (unsigned int i = 0; i < neighbor_count; i++)
-      {
+    if (neighbors) {
+      for (unsigned int i = 0; i < neighbor_count; i++) {
         unsigned int neighbor = neighbors[i];
 
-        if (neighbor == to)
-        {
+        if (neighbor == to) {
           path_found = true;
           break;
         }
 
-        if (!visited[neighbor])
-        {
+        if (!visited[neighbor]) {
           visited[neighbor] = true;
           queue[rear++] = neighbor;
         }
@@ -377,49 +337,42 @@ bool graph_has_path(struct graph_t *graph, unsigned int from, unsigned int to)
 }
 
 // Fonction pour afficher la matrice d'adjacence complète
-void print_adjacency_matrix(struct graph_t *graph)
-{
-  if (!graph)
-  {
+void print_adjacency_matrix(struct graph_t *graph) {
+  if (!graph) {
     printf("Graphe invalide!\n");
     return;
   }
 
-  printf("Matrice d'adjacence (%u x %u):\n", graph->num_vertices, graph->num_vertices);
+  printf("Matrice d'adjacence (%u x %u):\n", graph->num_vertices,
+         graph->num_vertices);
 
   // Afficher les indices des colonnes
   printf("    ");
-  for (unsigned int j = 0; j < graph->num_vertices; j++)
-  {
+  for (unsigned int j = 0; j < graph->num_vertices; j++) {
     printf("%2u ", j);
   }
   printf("\n");
 
   // Ligne de séparation
   printf("   ");
-  for (unsigned int j = 0; j < graph->num_vertices; j++)
-  {
+  for (unsigned int j = 0; j < graph->num_vertices; j++) {
     printf("---");
   }
   printf("\n");
 
   // Afficher chaque ligne de la matrice
-  for (unsigned int i = 0; i < graph->num_vertices; i++)
-  {
+  for (unsigned int i = 0; i < graph->num_vertices; i++) {
     printf("%2u |", i); // Indice de ligne
 
-    for (unsigned int j = 0; j < graph->num_vertices; j++)
-    {
+    for (unsigned int j = 0; j < graph->num_vertices; j++) {
       // Récupérer la valeur de la matrice au format CSR
       unsigned int val = NO_EDGE;
 
       // Parcourir les éléments non nuls de la ligne i
       unsigned int max_k = graph->t->p[i + 1];
-      for (unsigned int k = graph->t->p[i]; k < max_k; k++)
-      {
+      for (unsigned int k = graph->t->p[i]; k < max_k; k++) {
         unsigned int col = graph->t->i[k];
-        if (col == j)
-        {
+        if (col == j) {
           val = graph->t->data[k];
           break;
         }
@@ -432,28 +385,25 @@ void print_adjacency_matrix(struct graph_t *graph)
 }
 
 // Fonction pour afficher les informations du graphe
-void print_graph_info(struct graph_t *graph)
-{
-  if (!graph)
-  {
+void print_graph_info(struct graph_t *graph) {
+  if (!graph) {
     printf("Graphe invalide!\n");
     return;
   }
 
-  printf("Graphe avec %u sommets et %u arêtes\n", graph->num_vertices, graph->num_edges);
+  printf("Graphe avec %u sommets et %u arêtes\n", graph->num_vertices,
+         graph->num_edges);
   printf("Format de la matrice: %s\n", gsl_spmatrix_uint_type(graph->t));
 
   // Affichage des arêtes
   printf("Liste des arêtes:\n");
-  for (unsigned int i = 0; i < graph->num_vertices; i++)
-  {
+  for (unsigned int i = 0; i < graph->num_vertices; i++) {
     unsigned int max_k = graph->t->p[i + 1];
-    for (unsigned int k = graph->t->p[i]; k < max_k; k++)
-    {
+    for (unsigned int k = graph->t->p[i]; k < max_k; k++) {
       unsigned int j = graph->t->i[k];
       enum dir_t dir = graph->t->data[k];
-      if (dir != NO_EDGE && i < j)
-      { // Pour éviter d'afficher chaque arête deux fois
+      if (dir != NO_EDGE &&
+          i < j) { // Pour éviter d'afficher chaque arête deux fois
         printf("  (%u, %u) - Direction: %d\n", i, j, dir);
       }
     }
@@ -461,8 +411,5 @@ void print_graph_info(struct graph_t *graph)
 }
 
 #ifdef EXE
-int main()
-{
-  return 0;
-}
+int main() { return 0; }
 #endif
