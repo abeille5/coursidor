@@ -13,3 +13,4 @@ graph
 alltests
 graph.png
 server
+*.gcov
