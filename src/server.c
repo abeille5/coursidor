@@ -132,6 +132,11 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+
+    char const *(*name)();
+    name = (char const *(*)())dlsym(handle, "get_player_name");
+    printf("%s",name());
+
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here
@@ -175,6 +180,7 @@ int main(int argc, char *argv[]) {
 
     int i = 0;
     while (i < max_round) {
+        
         printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
                get_position_player(current_player));
         current_move = play_move(current_player, current_move);
