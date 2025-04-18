@@ -116,10 +116,11 @@ void get_player_name_test() {
     printf("OK\n");
 };
 
-
+/*
 void initialize_test() {
 
 };
+*/
 
 void play_test() {
     printf("Test %s ", __func__);
@@ -143,9 +144,11 @@ void play_test() {
     printf("PAS FINI\n");
 }
 
+/*
 void finalize_test() {
 
 };
+*/
 
 void cmp_length_test() {
     printf("Test %s ", __func__);
