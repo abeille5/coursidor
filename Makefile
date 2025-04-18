@@ -76,6 +76,16 @@ install: server client client2 build_tests
 	@echo "Installing..."
 	@mv server *.so alltests install
 
+coverage: build_tests
+	@echo "==> Exécution des tests"
+	@./alltests
+	@echo "==> Génération des rapports de couverture"
+	@gcov gen_graph_cov.o player_cov.o > /dev/null
+	@echo "==> Lignes non testées dans gen_graph.c :"
+	@grep "#####" src/gen_graph.c.gcov || echo "Aucune ligne non testée"
+	@echo "==> Lignes non testées dans player.c :"
+	@grep "#####" src/player.c.gcov || echo "Aucune ligne non testée"
+
 clean:
 	@echo "Cleaning up..."
 	@rm -f *~ src/*~ test/*~ 
@@ -86,4 +96,4 @@ clang:
 	@find . -name "*.[ch]" | xargs clang-format -i
 
 
-.PHONY: all build server client client2 install test clean graph exec build_tests
+.PHONY: all build server client client2 install test clean graph exec build_tests coverage clang
