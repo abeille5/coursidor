@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
+#include <string.h>
 
 void initialize_player(void *handle, unsigned int player_id, struct graph_t *graph) {
     void (*initialize)(unsigned int, struct graph_t *);
@@ -134,8 +135,7 @@ int main(int argc, char *argv[]) {
 
 
     char const *(*name)();
-    name = (char const *(*)())dlsym(handle, "get_player_name");
-    printf("%s",name());
+    name = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
@@ -180,9 +180,11 @@ int main(int argc, char *argv[]) {
 
     int i = 0;
     while (i < max_round) {
-        
-        printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-               get_position_player(current_player));
+        if (strcmp(name(),"Jean") == 0)
+        {
+            printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
+                get_position_player(current_player));
+        }
         current_move = play_move(current_player, current_move);
         if (current_move.t == 2)
             printf("going to %d \n", current_move.m);
