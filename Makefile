@@ -4,7 +4,7 @@ CFLAGS = -std=c99 -Wall -Wextra -fPIC -g3 -I$(GSL_PATH)/include
 LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
 	-Wl,--rpath=${GSL_PATH}/lib
-COVERAGE_FLAGS = --coverage -fprofile-arcs -ftest-coverage
+COVERAGE_FLAGS = --coverage -fprofile-abs-path
 
 all: build build_tests install
 
@@ -34,13 +34,13 @@ player_cov.o: src/player.c src/our_player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -c $< -o $@
 
 test_graph.o: test/test_graph.c src/gen_graph.h
-	@gcc $(CFLAGS) $(COVERAGE_FLAGS) --coverage -fprofile-abs-path -c $< -o $@
+	@gcc $(CFLAGS) -c $< -o $@
 
 test_player.o: test/test_player.c src/our_player.h src/gen_graph.h src/graph.h
-	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -fprofile-abs-path -c $< -o $@
+	@gcc $(CFLAGS) -c $< -o $@
 
 test_main.o: test/test_main.c
-	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -fprofile-abs-path -c $< -o $@
+	@gcc $(CFLAGS) -c $< -o $@
 
 client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
