@@ -124,7 +124,6 @@ bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives, in
         printf("ERROR\n");
         return false;
     }
-    
 
     graph->num_objectives = 0;
     vertex_t *objectives = malloc(max_objectives * sizeof(vertex_t));
