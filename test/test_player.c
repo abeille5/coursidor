@@ -321,7 +321,6 @@ void outgoing_edge_list_test() {
     reset(test_tab, test_dist);
 
     // En mettant un obstacle lointain
-    printf("// En mettant un obstacle lointain\n");
     struct edge_t e1 = {9,14};
     struct edge_t e2 = {9,10};
     graph_remove_edge(g, e1);
@@ -342,7 +341,6 @@ void outgoing_edge_list_test() {
     reset(test_tab, test_dist);
 
     //En mettant un obstacle proche
-    printf("// En mettant un obstacle proche\n");
     e1.fr = 4;
     e1.to = 5;
     e2.fr = 4;
@@ -365,7 +363,6 @@ void outgoing_edge_list_test() {
     reset(test_tab, test_dist);
 
     //Sur une bordure
-    printf("// Sur une bordure\n");
     v = 18;
 
     outgoing_edge_list(before, v, test_tab, test_dist);
