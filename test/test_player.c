@@ -506,5 +506,6 @@ void outgoing_edge_list_test() {
 
     free(test_dist);
     free(test_tab);
+    finalize();
     printf("OK\n");
 };
