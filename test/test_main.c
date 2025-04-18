@@ -33,7 +33,7 @@ int main() {
     hexagonal_distance_test();
     get_player_name_test();
     // initialize_test();
-    //play_test();
+    // play_test();
     // finalize_test();
     cmp_length_test();
     extractMin_test();

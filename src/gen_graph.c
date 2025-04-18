@@ -162,7 +162,6 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
     graph->type = TRIANGULAR;
 
-
     // Ajout des arêtes pour la moitié du haut du pavage
     unsigned int vertex = 0;
     for (unsigned int row = 0; row < m - 1; row++) {
