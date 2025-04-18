@@ -4,6 +4,7 @@ CFLAGS = -std=c99 -Wall -Wextra -fPIC -g3 -I$(GSL_PATH)/include
 LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 	-L$(GSL_PATH)/lib -L$(GSL_PATH)/lib64 \
 	-Wl,--rpath=${GSL_PATH}/lib
+COVERAGE_FLAGS = --coverage -fprofile-arcs -ftest-coverage
 
 all: build build_tests install
 
@@ -26,15 +27,20 @@ player2_fpic.o: src/player.c src/player.h src/move.h src/graph.h
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
-test_graph.o: test/test_graph.c src/gen_graph.h
-	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
+gen_graph_cov.o: src/gen_graph.c src/gen_graph.h src/graph.h
+	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -c $< -o $@
 
+player_cov.o: src/player.c src/our_player.h src/move.h src/graph.h
+	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -c $< -o $@
+
+test_graph.o: test/test_graph.c src/gen_graph.h
+	@gcc $(CFLAGS) $(COVERAGE_FLAGS) --coverage -fprofile-abs-path -c $< -o $@
 
 test_player.o: test/test_player.c src/our_player.h src/gen_graph.h src/graph.h
-	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
+	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -fprofile-abs-path -c $< -o $@
 
 test_main.o: test/test_main.c
-	@gcc $(CFLAGS) --coverage -fprofile-abs-path -c $< -o $@
+	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -fprofile-abs-path -c $< -o $@
 
 client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
@@ -51,9 +57,9 @@ exec:
 	@echo "Executing server..."
 	@./install/server install/libclient.so install/libclient2.so
 
-build_tests: test_main.o test_graph.o test_player.o gen_graph.o player.o
+build_tests: test_main.o test_graph.o test_player.o gen_graph_cov.o player_cov.o
 	@echo "Compiling tests..."
-	@gcc $^ -fprofile-arcs -ftest-coverage -lgcov -o alltests $(LDFLAGS)
+	@gcc $^ $(COVERAGE_FLAGS) -lgcov -o alltests $(LDFLAGS)
 	@rm -f *.o
 
 alltest_is_install := $(shell find ./install -name "alltests")
