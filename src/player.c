@@ -168,9 +168,7 @@ struct move_t play(const struct move_t previous_move) {
 }
 
 void finalize() {
-    gsl_spmatrix_uint_free(graph_player->t); // FREED 1
-    free(graph_player->objectives);          // FREED 2
-    free(graph_player);
+    graph_destroy(graph_player);
     free(visited_objective_player); // Free the objective tracking arrays
     free(visited_objective_opponent);
 }

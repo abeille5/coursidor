@@ -131,6 +131,7 @@ bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives, in
     if (!objectives) {
         return false;
     }
+
     graph->objectives = objectives;
     // à modif selon choix des bases
     for (unsigned int i = 0; i < max_objectives; i++) {
@@ -161,8 +162,6 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
     graph->type = TRIANGULAR;
 
-    int tab[1] = {1};
-    graph_add_objectives(graph, 1,tab);
 
     // Ajout des arêtes pour la moitié du haut du pavage
     unsigned int vertex = 0;
