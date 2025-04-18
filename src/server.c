@@ -22,7 +22,8 @@ void initialize_player(void *handle, unsigned int player_id, struct graph_t *gra
 
 unsigned int get_position_player(void *handle)
 {
-    unsigned int (*get_position)() = (unsigned int(*)())dlsym(handle, "get_position_player");
+    unsigned int (*get_position)();
+    get_position = (unsigned int(*)())dlsym(handle, "get_position_player");
     return get_position();
 }
 
@@ -180,8 +181,7 @@ int main(int argc, char *argv[]) {
 
     int i = 0;
     while (i < max_round) {
-        printf("type : %d, player : %d, on %d ",current_move.t,
-            current_move.c,get_position_player(current_player));
+        printf("type : %d, player : %d, on %d ",current_move.t,current_move.c,get_position_player(current_player));
         current_move = play_move(current_player, current_move);
         if(current_move.t == 2)
             printf("going to %d \n",current_move.m);
