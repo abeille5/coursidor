@@ -7,6 +7,7 @@ void create_graph_test();
 // Declare the test functions from test_player.c
 void get_player_name_test();
 void initialize_test();
+void play_test();
 void finalize_test();
 void cmp_length_test();
 void extractMin_test();
@@ -17,6 +18,8 @@ void A_star_test();
 void max_length_move_test();
 void outgoing_edge_list_test();
 void is_empty_color_test();
+void hexagonal_distance_test();
+void build_index_to_hex_table_test();
 
 int main() {
     // Run graph tests
@@ -26,8 +29,11 @@ int main() {
 
     // Run player tests
     printf("\n=== Player Tests ===\n");
+    build_index_to_hex_table_test();
+    hexagonal_distance_test();
     get_player_name_test();
     // initialize_test();
+    //play_test();
     // finalize_test();
     cmp_length_test();
     extractMin_test();

@@ -8,6 +8,107 @@
 #define INF 1000000
 #endif
 
+void build_index_to_hex_table_test(){
+  printf("Test %s ", __func__);
+
+  struct graph_t* g = graph_create(7);
+
+  struct edge_t edge;
+  
+  for (unsigned int dir = FIRST_DIR ; dir < NUM_DIRS + 1; dir++){
+    edge = (struct edge_t){0, dir};
+    graph_add_edge(g, edge, dir);
+    edge = (struct edge_t){dir,(dir + 1)%NUM_DIRS};
+    graph_add_edge(g, edge, (dir + 2)%NUM_DIRS);
+  }
+
+  graph_ensure_csr_format(g);
+  initialize(0, g);
+
+  struct hexa_pos* table = malloc(sizeof(struct hexa_pos)*7);
+  build_index_to_hex_table(table, 2);
+  assert(table[0].q == 0 && table[0].r == -1);
+  assert(table[1].q == 1 && table[1].r == -1);
+  assert(table[2].q == -1 && table[2].r == 0);
+  assert(table[3].q == 0 && table[3].r == 0);
+  assert(table[4].q == 1 && table[4].r == 0);
+  assert(table[5].q == -1 && table[5].r == 1);
+  assert(table[6].q == 0 && table[6].r == 1);
+  finalize();
+  free(table);
+  
+  printf("OK\n");
+}
+
+void hexagonal_distance_test(){
+  printf("Test %s ", __func__);
+
+  struct graph_t* g = graph_create(7);
+
+  struct edge_t edge;
+
+  edge = (struct edge_t){3, 0};
+  graph_add_edge(g, edge, NW);
+
+  edge = (struct edge_t){3, 1};
+  graph_add_edge(g, edge, NE);
+
+  edge = (struct edge_t){3, 2};
+  graph_add_edge(g, edge, W);
+
+  edge = (struct edge_t){3, 4};
+  graph_add_edge(g, edge, E);
+
+  edge = (struct edge_t){3, 5};
+  graph_add_edge(g, edge, SW);
+
+  edge = (struct edge_t){3, 6};
+  graph_add_edge(g, edge, SE);
+
+  edge = (struct edge_t){0, 1};
+  graph_add_edge(g, edge, E);
+
+  edge = (struct edge_t){1, 4};
+  graph_add_edge(g, edge, SE);
+
+  edge = (struct edge_t){4, 6};
+  graph_add_edge(g, edge, SW);
+
+  edge = (struct edge_t){6, 5};
+  graph_add_edge(g, edge, W);
+
+  edge = (struct edge_t){5, 2};
+  graph_add_edge(g, edge, NW);
+
+  edge = (struct edge_t){2, 0};
+  graph_add_edge(g, edge, NE);
+  
+  
+  graph_ensure_csr_format(g);
+  initialize(0, g);
+
+  struct hexa_pos* table = malloc(sizeof(struct hexa_pos)*7);
+  build_index_to_hex_table(table, 2);
+  
+  assert(hexagonal_distance(0, 3, table)==1);
+  assert(hexagonal_distance(1, 3, table)==1);
+  assert(hexagonal_distance(2, 3, table)==1);
+  assert(hexagonal_distance(4, 3, table)==1);
+  assert(hexagonal_distance(6, 3, table)==1);
+  assert(hexagonal_distance(5, 3, table)==1);
+
+  assert(hexagonal_distance(0, 1, table)==1);
+
+  assert(hexagonal_distance(0, 6, table)==2);
+
+  assert(hexagonal_distance(0, 4, table)==2);
+  
+  finalize();
+  free(table);
+  printf("OK\n");
+  
+}
+
 void get_player_name_test() {
     printf("Test %s ", __func__);
 
@@ -20,6 +121,30 @@ void get_player_name_test() {
 void initialize_test() {
 
 };
+
+void play_test(){
+  printf("Test %s ", __func__);
+
+  struct graph_t *g = graph_create_triangular(3);
+  g->objectives[0] = 9;
+  g->start[0] = 7;
+  g->start[0] = 11;
+  
+  graph_ensure_csr_format(g);
+  initialize(0, g);
+
+  struct edge_t edge1 = {.fr = 0, .to = 1};
+  struct edge_t edge2 = {.fr = 1, .to = 2};
+
+  struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR, .m = 0, .e = {edge1, edge2}};
+
+  current_move = play(current_move);
+  
+  
+  finalize();
+  printf("PAS FINI\n");
+}
+
 
 void finalize_test() {
 
