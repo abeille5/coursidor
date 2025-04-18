@@ -34,4 +34,13 @@ unsigned int *A_star(unsigned int start, unsigned int end);
 
 int is_empty_color(unsigned int *couleur, unsigned int c, int n);
 
+unsigned int get_close_neighbor(unsigned int start, unsigned int dest);
+
+void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e);
+
+int min(int a, int b);
+
+int max(int a, int b);
+
+int dot_product(int ax, int ay, int bx, int by);
 #endif // _PLAYER_H_
