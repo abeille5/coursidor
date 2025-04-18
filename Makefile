@@ -53,7 +53,7 @@ exec:
 
 build_tests: test_main.o test_graph.o test_player.o gen_graph.o player.o
 	@echo "Compiling tests..."
-	@gcc $^ -lgcov -o alltests $(LDFLAGS)
+	@gcc $^ -fprofile-arcs -ftest-coverage -lgcov -o alltests $(LDFLAGS)
 	@rm -f *.o
 
 alltest_is_install := $(shell find ./install -name "alltests")
@@ -61,11 +61,10 @@ alltest_is_install := $(shell find ./install -name "alltests")
 test: build_tests
 	@echo "Executing alltests"
 	@if [ -z "$(strip $(alltest_is_install))" ]; then \
-		./alltests;\
+		./alltests; \
 	else \
 		./install/alltests; \
 	fi
-	
 
 install: server client client2 build_tests
 	@echo "Installing..."
@@ -74,8 +73,8 @@ install: server client client2 build_tests
 clean:
 	@echo "Cleaning up..."
 	@rm -f *~ src/*~ test/*~ 
-	@rm -f *.o install/* alltests *.so server graph *.png *.dot *.gcno *.gcda
-	@find . -name "*.gch" -exec rm -f {} \;
+	@rm -f *.o install/* alltests *.so server graph *.png *.dot
+	@find . \( -name "*.gcno" -o -name "*.gcda" -o -name "*.gcov" -o -name "*.gch" \) -exec rm -f {} \;
 
 clang:
 	@find . -name "*.[ch]" | xargs clang-format -i
