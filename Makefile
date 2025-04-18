@@ -97,3 +97,5 @@ clang:
 
 
 .PHONY: all build server client client2 install test clean graph exec build_tests coverage clang
+
+#clear ; make clean ; make ;./install/server -m 3 -M 100 install/libclient.so install/libclient2.so
