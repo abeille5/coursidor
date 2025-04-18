@@ -287,5 +287,102 @@ void is_empty_color_test() {
 }
 
 void outgoing_edge_list_test() {
+    printf(" Test %s ", __func__);
 
+    struct graph_t *g = graph_create_triangular(3);
+    initialize(0,g);
+
+    void reset(vertex_t *t, unsigned int * d) {
+        for (int i = 0; i<10; i++) {
+            t[i] = 19; // > nb sommets
+            d[i] = 0; // < toute dist
+        }
+    }
+    vertex_t *test_tab = malloc(10*sizeof(vertex_t));
+    unsigned int *test_dist = malloc(10*sizeof(unsigned int));
+
+    unsigned int v = 4;
+    enum dir_t before = SE;
+    reset(test_tab, test_dist);
+    outgoing_edge_list(before, v, test_tab, test_dist);
+
+    // Un premier test simple
+    printf("// Un premier test simple\n");
+    assert(test_tab[0] == 0 && test_dist[0] == 1);
+    assert(test_tab[1] == 1 && test_dist[1] == 1);
+    assert(test_tab[2] == 3 && test_dist[2] == 1);
+    assert(test_tab[3] == 5 && test_dist[3] == 1);
+    assert(test_tab[4] == 6 && test_dist[4] == 2); 
+    assert(test_tab[5] == 9 && test_dist[5] == 1); 
+    assert(test_tab[6] == 14 && test_dist[6] == 2); 
+    assert(test_tab[7] == 18 && test_dist[7] == 3); 
+    assert(test_tab[8] == 8 && test_dist[8] == 1); 
+    assert(test_tab[9] == 12 && test_dist[9] == 2); 
+    reset(test_tab, test_dist);
+
+    // En mettant un obstacle lointain
+    printf("// En mettant un obstacle lointain\n");
+    struct edge_t e1 = {9,14};
+    struct edge_t e2 = {9,10};
+    graph_remove_edge(g, e1);
+    graph_remove_edge(g, e2);
+
+    outgoing_edge_list(before, v, test_tab, test_dist);
+
+    assert(test_tab[0] == 0 && test_dist[0] == 1);
+    assert(test_tab[1] == 1 && test_dist[1] == 1);
+    assert(test_tab[2] == 3 && test_dist[2] == 1);
+    assert(test_tab[3] == 5 && test_dist[3] == 1);
+    assert(test_tab[4] == 6 && test_dist[4] == 2);
+    assert(test_tab[5] == 9 && test_dist[5] == 1);
+    assert(test_tab[6] == 8 && test_dist[6] == 1);
+    assert(test_tab[7] == 12 && test_dist[7] == 2);
+    assert(test_tab[8] == 10000000 && test_dist[8] == 0);
+    assert(test_tab[9] == 19 && test_dist[9] == 0);
+    reset(test_tab, test_dist);
+
+    //En mettant un obstacle proche
+    printf("// En mettant un obstacle proche\n");
+    e1.fr = 4;
+    e1.to = 5;
+    e2.fr = 4;
+    e2.to = 9;
+    graph_remove_edge(g, e1);
+    graph_remove_edge(g, e2);
+
+    outgoing_edge_list(before, v, test_tab, test_dist);
+
+    assert(test_tab[0] == 0 && test_dist[0] == 1);
+    assert(test_tab[1] == 1 && test_dist[1] == 1);
+    assert(test_tab[2] == 3 && test_dist[2] == 1);
+    assert(test_tab[3] == 8 && test_dist[3] == 1);
+    assert(test_tab[4] == 12 && test_dist[4] == 2);
+    assert(test_tab[5] == 10000000 && test_dist[5] == 0);
+    assert(test_tab[6] == 19 && test_dist[6] == 0);
+    assert(test_tab[7] == 19 && test_dist[7] == 0);
+    assert(test_tab[8] == 19 && test_dist[8] == 0);
+    assert(test_tab[9] == 19 && test_dist[9] == 0);
+    reset(test_tab, test_dist);
+
+    //Sur une bordure
+    printf("// Sur une bordure\n");
+    v = 18;
+
+    outgoing_edge_list(before, v, test_tab, test_dist);
+    
+    assert(test_tab[0] == 17 && test_dist[0] == 1);
+    assert(test_tab[1] == 15 && test_dist[1] == 1);
+    assert(test_tab[2] == 14 && test_dist[2] == 1);
+    assert(test_tab[3] == 10000000 && test_dist[3] == 0);
+    assert(test_tab[4] == 19 && test_dist[4] == 0);
+    assert(test_tab[5] == 19 && test_dist[5] == 0);
+    assert(test_tab[6] == 19 && test_dist[6] == 0);
+    assert(test_tab[7] == 19 && test_dist[7] == 0);
+    assert(test_tab[8] == 19 && test_dist[8] == 0);
+    assert(test_tab[9] == 19 && test_dist[9] == 0);
+    reset(test_tab, test_dist);
+
+    free(test_dist);
+    free(test_tab);
+    printf("OK\n");
 };

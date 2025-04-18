@@ -37,7 +37,7 @@ int main() {
     A_star_test();
     max_length_move_test();
     is_empty_color_test();
-    // outgoing_edge_list_test();
+    outgoing_edge_list_test();
 
     printf("\nAll tests completed successfully.\n");
     return 0;
