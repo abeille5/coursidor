@@ -29,58 +29,6 @@ static unsigned int *visited_objective_opponent;
 
 // PLAYING
 
-int min(int a, int b) {
-    return a < b ? a : b;
-}
-int max(int a, int b) {
-    return a > b ? a : b;
-}
-
-void build_index_to_hex_table(struct hexa_pos *table, int m) {
-    unsigned int idx = 0;
-
-    // Parcours ligne par ligne selon q (axe horizontal)
-    for (int r = -m + 1; r <= m - 1; r++) {
-        int q_min = max(-m + 1, -r - m + 1);
-        int q_max = min(m - 1, -r + m - 1);
-
-        for (int q = q_min; q <= q_max; q++) {
-            if (idx >= graph_player->num_vertices) {
-                return;
-            }
-            table[idx].q = q;
-            table[idx].r = r;
-            idx++;
-        }
-    }
-}
-
-// Pour utiliser :
-// struct hexa_pos *index_to_hex = malloc(num_vertices * sizeof(struct
-// hexa_pos)); build_index_to_hex_table(table, m) { hex_pos pos_i =
-// index_to_hex[i] pour récupérer les coordonnées du sommet i
-
-int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex) {
-    int qi = index_to_hex[i].q;
-    int ri = index_to_hex[i].r;
-    int qj = index_to_hex[j].q;
-    int rj = index_to_hex[j].r;
-    if (abs(qi - qj) >= abs(ri - rj) && abs(qi - qj) >= abs((qi + ri) - (qj + rj))) {
-        return abs(qi - qj);
-    } else if (abs(ri - rj) >= abs(qi - qj) && abs(ri - rj) >= abs((qi + ri) - (qj + rj))) {
-        return abs(ri - rj);
-    } else {
-        return abs((qi + ri) - (qj + rj));
-    }
-}
-
-void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos *index_to_hex) {
-    int m = graph_player->num_vertices;
-    for (int i = 0; i < m; i++) {
-        heuristique[i] = hexagonal_distance(i, n, index_to_hex);
-    }
-}
-
 char const *get_player_name() {
     return "Jean";
 }
@@ -223,134 +171,6 @@ void finalize() {
 }
 
 // A_STAR
-
-int cmp_length(unsigned int d1, unsigned int d2) {
-    // Retourne 1 si d1 < d2, 0 sinon (rappelons que 0 équivaut dans notre cadre à
-    // l'infini)
-    if (d1 >= INF)
-        return 0;
-    else if (d2 >= INF)
-        return 1;
-    else
-        return (d1 < d2);
-}
-
-unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h, int n) {
-    // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans
-    // le tableau noir
-    unsigned int min = 0;
-    while (couleur[min] != GRIS)
-        min += 1;
-    for (unsigned int i = min; (int)i < n; i++) {
-        if (couleur[i] == GRIS && cmp_length(d[i] + h[i], d[min] + h[min]))
-            min = i;
-    }
-    return min;
-}
-
-void release(unsigned int x, unsigned int y, unsigned int length, unsigned int *d,
-             unsigned int *parent, unsigned int *couleur) {
-    if (cmp_length(length + d[x], d[y])) {
-        d[y] = length;
-        parent[y] = x;
-        couleur[y] = GRIS;
-    }
-}
-
-int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l) {
-    if (l == 0)
-        return 0;
-    for (int k = graph_player->t->p[(int)deb]; k < graph_player->t->p[(int)deb + 1]; k++) {
-        vertex_t next = graph_player->t->i[k];
-        enum dir_t d = gsl_spmatrix_uint_get(graph_player->t, deb, next);
-        if (d == dir) {
-            if (next == fin)
-                return 1;
-            else if (d == NO_EDGE || d == WALL_DIR)
-                return 0;
-            else if (is_in_dir(next, fin, dir, l - 1))
-                return 1;
-        }
-        if (d == NO_EDGE || d == WALL_DIR)
-            return 0;
-    }
-    return 0;
-}
-
-unsigned int direction(vertex_t a, vertex_t b) {
-    // Renvoie la direction à prendre pour aller de a vers b
-    for (unsigned int dir = FIRST_DIR; dir < LAST_DIR + 1; dir++) {
-        if (is_in_dir(a, b, dir, 3))
-            return dir;
-    }
-    return 0;
-}
-
-/*---------*/
-
-unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
-    // assert(before != 0 && after != 0);
-    if (before == after) {
-        return 3;
-    } else if (abs(((int)after - (int)before) % 6) == 1 ||
-               abs(((int)after - (int)before) % 6) == 5) {
-        return 2;
-    }
-    return 1;
-}
-
-void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
-    int n = 0;
-    for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
-         k++) {                         // Parcours les sommet accessibles depuis v
-        if (graph_player->t->data[k] != WALL_DIR) {
-            tab[n] = graph_player->t->i[k]; // Tableau représentant les sommets accessibles
-        }
-        dist[n] = 1;                    // Tableau représentant la distance aux sommets acessibles
-        n++;
-
-        // On regarde si le mouvement d'avant permet de continuer d'avancer à un
-        // sommet suivant s1
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 2) {
-            // On parcours les sommets accessibles de s1
-            unsigned int next_v = graph_player->t->i[k];
-            for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                // Si le mouvement pour atteindre ce sommet est le même que le mouvement
-                // utilisé pour atteindre v,
-                //  on rajoute le sommet s1 à la liste des sommets accessible
-                if (graph_player->t->data[j] == before) {
-                    tab[n] = graph_player->t->i[j];
-                    dist[n] = 2;
-                    n++;
-                }
-            }
-        }
-
-        // De même pour les sommets acessibles avec 3 mouvements successifs
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-            unsigned int next_v = graph_player->t->i[k];
-            for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                if (graph_player->t->data[j] == before) {
-                    tab[n] = graph_player->t->i[j];
-                    dist[n] = 3;
-                    n++;
-                }
-            }
-        }
-    }
-    // On rempli l'information dans des pointeurs
-    if (n < 9)
-        tab[n] = INF;
-}
-
-int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
-    for (int i = 0; i < n; i++) {
-        if (couleur[i] == c)
-            return 0;
-    }
-    return 1;
-}
-
 unsigned int *A_star(unsigned int start, unsigned int end) {
     // Renvoie un tableau de la forme
     //  [longueur du tableau, end, ..., start]
@@ -514,9 +334,9 @@ int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex) {
     int ri = index_to_hex[i].r;
     int qj = index_to_hex[j].q;
     int rj = index_to_hex[j].r;
-    if (abs(qi - qj) > abs(ri - rj) && abs(qi - qj) > abs((qi + ri) - (qj + rj))) {
+    if (abs(qi - qj) >= abs(ri - rj) && abs(qi - qj) >= abs((qi + ri) - (qj + rj))) {
         return abs(qi - qj);
-    } else if (abs(ri - rj) > abs(qi - qj) && abs(ri - rj) > abs((qi + ri) - (qj + rj))) {
+    } else if (abs(ri - rj) >= abs(qi - qj) && abs(ri - rj) >= abs((qi + ri) - (qj + rj))) {
         return abs(ri - rj);
     } else {
         return abs((qi + ri) - (qj + rj));
@@ -588,10 +408,6 @@ void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
     free(n_v2); // FREE 14
 }
 
-char const *get_player_name() {
-    return "Jean";
-}
-
 int min(int a, int b) {
     return a < b ? a : b;
 }
@@ -660,11 +476,4 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
             return 0;
     }
     return 1;
-}
-
-void dispTab(unsigned int *t, int n) {
-    for (int i = 0; i < n; i++) {
-        printf("%u ", t[i]);
-    }
-    printf("\n");
 }
