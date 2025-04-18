@@ -59,7 +59,7 @@ build_tests: test_main.o test_graph.o test_player.o gen_graph.o player.o
 alltest_is_install := $(shell find ./install -name "alltests")
 
 test: build_tests
-	@echo "executing alltests"
+	@echo "Executing alltests"
 	@if [ -z "$(strip $(alltest_is_install))" ]; then \
 		./alltests;\
 	else \

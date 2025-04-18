@@ -19,10 +19,8 @@ void outgoing_edge_list_test();
 void is_empty_color_test();
 
 int main() {
-    printf("Running all tests...\n");
-
     // Run graph tests
-    printf("\n=== Graph Tests ===\n");
+    printf("=== Graph Tests ===\n");
     create_example_graph_test();
     create_graph_test();
 
