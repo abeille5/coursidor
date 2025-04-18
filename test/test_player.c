@@ -508,8 +508,6 @@ void outgoing_edge_list_test() {
     finalize();
     printf("OK\n");
 };
-<<<<<<< Updated upstream
-=======
 
 void get_close_neighbor_test()
 {
@@ -602,4 +600,3 @@ void get_edge_neighbors_test()
     finalize();
     printf("OK\n");
 }
->>>>>>> Stashed changes

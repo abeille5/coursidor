@@ -76,9 +76,9 @@ coverage: build_tests
 	@echo "==> Génération des rapports de couverture"
 	@gcov gen_graph_cov.o player_cov.o > /dev/null
 	@echo "==> Lignes non testées dans gen_graph.c :"
-	@grep "#####" src/gen_graph.c.gcov || echo "Aucune ligne non testée"
+	@grep "#####" gen_graph.c.gcov || echo "Aucune ligne non testée"
 	@echo "==> Lignes non testées dans player.c :"
-	@grep "#####" src/player.c.gcov || echo "Aucune ligne non testée"
+	@grep "#####" player.c.gcov || echo "Aucune ligne non testée"
 
 clean:
 	@echo "Cleaning up..."

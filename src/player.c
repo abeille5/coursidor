@@ -185,13 +185,13 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     d[start] = 0;
     vertex_t *parent = calloc(n, sizeof(vertex_t)); // le nombre de sommets représente l'absence
                                                     // de parent | TO BE FREE 4
-    for (unsigned int i = 1; i < n; i++) {
+    for (unsigned int i = 0; i < n; i++) {
         parent[i] = n;
     }
     unsigned int nb_neighbors = 0;
     unsigned int *voisins =
         graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
-    parent[start] = voisins[nb_neighbors - 1];
+    parent[start] = n>0 ? voisins[nb_neighbors - 1] : start;
     free(voisins);                                                  // FREE 12
     struct hexa_pos *h_pos = malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
     build_index_to_hex_table(h_pos, (int)((3+sqrt(12*n-3))/6));
@@ -243,87 +243,87 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 // OTHER FUNCTION
 
 void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
-    int n = 0;
-    for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
-         k++) { // Parcours les sommet accessibles depuis v
-        if (graph_player->t->data[k] != WALL_DIR) {
-            tab[n] = graph_player->t->i[k];
-            dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
-            n++;         // Tableau représentant les sommets accessibles
-        }
-        // On regarde si le mouvement d'avant permet de continuer d'avancer à un
-        // sommet suivant s1
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
-            // On parcours les sommets accessibles de s1
-            vertex_t next_v = tab[n - 1];
-            for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                // Si le mouvement pour atteindre ce sommet est le même que le mouvement
-                // utilisé pour atteindre v,
-                //  on rajoute le sommet s1 à la liste des sommets accessible
-                if (graph_player->t->data[j] == graph_player->t->data[k]) {
-                    tab[n] = graph_player->t->i[j];
-                    dist[n] = 2;
-                    n++;
-                }
-            }
-
-            // De même pour les sommets acessibles avec 3 mouvements successifs
-            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-                next_v = tab[n - 1];
-                for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                    if (graph_player->t->data[j] == graph_player->t->data[k]) {
-                        tab[n] = graph_player->t->i[j];
-                        dist[n] = 3;
-                        n++;
-                    }
-                }
-            }
-        }
+  int n = 0;
+  for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
+       k++) { // Parcours les sommet accessibles depuis v
+    if (graph_player->t->data[k] != WALL_DIR) {
+      tab[n] = graph_player->t->i[k];
+      dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
+      n++;         // Tableau représentant les sommets accessibles
     }
-    // On rempli l'information dans des pointeurs
-    if (n < 9)
-        tab[n] = INF;
+    // On regarde si le mouvement d'avant permet de continuer d'avancer à un
+    // sommet suivant s1
+    if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
+      // On parcours les sommets accessibles de s1
+      vertex_t next_v = tab[n - 1];
+      for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
+	// Si le mouvement pour atteindre ce sommet est le même que le mouvement
+	// utilisé pour atteindre v,
+	//  on rajoute le sommet s1 à la liste des sommets accessible
+	if (graph_player->t->data[j] == graph_player->t->data[k]) {
+	  tab[n] = graph_player->t->i[j];
+	  dist[n] = 2;
+	  n++;
+	}
+      }
+
+      // De même pour les sommets acessibles avec 3 mouvements successifs
+      if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
+	next_v = tab[n - 1];
+	for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
+	  if (graph_player->t->data[j] == graph_player->t->data[k]) {
+	    tab[n] = graph_player->t->i[j];
+	    dist[n] = 3;
+	    n++;
+	  }
+	}
+      }
+    }
+  }
+  // On rempli l'information dans des pointeurs
+  if (n < 9)
+    tab[n] = INF;
 }
 
 unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h, int n) {
-    // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans
-    // le tableau noir
-    unsigned int min = 0;
-    while (couleur[min] != GRIS)
-        min += 1;
-    for (unsigned int i = min; (int)i < n; i++) {
-        if (couleur[i] == GRIS && cmp_length(d[i] + h[i], d[min] + h[min]))
-            min = i;
-    }
-    return min;
+  // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans
+  // le tableau noir
+  unsigned int min = 0;
+  while (couleur[min] != GRIS)
+    min += 1;
+  for (unsigned int i = min; (int)i < n; i++) {
+    if (couleur[i] == GRIS && cmp_length(d[i] + h[i], d[min] + h[min]))
+      min = i;
+  }
+  return min;
 }
 
 void release(unsigned int x, unsigned int y, unsigned int length, unsigned int *d,
              unsigned int *parent, unsigned int *couleur) {
-    if (cmp_length(length + d[x], d[y])) {
-        d[y] = length;
-        parent[y] = x;
-        couleur[y] = GRIS;
-    }
+  if (cmp_length(length + d[x], d[y])) {
+    d[y] = length;
+    parent[y] = x;
+    couleur[y] = GRIS;
+  }
 }
 
 void build_index_to_hex_table(struct hexa_pos *table, int m) {
-    unsigned int idx = 0;
+  unsigned int idx = 0;
 
-    // Parcours ligne par ligne selon q (axe horizontal)
-    for (int r = -m + 1; r <= m - 1; r++) {
-        int q_min = max(-m + 1, -r - m + 1);
-        int q_max = min(m - 1, -r + m - 1);
+  // Parcours ligne par ligne selon q (axe horizontal)
+  for (int r = -m + 1; r <= m - 1; r++) {
+    int q_min = max(-m + 1, -r - m + 1);
+    int q_max = min(m - 1, -r + m - 1);
 
-        for (int q = q_min; q <= q_max; q++) {
-            if (idx >= graph_player->num_vertices) {
-                return;
-            }
-            table[idx].q = q;
-            table[idx].r = r;
-            idx++;
-        }
+    for (int q = q_min; q <= q_max; q++) {
+      if (idx >= graph_player->num_vertices) {
+	return;
+      }
+      table[idx].q = q;
+      table[idx].r = r;
+      idx++;
     }
+  }
 }
 
 // Pour utiliser :
@@ -332,33 +332,33 @@ void build_index_to_hex_table(struct hexa_pos *table, int m) {
 // index_to_hex[i] pour récupérer les coordonnées du sommet i
 
 int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex) {
-    int qi = index_to_hex[i].q;
-    int ri = index_to_hex[i].r;
-    int qj = index_to_hex[j].q;
-    int rj = index_to_hex[j].r;
-    if (abs(qi - qj) >= abs(ri - rj) && abs(qi - qj) >= abs((qi + ri) - (qj + rj))) {
-        return abs(qi - qj);
-    } else if (abs(ri - rj) >= abs(qi - qj) && abs(ri - rj) >= abs((qi + ri) - (qj + rj))) {
-        return abs(ri - rj);
-    } else {
-        return abs((qi + ri) - (qj + rj));
-    }
+  int qi = index_to_hex[i].q;
+  int ri = index_to_hex[i].r;
+  int qj = index_to_hex[j].q;
+  int rj = index_to_hex[j].r;
+  if (abs(qi - qj) >= abs(ri - rj) && abs(qi - qj) >= abs((qi + ri) - (qj + rj))) {
+    return abs(qi - qj);
+  } else if (abs(ri - rj) >= abs(qi - qj) && abs(ri - rj) >= abs((qi + ri) - (qj + rj))) {
+    return abs(ri - rj);
+  } else {
+    return abs((qi + ri) - (qj + rj));
+  }
 }
 
 void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos *index_to_hex) {
-    int m = graph_player->num_vertices;
-    for (int i = 0; i < m; i++) {
-        heuristique[i] = hexagonal_distance(i, n, index_to_hex);
-    }
+  int m = graph_player->num_vertices;
+  for (int i = 0; i < m; i++) {
+    heuristique[i] = hexagonal_distance(i, n, index_to_hex);
+  }
 }
 
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
-    struct hexa_pos *index_to_hex =
-        malloc(graph_player->num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
-    build_index_to_hex_table(index_to_hex, (int)((3+sqrt(12*graph_player->num_vertices-3))/6));
+  struct hexa_pos *index_to_hex =
+    malloc(graph_player->num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
+  build_index_to_hex_table(index_to_hex, (int)((3+sqrt(12*graph_player->num_vertices-3))/6));
 
-    unsigned int count;
-    unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count); // TO BE FREE 12
+  unsigned int count;
+  unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count); // TO BE FREE 12
     if (neighbors == NULL || count == 0) {
         return start;
     }

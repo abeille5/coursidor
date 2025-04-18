@@ -18,13 +18,10 @@ void A_star_test();
 void max_length_move_test();
 void outgoing_edge_list_test();
 void is_empty_color_test();
-<<<<<<< Updated upstream
 void hexagonal_distance_test();
 void build_index_to_hex_table_test();
-=======
 void get_close_neighbor_test();
 void get_edge_neighbors_test();
->>>>>>> Stashed changes
 
 int main() {
     // Run graph tests
