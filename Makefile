@@ -77,4 +77,8 @@ clean:
 	@rm -f *.o install/* alltests *.so server graph *.png *.dot *.gcno *.gcda
 	@find . -name "*.gch" -exec rm -f {} \;
 
+clang:
+	@find . -name "*.[ch]" | xargs clang-format -i
+
+
 .PHONY: all build server client client2 install test clean graph exec build_tests
