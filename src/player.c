@@ -239,11 +239,11 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
     int n = 0;
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
-         k++) {                         // Parcours les sommet accessibles depuis v
+         k++) { // Parcours les sommet accessibles depuis v
         if (graph_player->t->data[k] != WALL_DIR) {
             tab[n] = graph_player->t->i[k]; // Tableau représentant les sommets accessibles
         }
-        dist[n] = 1;                    // Tableau représentant la distance aux sommets acessibles
+        dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
         n++;
 
         // On regarde si le mouvement d'avant permet de continuer d'avancer à un
@@ -301,7 +301,6 @@ void release(unsigned int x, unsigned int y, unsigned int length, unsigned int *
         couleur[y] = GRIS;
     }
 }
-
 
 void build_index_to_hex_table(struct hexa_pos *table, int m) {
     unsigned int idx = 0;
@@ -486,5 +485,3 @@ void dispTab(unsigned int *t, int n) {
     }
     printf("\n");
 }
-
-
