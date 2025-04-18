@@ -432,7 +432,6 @@ void outgoing_edge_list_test() {
     outgoing_edge_list(before, v, test_tab, test_dist);
 
     // Un premier test simple
-    printf("// Un premier test simple\n");
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
     assert(test_tab[2] == 3 && test_dist[2] == 1);
@@ -509,3 +508,98 @@ void outgoing_edge_list_test() {
     finalize();
     printf("OK\n");
 };
+<<<<<<< Updated upstream
+=======
+
+void get_close_neighbor_test()
+{
+    printf(" Test %s ", __func__);
+
+    struct graph_t *g = graph_create_triangular(3);
+    initialize(0,g);
+
+    // Un premier test simple
+    unsigned int start = 4;
+    unsigned int dest = 9;
+    assert(get_close_neighbor(start, dest) == 9);
+
+    dest = 14;
+    assert(get_close_neighbor(start, dest) == 9);
+
+    dest = 18;
+    assert(get_close_neighbor(start, dest) == 9);
+
+    // Proche d'un mur
+    struct edge_t e1 = {9, 10};
+    struct edge_t e2 = {9, 14};
+    graph_remove_edge(g, e1);
+    graph_remove_edge(g, e2);
+    
+    dest = 14;
+    assert(get_close_neighbor(start, dest) == 9);
+
+    dest = 18;
+    assert(get_close_neighbor(start, dest) == 9);
+
+    finalize();
+    printf(" OK\n");
+}
+
+void get_edge_neighbors_test()
+{
+    printf(" Test %s ", __func__);
+
+    struct graph_t *g = graph_create_triangular(3);
+    initialize(0,g);
+
+    struct edge_t *test_neighbors = malloc(4*sizeof(struct edge_t));
+    struct edge_t e = {4,9};
+    struct edge_t e_i = {19,19}; 
+    void init_edge(struct edge_t *n) {
+        for (int i = 0; i<4; i++) {
+            n[i] = e_i;
+        }
+    } 
+    init_edge(test_neighbors);
+    get_edge_neighbors(test_neighbors, e);
+
+    struct edge_t current_edge_check = test_neighbors[0];
+    unsigned int e1 = 5;
+    unsigned int e2 = 8;
+    assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+    assert(current_edge_check.fr == e.fr && (current_edge_check.to == e1 || current_edge_check.to == e2));
+
+    if (current_edge_check.to == e1) {
+        current_edge_check = test_neighbors[2];
+        assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+        assert(current_edge_check.fr == e.fr && current_edge_check.to == e2);
+    }
+    else if (current_edge_check.to == e2) {
+        current_edge_check = test_neighbors[2];
+        assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+        assert(current_edge_check.fr == e.fr && current_edge_check.to == e1);
+    }
+
+    current_edge_check = test_neighbors[1];
+    assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+    assert(current_edge_check.fr == e.to && (current_edge_check.to == e1 || current_edge_check.to == e2));
+
+    if (current_edge_check.to == e1) {
+        current_edge_check = test_neighbors[3];
+        assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+        assert(current_edge_check.fr == e.to && current_edge_check.to == e2);
+    }
+    else if (current_edge_check.to == e2) {
+        current_edge_check = test_neighbors[3];
+        assert((int)current_edge_check.fr != 19 && (int)current_edge_check.to != 19);
+        assert(current_edge_check.fr == e.to && current_edge_check.to == e1);
+    }
+    
+
+
+
+    free(test_neighbors);
+    finalize();
+    printf("OK\n");
+}
+>>>>>>> Stashed changes

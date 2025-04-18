@@ -3,6 +3,7 @@
 #include "our_player.h"
 #include <assert.h>
 #include <stdlib.h>
+#include <math.h>
 
 #define UNUSED(x) (void)(x)
 
@@ -193,7 +194,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     parent[start] = voisins[nb_neighbors - 1];
     free(voisins);                                                  // FREE 12
     struct hexa_pos *h_pos = malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
-    build_index_to_hex_table(h_pos, n);
+    build_index_to_hex_table(h_pos, (int)((3+sqrt(12*n-3))/6));
     unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
     fill_heuristique(h, start, h_pos);
     free(h_pos);                                     // FREE 5
@@ -354,7 +355,7 @@ void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     struct hexa_pos *index_to_hex =
         malloc(graph_player->num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
-    build_index_to_hex_table(index_to_hex, graph_player->num_vertices);
+    build_index_to_hex_table(index_to_hex, (int)((3+sqrt(12*graph_player->num_vertices-3))/6));
 
     unsigned int count;
     unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count); // TO BE FREE 12
