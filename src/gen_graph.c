@@ -119,10 +119,12 @@ bool graph_has_edge(struct graph_t *graph, struct edge_t edge) {
 }
 
 // Ajout des objectifs au graphe
-bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives) {
-    if (!graph || graph->num_objectives >= max_objectives) {
+bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives, int *tab) {
+    if (!graph) {
+        printf("ERROR\n");
         return false;
     }
+    
 
     graph->num_objectives = 0;
     vertex_t *objectives = malloc(max_objectives * sizeof(vertex_t));
@@ -130,11 +132,10 @@ bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives) {
     if (!objectives) {
         return false;
     }
-
     graph->objectives = objectives;
     // à modif selon choix des bases
     for (unsigned int i = 0; i < max_objectives; i++) {
-        graph->objectives[i] = i;
+        graph->objectives[i] = tab[i];
         graph->num_objectives++;
     }
     return true;
@@ -161,7 +162,8 @@ struct graph_t *graph_create_triangular(unsigned int m) {
 
     graph->type = TRIANGULAR;
 
-    graph_add_objectives(graph, 1);
+    int tab[1] = {1};
+    graph_add_objectives(graph, 1,tab);
 
     // Ajout des arêtes pour la moitié du haut du pavage
     unsigned int vertex = 0;

@@ -74,7 +74,7 @@ test: build_tests
 
 install: server client client2 build_tests
 	@echo "Installing..."
-	@mv server *.so alltests install
+	@mv server *.so alltests graph install
 
 coverage: build_tests
 	@echo "==> Exécution des tests"

@@ -20,6 +20,12 @@ void initialize_player(void *handle, unsigned int player_id, struct graph_t *gra
     }
 }
 
+unsigned int get_position_player(void *handle)
+{
+    unsigned int (*get_position)() = (unsigned int(*)())dlsym(handle, "get_position_player");
+    return get_position();
+}
+
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
     play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
@@ -83,6 +89,12 @@ int main(int argc, char *argv[]) {
 
     int size = 0;
     enum graph_type_t type = TRIANGULAR;
+    
+    
+    type++;
+    
+    
+    
     int max_round = 5;
     int opt;
 
@@ -115,8 +127,6 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    type++;
-    size++;
 
     // Load players - use optind to get the first non-option argument
     void *player1_handle = dlopen(argv[optind], RTLD_LAZY);
@@ -129,9 +139,14 @@ int main(int argc, char *argv[]) {
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here
+    int tab[1] = {(3*size*size-(3*size)+1)/2};
+
     struct graph_t *graph = graph_create_triangular(size);
+    graph_add_objectives(graph,1,tab);
     struct graph_t *graph_p1 = graph_create_triangular(size);
+    graph_add_objectives(graph_p1,1,tab);
     struct graph_t *graph_p2 = graph_create_triangular(size);
+    graph_add_objectives(graph_p2,1,tab);
 
     int first_player = random_player();
     void *current_player;
@@ -139,24 +154,39 @@ int main(int argc, char *argv[]) {
         initialize_player(player1_handle, BLACK, graph_p1);
         initialize_player(player2_handle, WHITE, graph_p2);
         current_player = player1_handle;
+        printf("PLAYER 0 LIBCLIENT BLACK\n");
+        printf("PLAYER 1 LIBCLIENT2 WHITE\n");
+        
     } else {
         initialize_player(player1_handle, WHITE, graph_p1);
         initialize_player(player2_handle, BLACK, graph_p2);
         current_player = player2_handle;
+        printf("PLAYER 1 LIBCLIENT WHITE\n");
+        printf("PLAYER 0 LIBCLIENT2 BLACK\n");
     }
 
-    char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
-    printf("name : %s\n", name());
+    //char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
+
 
     struct edge_t edge1 = {.fr = 0, .to = 1};
     struct edge_t edge2 = {.fr = 1, .to = 2};
 
-    struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR, .m = 0, .e = {edge1, edge2}};
+    struct move_t current_move;
+    current_move.t = NO_TYPE; 
+    current_move.c = NO_COLOR; 
+    current_move.m = 10000; 
+    current_move.e[0] = edge1;
+    current_move.e[0] = edge2;
+
     int i = 0;
     while (i < max_round) {
+        printf("type : %d, player : %d, on %d ",current_move.t,
+            current_move.c,get_position_player(current_player));
         current_move = play_move(current_player, current_move);
-        printf("move : %d, type : %d, player : %d\n", current_move.m, current_move.t,
-               current_move.c);
+        if(current_move.t == 2)
+            printf("going to %d \n",current_move.m);
+        else
+            printf("put a wall on : %d -> %d and %d -> %d\n",current_move.e[0].fr,current_move.e[0].to,current_move.e[1].fr,current_move.e[1].to);
         if (current_move.t == 1) {
             graph_remove_edge(graph, current_move.e[0]);
             graph_remove_edge(graph, current_move.e[1]);
@@ -168,10 +198,15 @@ int main(int argc, char *argv[]) {
             }
         }
         if (is_game_over(spot) != -1)
+        {
+            printf("WIN\n");
             break;
+        }
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
     }
+
+    printf("END OF GAME\n");
 
     // Finalize players
     finalize_player(player1_handle);

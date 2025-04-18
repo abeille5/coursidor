@@ -50,6 +50,11 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     origin_position_opponent = graph_player->start[color_opponent];
 }
 
+unsigned int get_position_player()
+{
+    return position_player;
+}
+
 struct move_t play(const struct move_t previous_move) {
     // assert(previous_move.c == color_opponent);
     if (previous_move.t == 1) {
