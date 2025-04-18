@@ -115,7 +115,6 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    max_round++;
     type++;
     size++;
 
@@ -130,9 +129,9 @@ int main(int argc, char *argv[]) {
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here
-    struct graph_t *graph = graph_create_triangular(5);
-    struct graph_t *graph_p1 = graph_create_triangular(5);
-    struct graph_t *graph_p2 = graph_create_triangular(5);
+    struct graph_t *graph = graph_create_triangular(size);
+    struct graph_t *graph_p1 = graph_create_triangular(size);
+    struct graph_t *graph_p2 = graph_create_triangular(size);
 
     int first_player = random_player();
     void *current_player;
@@ -154,7 +153,7 @@ int main(int argc, char *argv[]) {
 
     struct move_t current_move = {.t = NO_TYPE, .c = NO_COLOR, .m = 0, .e = {edge1, edge2}};
     int i = 0;
-    while (i < 5) {
+    while (i < max_round) {
         current_move = play_move(current_player, current_move);
         printf("move : %d, type : %d, player : %d\n", current_move.m, current_move.t,
                current_move.c);
