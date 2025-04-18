@@ -116,7 +116,7 @@ void get_player_name_test() {
     printf("OK\n");
 };
 
-void initialize_test() {
+void initialize_test(){
 
 };
 
@@ -142,7 +142,7 @@ void play_test() {
     printf("PAS FINI\n");
 }
 
-void finalize_test() {
+void finalize_test(){
 
 };
 

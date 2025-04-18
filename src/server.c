@@ -5,9 +5,9 @@
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include <string.h>
 
 void initialize_player(void *handle, unsigned int player_id, struct graph_t *graph) {
     void (*initialize)(unsigned int, struct graph_t *);
@@ -133,7 +133,6 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-
     char const *(*name)();
     name = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
@@ -180,10 +179,9 @@ int main(int argc, char *argv[]) {
 
     int i = 0;
     while (i < max_round) {
-        if (strcmp(name(),"Jean") == 0)
-        {
+        if (strcmp(name(), "Jean") == 0) {
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                get_position_player(current_player));
+                   get_position_player(current_player));
         }
         current_move = play_move(current_player, current_move);
         if (current_move.t == 2)
