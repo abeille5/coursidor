@@ -325,12 +325,12 @@ int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l) {
         if (d == dir) {
             if (next == fin)
                 return 1;
-            else if (d == NO_EDGE)
+            else if (d == NO_EDGE || d == WALL_DIR)
                 return 0;
             else if (is_in_dir(next, fin, dir, l - 1))
                 return 1;
         }
-        if (d == NO_EDGE)
+        if (d == NO_EDGE || d == WALL_DIR)
             return 0;
     }
     return 0;
