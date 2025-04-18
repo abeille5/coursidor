@@ -62,15 +62,9 @@ build_tests: test_main.o test_graph.o test_player.o gen_graph_cov.o player_cov.o
 	@gcc $^ $(COVERAGE_FLAGS) -lgcov -o alltests $(LDFLAGS)
 	@rm -f *.o
 
-alltest_is_install := $(shell find ./install -name "alltests")
-
-test: build_tests
+test: build_tests install
 	@echo "Executing alltests"
-	@if [ -z "$(strip $(alltest_is_install))" ]; then \
-		./alltests; \
-	else \
-		./install/alltests; \
-	fi
+	@./install/alltests;
 
 install: server client client2 build_tests
 	@echo "Installing..."
