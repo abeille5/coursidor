@@ -362,7 +362,9 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
     int n = 0;
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
          k++) {                         // Parcours les sommet accessibles depuis v
-        tab[n] = graph_player->t->i[k]; // Tableau représentant les sommets accessibles
+        if (graph_player->t->data[k] != WALL_DIR) {
+            tab[n] = graph_player->t->i[k]; // Tableau représentant les sommets accessibles
+        }
         dist[n] = 1;                    // Tableau représentant la distance aux sommets acessibles
         n++;
 
