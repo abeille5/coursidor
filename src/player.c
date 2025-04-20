@@ -70,8 +70,8 @@ struct move_t play(const struct move_t previous_move) {
     }
 
     // unsigned int next_objective_player = graph_player->objectives[0];
-    unsigned int* min_way_player = calloc(graph_player->num_vertices, sizeof(unsigned int)); // Chemin qui sera empreinté par le player
-    unsigned int* min_way_opponent = calloc(graph_player->num_vertices, sizeof(unsigned int)); // Chemin qui sera empreinté par le opponent
+    unsigned int* min_way_player = calloc(graph_player->num_vertices, sizeof(unsigned int)); // Chemin qui sera empreinté par le player | TO BE FREE 17
+    unsigned int* min_way_opponent = calloc(graph_player->num_vertices, sizeof(unsigned int)); // Chemin qui sera empreinté par le opponent | TO BE FREE 18
     unsigned int *result_A_star_player = A_star(position_player, graph_player->objectives[0]);
     cpy_A_star_result(result_A_star_player, min_way_player);
     free(result_A_star_player); // FREE 10
@@ -124,6 +124,8 @@ struct move_t play(const struct move_t previous_move) {
                                    .t = 2,
                                    .m = position_player,
                                    .e = {w1, w2}}; // .e est en réalité non défini
+	free(min_way_player); // FREE 17
+	free(min_way_opponent); // FREE 18
         return next_move;
     }
 
@@ -143,22 +145,22 @@ struct move_t play(const struct move_t previous_move) {
 	int w2_data = direction(w2.fr, w2.to);
         graph_remove_edge(graph_player, w1);
         graph_remove_edge(graph_player, w2);
-	unsigned int* result_A_star_verif = A_star(pos1, min_way_opponent[1]);
+	unsigned int* result_A_star_verif = A_star(pos1, min_way_opponent[1]); // TO BE FREE 16
 	if (result_A_star_verif[1] == min_way_opponent[1]){
-	  free(result_A_star_verif);
+	  free(result_A_star_verif); // FREE 16
 	  struct move_t next_move = {
 	  .c = color_player, .t = 1, .m = 0, .e = {w1, w2}}; // .m est en réalité non défini
         free(edge_neighbors);                                // FREE 15
-	free(min_way_player);
-	free(min_way_opponent);
+	free(min_way_player); // FREE 17
+	free(min_way_opponent); // FREE 18
         return next_move;
 	}
 	else {
 	  i--;
 	  graph_add_edge(graph_player, w1, w1_data);
 	  graph_add_edge(graph_player, w2, w2_data);
-	  free(result_A_star_verif);
-	  free(edge_neighbors);
+	  free(result_A_star_verif); // FREE 16
+	  free(edge_neighbors); // FREE 15
 	}
       }
     }
@@ -175,8 +177,8 @@ struct move_t play(const struct move_t previous_move) {
 			       .t = 2,
 			       .m = position_player,
 			       .e = {w1, w2}}; // .e est en réalité non défini
-    free(min_way_player);
-    free(min_way_opponent);
+    free(min_way_player); // FREE 17
+    free(min_way_opponent); // FREE 18
     return next_move;
 }
 
