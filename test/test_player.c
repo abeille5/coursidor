@@ -299,7 +299,7 @@ void is_in_dir_test() {
 }
 
 void direction_test() {
-    printf("Test %s", __func__);
+    printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create(9);
     struct edge_t edge;

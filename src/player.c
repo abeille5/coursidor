@@ -209,7 +209,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
         graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
     parent[start] = n>0 ? voisins[nb_neighbors - 1] : start;
     free(voisins);                                                  // FREE 12
-    struct hexa_pos *h_pos = malloc(n * sizeof(struct hexa_pos *)); // TO BE FREE 5
+    struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos *)); // TO BE FREE 5
     build_index_to_hex_table(h_pos, (int)((3+sqrt(12*n-3))/6));
     unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
     fill_heuristique(h, start, h_pos);
