@@ -412,7 +412,7 @@ void is_empty_color_test() {
 }
 
 void outgoing_edge_list_test() {
-    printf(" Test %s ", __func__);
+    printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create_triangular(3);
     initialize(0, g);
@@ -511,7 +511,7 @@ void outgoing_edge_list_test() {
 
 void get_close_neighbor_test()
 {
-    printf(" Test %s ", __func__);
+    printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create_triangular(3);
     initialize(0,g);
@@ -545,7 +545,7 @@ void get_close_neighbor_test()
 
 void get_edge_neighbors_test()
 {
-    printf(" Test %s ", __func__);
+    printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create_triangular(3);
     initialize(0,g);

@@ -43,4 +43,6 @@ int min(int a, int b);
 int max(int a, int b);
 
 int dot_product(int ax, int ay, int bx, int by);
+
+void cpy_A_star_result(unsigned int* orig, unsigned int* dest);
 #endif // _PLAYER_H_
