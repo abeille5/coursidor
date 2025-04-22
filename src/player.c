@@ -275,7 +275,8 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
         }
         // On regarde si le mouvement d'avant permet de continuer d'avancer à un
         // sommet suivant s1
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2 && n < size) {
+        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2 && n > 0 &&
+            n < size) {
             // On parcours les sommets accessibles de s1
             vertex_t next_v = tab[n - 1];
             for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
@@ -290,7 +291,8 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
             }
 
             // De même pour les sommets acessibles avec 3 mouvements successifs
-            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3 && n < size) {
+            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3 && n > 0 &&
+                n < size) {
                 next_v = tab[n - 1];
                 for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
                     if (graph_player->t->data[j] == graph_player->t->data[k]) {
