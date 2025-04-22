@@ -137,7 +137,7 @@ struct move_t play(const struct move_t previous_move) {
     // mur
     if (min_way_opponent[0] < min_way_player[0]) {
         int i = min_way_opponent[0] - 1;
-        while (i > 0) {
+        while (i > 1) {
             unsigned int pos1 = min_way_opponent[i + 1];
             unsigned int pos2 = min_way_opponent[i];
             unsigned int close_neighbor = get_close_neighbor(pos1, pos2);
@@ -247,7 +247,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     vertex_t *way = calloc(n, sizeof(vertex_t)); // TO BE FREE 10
     way[0] = 0;
     way[1] = end;
-    while (end != start) {
+    while (end != start && way[0] < graph_player->num_vertices) {
         way[0]++;
         way[way[0]] = end;
         end = parent[end];
