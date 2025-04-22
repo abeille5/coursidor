@@ -236,8 +236,8 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 
         vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
 
-        outgoing_edge_list(direction(parent[x], x), x, vertices,
-                           dist); // Récupération des arcs allant vers les sommets possibles
+        outgoing_edge_list(direction(parent[x], x), x, vertices, dist,
+                           10); // Récupération des arcs allant vers les sommets possibles
         for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++)
             release(x, vertices[j], dist[j], d, parent, couleur);
         free(dist);     // FREE 8
@@ -263,8 +263,9 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 
 // OTHER FUNCTION
 
-void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
-    int n = 0;
+void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist,
+                        unsigned int size) {
+    unsigned int n = 0;
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
          k++) { // Parcours les sommet accessibles depuis v
         if (graph_player->t->data[k] != WALL_DIR) {
@@ -274,7 +275,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
         }
         // On regarde si le mouvement d'avant permet de continuer d'avancer à un
         // sommet suivant s1
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
+        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2 && n < size) {
             // On parcours les sommets accessibles de s1
             vertex_t next_v = tab[n - 1];
             for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
@@ -289,7 +290,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
             }
 
             // De même pour les sommets acessibles avec 3 mouvements successifs
-            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
+            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3 && n < size) {
                 next_v = tab[n - 1];
                 for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
                     if (graph_player->t->data[j] == graph_player->t->data[k]) {

@@ -429,7 +429,7 @@ void outgoing_edge_list_test() {
     unsigned int v = 4;
     enum dir_t before = SE;
     reset(test_tab, test_dist);
-    outgoing_edge_list(before, v, test_tab, test_dist);
+    outgoing_edge_list(before, v, test_tab, test_dist, 10);
 
     // Un premier test simple
     assert(test_tab[0] == 0 && test_dist[0] == 1);
@@ -450,7 +450,7 @@ void outgoing_edge_list_test() {
     graph_remove_edge(g, e1);
     graph_remove_edge(g, e2);
 
-    outgoing_edge_list(before, v, test_tab, test_dist);
+    outgoing_edge_list(before, v, test_tab, test_dist, 10);
 
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
@@ -472,7 +472,7 @@ void outgoing_edge_list_test() {
     graph_remove_edge(g, e1);
     graph_remove_edge(g, e2);
 
-    outgoing_edge_list(before, v, test_tab, test_dist);
+    outgoing_edge_list(before, v, test_tab, test_dist, 10);
 
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
@@ -489,7 +489,7 @@ void outgoing_edge_list_test() {
     // Sur une bordure
     v = 18;
 
-    outgoing_edge_list(before, v, test_tab, test_dist);
+    outgoing_edge_list(before, v, test_tab, test_dist, 10);
 
     assert(test_tab[0] == 17 && test_dist[0] == 1);
     assert(test_tab[1] == 15 && test_dist[1] == 1);

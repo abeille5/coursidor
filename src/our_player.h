@@ -26,7 +26,8 @@ unsigned int direction(vertex_t a, vertex_t b);
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after);
 
-void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist);
+void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist,
+                        unsigned int size);
 
 int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l);
 
