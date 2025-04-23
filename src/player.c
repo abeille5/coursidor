@@ -120,7 +120,7 @@ struct move_t play(const struct move_t previous_move) {
         free(return_way_opponent); // FREE 10
     }
 
-    if (previous_move.t == 0 || previous_move.c == NO_COLOR) {
+    if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
         position_player = min_way_player[min_way_player[0] - 1];
         struct edge_t w1 = {0, 0};
         struct edge_t w2 = {0, 0};
@@ -130,6 +130,7 @@ struct move_t play(const struct move_t previous_move) {
                                    .e = {w1, w2}}; // .e est en réalité non défini
         free(min_way_player);                      // FREE 17
         free(min_way_opponent);                    // FREE 18
+        printf("GO TO %d\n", next_move.m);
         return next_move;
     }
 
