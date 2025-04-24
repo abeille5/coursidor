@@ -150,7 +150,7 @@ struct move_t play(const struct move_t previous_move) {
             int w2_data = direction(w2.fr, w2.to);
             graph_remove_edge(graph_player, w1);
             graph_remove_edge(graph_player, w2);
-            unsigned int *result_A_star_verif = A_star(pos1, min_way_opponent[1]); // TO BE FREE 16
+            unsigned int *result_A_star_verif = A_star(position_player, min_way_opponent[1]); // TO BE FREE 16
             if (result_A_star_verif[1] == min_way_opponent[1]) {
                 free(result_A_star_verif); // FREE 16
                 struct move_t next_move = {.c = color_player,

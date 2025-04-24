@@ -142,6 +142,7 @@ int main(int argc, char *argv[]) {
     int tab[1] = {(3 * size * size - (3 * size) + 1) / 2};
 
     struct graph_t *graph = graph_create_triangular(size);
+    print_adjacency_matrix(graph);
     graph_add_objectives(graph, 1, tab);
     struct graph_t *graph_p1 = graph_create_triangular(size);
     graph_add_objectives(graph_p1, 1, tab);
@@ -165,6 +166,7 @@ int main(int argc, char *argv[]) {
         printf("PLAYER 0 LIBCLIENT2 BLACK\n");
     }
 
+    
     // char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     struct edge_t edge1 = {.fr = 0, .to = 1};
