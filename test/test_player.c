@@ -147,8 +147,7 @@ void play_test() {
     }
 
     const struct move_t expected_move1 = {.c = 0, .t = 2, .m = 22, .e = {{0, 0}, {0, 0}}};
-    if (is_expected_move(expected_move1,previous_move))
-    {
+    if (is_expected_move(expected_move1, previous_move)) {
         printf("test pour compiler sans warning\n");
     }
     struct move_t move_test = play(previous_move);
