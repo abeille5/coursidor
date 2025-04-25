@@ -3,6 +3,7 @@
 // Declare the test functions from test_graph.c
 void create_example_graph_test();
 void create_graph_test();
+void test_get_neighbors();
 
 // Declare the test functions from test_player.c
 void get_player_name_test();
@@ -28,6 +29,7 @@ int main() {
     printf("=== Graph Tests ===\n");
     create_example_graph_test();
     create_graph_test();
+    test_get_neighbors();
 
     // Run player tests
     printf("\n=== Player Tests ===\n");

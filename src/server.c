@@ -29,7 +29,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -85,6 +85,32 @@ int on_obj(struct graph_t *t, struct move_t move) {
     return -1;
 }
 
+int possible_move(struct graph_t *graph, struct move_t move, unsigned int positon_player,
+                  unsigned int positon_player_other) {
+    // return 1 if the move is allowed, and 0 if the move is not allowed
+    if (move.m == 2) {
+        if (move.m == positon_player_other) // si le player veut se déplacer sur la case de l'autre
+                                            // joueur => move not allowed
+        {
+            printf("GAVE CON essai d'aller sur le opps\n");
+            return 0;
+        }
+
+        unsigned int c = 0;
+        unsigned int *neighbors = graph_get_neighbors(graph, positon_player, &c);
+
+        for (unsigned int i = 0; i < c; i++) {
+            printf("NEIGHBOR %d : %d", i, neighbors[i]);
+            if (move.m == neighbors[i])
+                return 1;
+        }
+
+        free(neighbors);
+        return 1;
+    }
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     srand(time(NULL));
 
@@ -133,8 +159,8 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    char const *(*name)();
-    name = (char const *(*)())dlsym(player1_handle, "get_player_name");
+    char const *(*name1)();
+    name1 = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
@@ -142,40 +168,58 @@ int main(int argc, char *argv[]) {
     int tab[1] = {(3 * size * size - (3 * size) + 1) / 2};
 
     struct graph_t *graph = graph_create_triangular(size);
-    print_adjacency_matrix(graph);
     graph_add_objectives(graph, 1, tab);
     struct graph_t *graph_p1 = graph_create_triangular(size);
     graph_add_objectives(graph_p1, 1, tab);
     struct graph_t *graph_p2 = graph_create_triangular(size);
     graph_add_objectives(graph_p2, 1, tab);
 
+
+
+    unsigned int *position_player_handle1 = malloc(sizeof(unsigned int) * max_round);
+    int i1 = 0;
+
+    unsigned int *position_player_handle2 = malloc(sizeof(unsigned int) * max_round);
+    int i2 = 0;
+
+
+
+
+
     int first_player = random_player();
 
     void *current_player;
     if (first_player == 1) {
         initialize_player(player1_handle, BLACK, graph_p1);
-        printf("PLAYER 0 is ASTAR\n");
+        printf("PLAYER 0 is ASTAR in pos %d\n",get_position_player(player1_handle));
+        position_player_handle1[0] = graph->start[BLACK];
 
         initialize_player(player2_handle, WHITE, graph_p2);
-        printf("PLAYER 1 is RANDOM\n");
+        printf("PLAYER 1 is RANDOM in pos %d\n",get_position_player(player2_handle));
+        position_player_handle2[0] = graph->start[WHITE];
 
         current_player = player1_handle;
 
         printf("ASTAR starts\n");
 
     } else {
-        initialize_player(player1_handle, WHITE, graph_p1);
-        printf("PLAYER 0 is RANDOM\n");
+        initialize_player(player2_handle, BLACK, graph_p1);
+        printf("PLAYER 0 is RANDOM in pos %d\n",get_position_player(player2_handle));
+        position_player_handle2[0] = graph->start[BLACK];
 
-        initialize_player(player2_handle, BLACK, graph_p2);
-        printf("PLAYER 1 is ASTAR\n");
+        initialize_player(player1_handle, WHITE, graph_p2);
+        printf("PLAYER 1 is ASTAR in pos %d\n",get_position_player(player1_handle));
+        position_player_handle1[0] = graph->start[WHITE];
 
         current_player = player2_handle;
 
         printf("RANDOM starts\n");
     }
 
-    
+    printf("RANDOM start : %d\n", position_player_handle2[0]);
+    printf("ASTAR start : %d\n", position_player_handle1[0]);
+
+
     // char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     struct edge_t edge1 = {.fr = 0, .to = 1};
@@ -188,19 +232,50 @@ int main(int argc, char *argv[]) {
     current_move.e[0] = edge1;
     current_move.e[0] = edge2;
 
+
+    
+
+    printf("=====START=====\n");
     int i = 0;
     while (i < max_round) {
-
+        
         current_move = play_move(current_player, current_move);
-
-        if (strcmp(name(), "Jean") == 0) {
+        if (current_player == player1_handle)
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                   get_position_player(current_player));
-        }
+                position_player_handle1[i1]);
+        else
+            printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
+                position_player_handle2[i2]);
 
-        if (current_move.t == 2)
+        /*
+        if (current_player == player1_handle)
+        {
+            if (possible_move(graph,current_move,
+        position_player1[i],get_position_player(switch_player(current_player,player1_handle,player2_handle)))
+        == 0)
+            {
+                printf("\nILLEGAL MOVE FROM PLAYER %d :\nFROM %d TRY TO GO
+        %d\n",current_move.c,position_player1[i1],current_move.m); break;
+            }
+        }
+        else
+        {
+            if
+        (possible_move(graph,current_move,position_player2[i],get_position_player(switch_player(current_player,player1_handle,player2_handle)))
+        == 0)
+            {
+                printf("\nILLEGAL MOVE FROM PLAYER %d :\nFROM %d TRY TO GO
+        %d\n",current_move.c,position_player2[i2],current_move.m); break;
+            }
+        }
+        */
+        if (current_move.t == 2) {
             printf("going to %d \n", current_move.m);
-        else if (current_move.t == 1) {
+            if (current_player == player1_handle)
+                position_player_handle1[++i1] = current_move.m;
+            else
+                position_player_handle2[++i2] = current_move.m;
+        } else {
             printf("put a wall on : %d -> %d and %d -> %d\n", current_move.e[0].fr,
                    current_move.e[0].to, current_move.e[1].fr, current_move.e[1].to);
             graph_remove_edge(graph, current_move.e[0]);
@@ -228,7 +303,9 @@ int main(int argc, char *argv[]) {
 
     printf("END OF GAME\n");
 
-    // Finalize players
+    free(position_player_handle1);
+    free(position_player_handle2);
+    //  Finalize players
     finalize_player(player1_handle);
     finalize_player(player2_handle);
 

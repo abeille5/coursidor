@@ -79,6 +79,27 @@ void create_example_graph_test() {
     graph_destroy(example);
 }
 
+void test_get_neighbors() {
+    printf("=== test %s ===\n", __func__);
+    struct graph_t *graph = graph_create_triangular(3);
+
+    unsigned int c = 0;
+    unsigned int *array = graph_get_neighbors(graph, 0, &c);
+    printf("neighbors of 0 : \n");
+    for (unsigned int i = 0; i < c; i++)
+        printf("%d, ", array[i]);
+
+    unsigned int *array1 = graph_get_neighbors(graph, 9, &c);
+    printf("\nneighbors of vertex in center : \n");
+    for (unsigned int i = 0; i < c; i++)
+        printf("%d, ", array1[i]);
+
+    free(array1);
+    free(array);
+    graph_destroy(graph);
+    printf("DONE\n");
+}
+
 void create_graph_test() {
     // Test de création d'un graphe triangular
     printf("\n=== Test du graphe triangular ===\n");
