@@ -125,10 +125,9 @@ void initialize_test() {
 void play_test() {
     printf("Test %s ", __func__);
 
-
     // Un premier test sans joueur adverse
     struct graph_t *g = graph_create_triangular(4);
-    g->objectives = malloc(4*sizeof(unsigned int));
+    g->objectives = malloc(4 * sizeof(unsigned int));
     g->objectives[0] = 3;
     g->objectives[0] = 12;
     g->objectives[0] = 24;
@@ -139,26 +138,31 @@ void play_test() {
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    const struct move_t previous_move = {.c = 1, .t = 0, .m = 0, .e = {{0,0},{0,0}}};
+    const struct move_t previous_move = {.c = 1, .t = 0, .m = 0, .e = {{0, 0}, {0, 0}}};
     int is_expected_move(const struct move_t expected_move, struct move_t move) {
-        return (move.c == expected_move.c && move.t == expected_move.t && move.m == expected_move.m && move.e[0].to == expected_move.e[0].to && move.e[0].fr == expected_move.e[0].fr && move.e[1].to == expected_move.e[1].to && move.e[1].fr == expected_move.e[1].fr);
+        return (move.c == expected_move.c && move.t == expected_move.t &&
+                move.m == expected_move.m && move.e[0].to == expected_move.e[0].to &&
+                move.e[0].fr == expected_move.e[0].fr && move.e[1].to == expected_move.e[1].to &&
+                move.e[1].fr == expected_move.e[1].fr);
     }
-    
-    const struct move_t expected_move1 = {.c = 0, .t = 2, .m = 22, .e = {{0,0},{0,0}}};
+
+    const struct move_t expected_move1 = {.c = 0, .t = 2, .m = 22, .e = {{0, 0}, {0, 0}}};
     struct move_t move_test = play(previous_move);
-    printf("color : %u, type : %u, sommet : %u, arêtes : (%u, %u), (%u, %u)\n",move_test.c, move_test.t, move_test.m, move_test.e[0].fr, move_test.e[0].to, move_test.e[1].fr, move_test.e[1].to);
+    printf("color : %u, type : %u, sommet : %u, arêtes : (%u, %u), (%u, %u)\n", move_test.c,
+           move_test.t, move_test.m, move_test.e[0].fr, move_test.e[0].to, move_test.e[1].fr,
+           move_test.e[1].to);
     assert(is_expected_move(expected_move1, move_test) != 0);
 
-    const struct move_t expected_move2 = {.c = 0, .t = 2, .m = 33, .e = {{0,0},{0,0}}};
+    const struct move_t expected_move2 = {.c = 0, .t = 2, .m = 33, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move2, play(previous_move)) != 0);
 
-    const struct move_t expected_move4 = {.c = 0, .t = 2, .m = 24, .e = {{0,0},{0,0}}};
+    const struct move_t expected_move4 = {.c = 0, .t = 2, .m = 24, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move4, play(previous_move)) != 0);
 
-    const struct move_t expected_move5 = {.c = 0, .t = 2, .m = 12, .e = {{0,0},{0,0}}};
+    const struct move_t expected_move5 = {.c = 0, .t = 2, .m = 12, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move5, play(previous_move)) != 0);
 
-    const struct move_t expected_move6 = {.c = 0, .t = 2, .m = 3, .e = {{0,0},{0,0}}};
+    const struct move_t expected_move6 = {.c = 0, .t = 2, .m = 3, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move6, play(previous_move)) != 0);
 
     struct move_t move = play(previous_move);
@@ -172,12 +176,11 @@ void play_test() {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.t == 9 || move.t == 4);
-            
+
             move = play(previous_move);
             assert(move.t == 1);
             assert(move.m == 15);
-        }
-        else if (move.m == 11 || move.m == 6) {
+        } else if (move.m == 11 || move.m == 6) {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.m == 17);
@@ -186,8 +189,7 @@ void play_test() {
             assert(move.t == 2);
             assert(move.m == 15);
         }
-    }
-    else if (move.m == 7) {
+    } else if (move.m == 7) {
         move = play(previous_move);
         assert(move.t == 2);
         assert(move.m == 18 || move.m == 6 || move.m == 5);
@@ -200,8 +202,7 @@ void play_test() {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.m == 15);
-        }
-        else if (move.m == 7) {
+        } else if (move.m == 7) {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.m == 17);
@@ -209,8 +210,7 @@ void play_test() {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.m == 15);
-        }
-        else if (move.m == 6) {
+        } else if (move.m == 6) {
             move = play(previous_move);
             assert(move.t == 2);
             assert(move.m == 16 || move.m == 4);
