@@ -128,7 +128,7 @@ void play_test() {
     struct graph_t *g = graph_create_triangular(3);
     g->objectives[0] = 9;
     g->start[0] = 7;
-    g->start[0] = 11;
+    g->start[1] = 11;
 
     graph_ensure_csr_format(g);
     initialize(0, g);
@@ -336,6 +336,8 @@ void A_star_test() {
     printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create(10);
+    g->start[0] = 0;
+    g->start[1] = 8;
     struct edge_t edge;
 
     edge = (struct edge_t){0, 1};
@@ -371,8 +373,8 @@ void A_star_test() {
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    unsigned int *c1 = A_star(0, 4);
-
+    unsigned int *c1 = A_star(0, 4, BLACK);
+    
     assert(c1[0] == 4);
     assert(c1[1] == 4);
     assert(c1[2] == 3);
@@ -381,7 +383,7 @@ void A_star_test() {
 
     free(c1);
 
-    unsigned int *c2 = A_star(0, 6);
+    unsigned int *c2 = A_star(0, 6, BLACK);
 
     assert(c2[0] == 3);
     assert(c2[1] == 6);
@@ -390,7 +392,7 @@ void A_star_test() {
 
     free(c2);
 
-    unsigned int *c3 = A_star(0, 9);
+    unsigned int* c3 = A_star(0, 9, BLACK);
 
     assert(c3[0] == 3);
     assert(c3[1] == 9);
