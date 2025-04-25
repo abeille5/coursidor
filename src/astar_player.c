@@ -210,6 +210,7 @@ void finalize() {
 unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
     // Renvoie un tableau de la forme
     //  [longueur du tableau, end, ..., start]
+    printf("start : %u, end : %u \n", start, end);
     unsigned int n = graph_player->num_vertices;
     unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
     for (unsigned int i = 0; i < n; i++) {
