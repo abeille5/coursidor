@@ -158,10 +158,10 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Error loading player shared libraries.\n");
         return EXIT_FAILURE;
     }
-/*
-    char const *(*name1)();
-    name1 = (char const *(*)())dlsym(player1_handle, "get_player_name");
-*/
+    /*
+        char const *(*name1)();
+        name1 = (char const *(*)())dlsym(player1_handle, "get_player_name");
+    */
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here
@@ -174,28 +174,22 @@ int main(int argc, char *argv[]) {
     struct graph_t *graph_p2 = graph_create_triangular(size);
     graph_add_objectives(graph_p2, 1, tab);
 
-
-
     unsigned int *position_player_handle1 = malloc(sizeof(unsigned int) * max_round);
     int i1 = 0;
 
     unsigned int *position_player_handle2 = malloc(sizeof(unsigned int) * max_round);
     int i2 = 0;
 
-
-
-
-
     int first_player = random_player();
 
     void *current_player;
     if (first_player == 1) {
         initialize_player(player1_handle, BLACK, graph_p1);
-        printf("PLAYER 0 is ASTAR in pos %d\n",get_position_player(player1_handle));
+        printf("PLAYER 0 is ASTAR in pos %d\n", get_position_player(player1_handle));
         position_player_handle1[0] = graph->start[BLACK];
 
         initialize_player(player2_handle, WHITE, graph_p2);
-        printf("PLAYER 1 is RANDOM in pos %d\n",get_position_player(player2_handle));
+        printf("PLAYER 1 is RANDOM in pos %d\n", get_position_player(player2_handle));
         position_player_handle2[0] = graph->start[WHITE];
 
         current_player = player1_handle;
@@ -204,11 +198,11 @@ int main(int argc, char *argv[]) {
 
     } else {
         initialize_player(player2_handle, BLACK, graph_p1);
-        printf("PLAYER 0 is RANDOM in pos %d\n",get_position_player(player2_handle));
+        printf("PLAYER 0 is RANDOM in pos %d\n", get_position_player(player2_handle));
         position_player_handle2[0] = graph->start[BLACK];
 
         initialize_player(player1_handle, WHITE, graph_p2);
-        printf("PLAYER 1 is ASTAR in pos %d\n",get_position_player(player1_handle));
+        printf("PLAYER 1 is ASTAR in pos %d\n", get_position_player(player1_handle));
         position_player_handle1[0] = graph->start[WHITE];
 
         current_player = player2_handle;
@@ -228,20 +222,17 @@ int main(int argc, char *argv[]) {
     current_move.e[0] = edge1;
     current_move.e[0] = edge2;
 
-
-    
-
     printf("=====START=====\n");
     int i = 0;
     while (i < max_round) {
-        
+
         current_move = play_move(current_player, current_move);
         if (current_player == player1_handle)
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                position_player_handle1[i1]);
+                   position_player_handle1[i1]);
         else
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                position_player_handle2[i2]);
+                   position_player_handle2[i2]);
 
         /*
         if (current_player == player1_handle)

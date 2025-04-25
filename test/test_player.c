@@ -374,7 +374,7 @@ void A_star_test() {
     initialize(0, g);
 
     unsigned int *c1 = A_star(0, 4, BLACK);
-    
+
     assert(c1[0] == 4);
     assert(c1[1] == 4);
     assert(c1[2] == 3);
@@ -392,7 +392,7 @@ void A_star_test() {
 
     free(c2);
 
-    unsigned int* c3 = A_star(0, 9, BLACK);
+    unsigned int *c3 = A_star(0, 9, BLACK);
 
     assert(c3[0] == 3);
     assert(c3[1] == 9);
