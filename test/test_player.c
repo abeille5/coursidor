@@ -127,11 +127,12 @@ void play_test() {
 
     // Un premier test sans joueur adverse
     struct graph_t *g = graph_create_triangular(4);
-    g->objectives = malloc(4 * sizeof(unsigned int));
+    g->num_objectives = 4;
+    g->objectives = malloc(4*sizeof(unsigned int));
     g->objectives[0] = 3;
-    g->objectives[0] = 12;
-    g->objectives[0] = 24;
-    g->objectives[0] = 33;
+    g->objectives[1] = 12;
+    g->objectives[2] = 24;
+    g->objectives[3] = 33;
     g->start[0] = 15;
     g->start[1] = 21;
 

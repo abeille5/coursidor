@@ -138,6 +138,12 @@ struct move_t play(const struct move_t previous_move) {
                                    .t = 2,
                                    .m = position_player,
                                    .e = {w1, w2}}; // .e est en réalité non défini
+	printf("Min_way_player\n");
+	printf("longueur chemin : %u\n", min_way_player[0]);
+    for (unsigned int i = 1; i < min_way_player[0]; i++){
+      printf("%u <-", min_way_player[i]);
+    }
+    printf("%u\n", min_way_player[min_way_player[0]]);
         free(min_way_player);                      // FREE 17
         free(min_way_opponent);                    // FREE 18
         return next_move;
@@ -189,6 +195,7 @@ struct move_t play(const struct move_t previous_move) {
     }
     struct edge_t w1 = {0, 0};
     struct edge_t w2 = {0, 0};
+    printf("Moving to %u\n",position_player);
     struct move_t next_move = {.c = color_player,
                                .t = 2,
                                .m = position_player,
@@ -257,7 +264,7 @@ unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
             }
             vertices[nb_neighbors] = INF;
             parent[x] = x;
-            free(voisins);
+            free(voisins); // FREE 
         } else {
             outgoing_edge_list(direction(parent[x], x), x, vertices,
                                dist); // Récupération des arcs allant vers les sommets possibles
@@ -530,6 +537,6 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
 }
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
-    for (unsigned int j = 0; j < orig[0] + 1; j++)
+    for (unsigned int j = 0; j < orig[0]; j++)
         dest[j] = orig[j];
 }
