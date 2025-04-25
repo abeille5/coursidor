@@ -131,6 +131,8 @@ struct move_t play(const struct move_t previous_move) {
     }
 
     if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
+
+        fprintf(stderr, "taille chemin : %u \n", min_way_player[0]);
         position_player = min_way_player[min_way_player[0] - 1];
         struct edge_t w1 = {0, 0};
         struct edge_t w2 = {0, 0};
@@ -151,6 +153,8 @@ struct move_t play(const struct move_t previous_move) {
 
     // Si le joueur adverse est plus proche de son objectif que nous, on place un
     // mur
+
+    fprintf(stderr, "taille chemin : %u \n", min_way_player[0]);
     if (min_way_opponent[0] < min_way_player[0]) {
         int i = min_way_opponent[0] - 1;
         while (i > 1) {
@@ -187,8 +191,9 @@ struct move_t play(const struct move_t previous_move) {
         }
     }
     // Sinon on avance
-    position_player = min_way_player[min_way_player[0] - 1];
 
+    fprintf(stderr, "\n \n taille chemin : %u \n \n", min_way_player[0]);
+    position_player = min_way_player[min_way_player[0] - 1];
     for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
         if (position_player == graph_player->objectives[i])
             visited_objective_player[i] = 1;
@@ -276,14 +281,18 @@ unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
         free(vertices); // FREE 9
         couleur[x] = NOIR;
     }
+    printf("\n");
     vertex_t *way = calloc(n + 1, sizeof(vertex_t)); // TO BE FREE 10
     way[0] = 0;
     way[1] = end;
+    printf("chemin inverse : ");
     while (end != start && way[0] < graph_player->num_vertices - 1) {
         way[0]++;
         way[way[0]] = end;
+        printf("%u ", end);
         end = parent[end];
     }
+    printf("\n");
     way[0]++;
     way[way[0]] = start;
     free(d);       // FREE 3
@@ -358,6 +367,7 @@ void release(unsigned int x, unsigned int y, unsigned int length, unsigned int *
     if (cmp_length(length + d[x], d[y])) {
         d[y] = length;
         parent[y] = x;
+        //printf("r%u ", x);
         couleur[y] = GRIS;
     }
 }

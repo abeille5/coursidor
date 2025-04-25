@@ -132,6 +132,9 @@ void play_test() {
     g->objectives[0] = 3;
     g->objectives[1] = 12;
     g->objectives[2] = 24;
+    g->objectives[2] = 33;
+    g->objectives[1] = 12;
+    g->objectives[2] = 24;
     g->objectives[3] = 33;
     g->start[0] = 15;
     g->start[1] = 21;
