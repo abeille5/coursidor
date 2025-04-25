@@ -158,10 +158,10 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Error loading player shared libraries.\n");
         return EXIT_FAILURE;
     }
-
+/*
     char const *(*name1)();
     name1 = (char const *(*)())dlsym(player1_handle, "get_player_name");
-
+*/
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here

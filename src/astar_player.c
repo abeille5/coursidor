@@ -47,10 +47,8 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     else
         color_opponent = BLACK;
     position_player = graph_player->start[color_player];
-    printf("TEST POSITION ASTAR TEST : %d\n",position_player);
     origin_position_player = graph_player->start[color_player];
     position_opponent = graph_player->start[color_opponent];
-    printf("TEST POSITION_OPPONENT TEST : %d\n",position_opponent);
     origin_position_opponent = graph_player->start[color_opponent];
     first_move_player = 1;
     first_move_opponent = 1;
@@ -157,8 +155,7 @@ struct move_t play(const struct move_t previous_move) {
             int w2_data = direction(w2.fr, w2.to);
             graph_remove_edge(graph_player, w1);
             graph_remove_edge(graph_player, w2);
-            unsigned int *result_A_star_verif =
-                A_star(position_player, min_way_opponent[1]); // TO BE FREE 16
+            unsigned int *result_A_star_verif = A_star(position_opponent, min_way_opponent[1], color_opponent); // TO BE FREE 16
             if (result_A_star_verif[1] == min_way_opponent[1]) {
                 free(result_A_star_verif); // FREE 16
                 struct move_t next_move = {.c = color_player,
@@ -235,31 +232,35 @@ unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
     couleur[start] = GRIS;
     unsigned int x;
     while (1) {
-        if (is_empty_color(couleur, GRIS, n))
-            break;
-        x = extractMin(couleur, d, h, n);
-        if (x == end)
-            break;
-        unsigned int *dist =
-            calloc(10,
-                   sizeof(unsigned int)); // tableau des distances des sommets | TO BE FREE 8
-
-        vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
-
-        if (x == start) {
-            for (unsigned int i = 0; i < nb_neighbors; i++) {
-                vertices[i] = voisins[i];
-                dist[i] = 1;
-            }
-        } else {
-            outgoing_edge_list(direction(parent[x], x), x, vertices,
-                               dist); // Récupération des arcs allant vers les sommets possibles
-        }
-        for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++)
-            release(x, vertices[j], dist[j], d, parent, couleur);
-        free(dist);     // FREE 8
-        free(vertices); // FREE 9
-        couleur[x] = NOIR;
+      if (is_empty_color(couleur, GRIS, n))
+	break;
+      x = extractMin(couleur, d, h, n);
+      if (x == end)
+	break;
+      unsigned int *dist =
+	calloc(10,
+	       sizeof(unsigned int)); // tableau des distances des sommets | TO BE FREE 8
+      unsigned int *vertices = calloc(10, sizeof(unsigned int)); // TO BE FREE 9
+      if ((id == color_player && first_move_player && x == origin_position_player) || (id == color_opponent && first_move_opponent && x == origin_position_opponent)){
+	unsigned int* voisins = graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 9
+	for (unsigned int i = 0; i < nb_neighbors; i++){
+	  vertices[i] = voisins[i];
+	  dist[i] = 1;
+	}
+	vertices[nb_neighbors] = INF;
+	parent[x] = x;
+	free(voisins);
+      }
+      else{
+	outgoing_edge_list(direction(parent[x], x), x, vertices,
+                           dist); // Récupération des arcs allant vers les sommets possibles
+      }
+      for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++){
+	  release(x, vertices[j], dist[j], d, parent, couleur);
+      }
+      free(dist);     // FREE 8
+      free(vertices); // FREE 9
+      couleur[x] = NOIR;
     }
     vertex_t *way = calloc(n+1, sizeof(vertex_t)); // TO BE FREE 10
     way[0] = 0;

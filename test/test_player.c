@@ -154,7 +154,7 @@ void cmp_length_test() {
     printf("Test %s ", __func__);
     unsigned int a = 3;
     unsigned int b = 4;
-    unsigned int c = INF;
+    unsigned int c = INF; // inf
     assert(cmp_length(a, b) != 0);
     assert(cmp_length(a, a) == 0);
     assert(cmp_length(b, a) == 0);
@@ -392,11 +392,7 @@ void A_star_test() {
 
     free(c2);
 
-<<<<<<< HEAD
-    unsigned int *c3 = A_star(0, 9);
-=======
     unsigned int* c3 = A_star(0, 9, BLACK);
->>>>>>> refs/remotes/origin/master
 
     assert(c3[0] == 3);
     assert(c3[1] == 9);
