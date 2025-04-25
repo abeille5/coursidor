@@ -364,10 +364,10 @@ void A_star_test() {
 
     edge = (struct edge_t){7, 8};
     graph_add_edge(g, edge, 5);
-    
+
     edge = (struct edge_t){8, 9};
     graph_add_edge(g, edge, 5);
-    
+
     graph_ensure_csr_format(g);
     initialize(0, g);
 
@@ -390,7 +390,7 @@ void A_star_test() {
 
     free(c2);
 
-    unsigned int* c3 = A_star(0, 9);
+    unsigned int *c3 = A_star(0, 9);
 
     assert(c3[0] == 3);
     assert(c3[1] == 9);
@@ -398,7 +398,7 @@ void A_star_test() {
     assert(c3[3] == 0);
 
     free(c3);
-    
+
     finalize();
     printf("OK\n");
 };
