@@ -21,6 +21,19 @@ void initialize_player(void *handle, unsigned int player_id, struct graph_t *gra
     }
 }
 
+
+char const* get_player_name(void *player_handle)
+{
+    char const* (*name)();
+    name = (char const*(*)())dlsym(player_handle,"get_player_name");
+    if (name) {
+        return name();
+    } else {
+        fprintf(stderr, "Error: could not find get_player_name function.\n");
+        exit(EXIT_FAILURE);
+    }
+}
+
 unsigned int get_position_player(void *handle) {
     unsigned int (*get_position)();
     get_position = (unsigned int (*)())dlsym(handle, "get_position_player");
@@ -158,10 +171,7 @@ int main(int argc, char *argv[]) {
         fprintf(stderr, "Error loading player shared libraries.\n");
         return EXIT_FAILURE;
     }
-    /*
-        char const *(*name1)();
-        name1 = (char const *(*)())dlsym(player1_handle, "get_player_name");
-    */
+    
     int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
     // Initialize game graph here
@@ -186,11 +196,11 @@ int main(int argc, char *argv[]) {
     if (first_player == 1) {
         initialize_player(player1_handle, BLACK, graph_p1);
         position_player_handle1[0] = graph->start[BLACK];
-        printf("PLAYER 0 is ASTAR in pos %d\n", position_player_handle1[0]);
+        printf("PLAYER 0 is %s in pos %d\n", get_player_name(player1_handle),position_player_handle1[0]);
 
         initialize_player(player2_handle, WHITE, graph_p2);
         position_player_handle2[0] = graph->start[WHITE];
-        printf("PLAYER 1 is RANDOM in pos %d\n", position_player_handle2[0]);
+        printf("PLAYER 1 is %s in pos %d\n", get_player_name(player2_handle),position_player_handle2[0]);
 
         current_player = player1_handle;
 
@@ -199,18 +209,17 @@ int main(int argc, char *argv[]) {
     } else {
         initialize_player(player2_handle, BLACK, graph_p1);
         position_player_handle2[0] = graph->start[BLACK];
-        printf("PLAYER 0 is RANDOM in pos %d\n", position_player_handle2[0]);
+        printf("PLAYER 0 is %s in pos %d\n", get_player_name(player2_handle) ,position_player_handle2[0]);
 
         initialize_player(player1_handle, WHITE, graph_p2);
         position_player_handle1[0] = graph->start[WHITE];
-        printf("PLAYER 1 is ASTAR in pos %d\n", position_player_handle1[0]);
+        printf("PLAYER 1 is %s in pos %d\n", get_player_name(player1_handle),position_player_handle1[0]);
 
         current_player = player2_handle;
 
         printf("RANDOM starts\n");
     }
 
-    // char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     struct edge_t edge1 = {.fr = 0, .to = 1};
     struct edge_t edge2 = {.fr = 1, .to = 2};

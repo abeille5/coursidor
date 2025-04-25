@@ -32,7 +32,7 @@ static unsigned int first_move_opponent;
 // PLAYING
 
 char const *get_player_name() {
-    return "Jean";
+    return "JEAN ASTAR";
 }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {

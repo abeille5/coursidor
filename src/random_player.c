@@ -20,7 +20,7 @@ static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_opponent;
 
 char const *get_player_name() {
-    return "Random Jean";
+    return "RANDOM JEAN";
 }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
