@@ -26,6 +26,8 @@ static unsigned int color_player;
 static unsigned int color_opponent;
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_opponent;
+static unsigned int first_move_player;
+static unsigned int first_move_opponent;
 
 // PLAYING
 
@@ -50,6 +52,8 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     position_opponent = graph_player->start[color_opponent];
     printf("TEST POSITION_OPPONENT TEST : %d\n",position_opponent);
     origin_position_opponent = graph_player->start[color_opponent];
+    first_move_player = 1;
+    first_move_opponent = 1;
 }
 
 unsigned int get_position_player() {
@@ -63,12 +67,14 @@ struct move_t play(const struct move_t previous_move) {
         graph_remove_edge(graph_player, previous_move.e[0]);
         graph_remove_edge(graph_player, previous_move.e[1]);
     } else if (previous_move.t == 2) {
-        // change the position_opponent
-        position_opponent = previous_move.m;
-        for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
-            if (position_opponent == graph_player->objectives[i])
-                visited_objective_opponent[i] = 1;
-        }
+      // change the position_opponent
+      if (first_move_opponent)
+	first_move_opponent = 0;
+      position_opponent = previous_move.m;
+      for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
+	if (position_opponent == graph_player->objectives[i])
+	  visited_objective_opponent[i] = 1;
+      }
     }
 
     // unsigned int next_objective_player = graph_player->objectives[0];
@@ -78,11 +84,11 @@ struct move_t play(const struct move_t previous_move) {
     unsigned int *min_way_opponent =
         calloc(graph_player->num_vertices,
                sizeof(unsigned int)); // Chemin qui sera empreinté par le opponent | TO BE FREE 18
-    unsigned int *result_A_star_player = A_star(position_player, graph_player->objectives[0]);
+    unsigned int *result_A_star_player = A_star(position_player, graph_player->objectives[0], color_player);
     cpy_A_star_result(result_A_star_player, min_way_player);
     free(result_A_star_player); // FREE 10
     // unsigned int next_objective_opponent = graph_player->objectives[0];
-    unsigned int *result_A_star_opponent = A_star(position_opponent, graph_player->objectives[0]);
+    unsigned int *result_A_star_opponent = A_star(position_opponent, graph_player->objectives[0], color_opponent);
     cpy_A_star_result(result_A_star_opponent, min_way_opponent);
     free(result_A_star_opponent); // FREE
 
@@ -93,7 +99,7 @@ struct move_t play(const struct move_t previous_move) {
         if (!visited_objective_player[i]) {
             back_to_base_player = 0;
             unsigned int *result_A_star_player_obj =
-                A_star(position_player, graph_player->objectives[i]);
+	      A_star(position_player, graph_player->objectives[i], color_player);
             if (result_A_star_player_obj[0] < min_way_player[0]) {
                 cpy_A_star_result(result_A_star_player_obj, min_way_player);
                 // next_objective_player = graph_player->objectives[i];
@@ -103,7 +109,7 @@ struct move_t play(const struct move_t previous_move) {
         if (!visited_objective_opponent[i]) {
             back_to_base_opponent = 0;
             unsigned int *result_A_star_opponent_obj =
-                A_star(position_opponent, graph_player->objectives[i]);
+	      A_star(position_opponent, graph_player->objectives[i], color_opponent);
             if (result_A_star_opponent_obj[0] < min_way_opponent[0]) {
                 cpy_A_star_result(result_A_star_opponent_obj, min_way_opponent);
                 // next_objective_opponent = graph_player->objectives[i];
@@ -112,12 +118,12 @@ struct move_t play(const struct move_t previous_move) {
         }
     }
     if (back_to_base_player) {
-        unsigned int *return_way_player = A_star(position_player, origin_position_player);
+      unsigned int *return_way_player = A_star(position_player, origin_position_player, color_player);
         cpy_A_star_result(return_way_player, min_way_player);
         free(return_way_player); // FREE 10
     }
     if (back_to_base_opponent) {
-        unsigned int *return_way_opponent = A_star(position_opponent, origin_position_opponent);
+      unsigned int *return_way_opponent = A_star(position_opponent, origin_position_opponent, color_opponent);
         cpy_A_star_result(return_way_opponent, min_way_opponent);
         free(return_way_opponent); // FREE 10
     }
@@ -187,6 +193,8 @@ struct move_t play(const struct move_t previous_move) {
                                .e = {w1, w2}}; // .e est en réalité non défini
     free(min_way_player);                      // FREE 17
     free(min_way_opponent);                    // FREE 18
+    if (first_move_player)
+      first_move_player = 0;
     return next_move;
 }
 
@@ -197,10 +205,9 @@ void finalize() {
 }
 
 // A_STAR
-unsigned int *A_star(unsigned int start, unsigned int end) {
+unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
     // Renvoie un tableau de la forme
     //  [longueur du tableau, end, ..., start]
-
     unsigned int n = graph_player->num_vertices;
     unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
     for (unsigned int i = 0; i < n; i++) {
@@ -212,10 +219,11 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     for (unsigned int i = 0; i < n; i++) {
         parent[i] = n;
     }
+    if (id == color_player)
+      parent[start] = position_player;
+    else
+      parent[start] = position_opponent;
     unsigned int nb_neighbors = 0;
-    unsigned int *voisins =
-        graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
-    parent[start] = start;
     struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos *)); // TO BE FREE 5
     build_index_to_hex_table(h_pos, (int)((3 + sqrt(12 * n - 3)) / 6));
     unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
@@ -253,10 +261,10 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
         free(vertices); // FREE 9
         couleur[x] = NOIR;
     }
-    vertex_t *way = calloc(n, sizeof(vertex_t)); // TO BE FREE 10
+    vertex_t *way = calloc(n+1, sizeof(vertex_t)); // TO BE FREE 10
     way[0] = 0;
     way[1] = end;
-    while (end != start && way[0] < graph_player->num_vertices) {
+    while (end != start && way[0] < graph_player->num_vertices - 1) {
         way[0]++;
         way[way[0]] = end;
         end = parent[end];
@@ -267,7 +275,6 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     free(parent);  // FREE 4
     free(couleur); // FREE 7
     free(h);       // FREE 6
-    free(voisins); // FREE 12
     return way;
 }
 

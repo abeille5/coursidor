@@ -216,10 +216,6 @@ int main(int argc, char *argv[]) {
         printf("RANDOM starts\n");
     }
 
-    printf("RANDOM start : %d\n", position_player_handle2[0]);
-    printf("ASTAR start : %d\n", position_player_handle1[0]);
-
-
     // char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
 
     struct edge_t edge1 = {.fr = 0, .to = 1};
