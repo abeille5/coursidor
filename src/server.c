@@ -112,7 +112,11 @@ int possible_move(struct graph_t *graph, struct move_t move, unsigned int positi
 
         for (unsigned int i = 0; i < c; i++) {
             if (move.m == neighbors[i])
+            {
+                free(neighbors);
                 return 1;
+            }
+
         }
 
         free(neighbors);
