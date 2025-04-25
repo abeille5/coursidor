@@ -185,12 +185,12 @@ int main(int argc, char *argv[]) {
     void *current_player;
     if (first_player == 1) {
         initialize_player(player1_handle, BLACK, graph_p1);
-        printf("PLAYER 0 is ASTAR in pos %d\n", get_position_player(player1_handle));
         position_player_handle1[0] = graph->start[BLACK];
+        printf("PLAYER 0 is ASTAR in pos %d\n", position_player_handle1[0]);
 
         initialize_player(player2_handle, WHITE, graph_p2);
-        printf("PLAYER 1 is RANDOM in pos %d\n", get_position_player(player2_handle));
         position_player_handle2[0] = graph->start[WHITE];
+        printf("PLAYER 1 is RANDOM in pos %d\n", position_player_handle2[0]);
 
         current_player = player1_handle;
 
@@ -198,12 +198,12 @@ int main(int argc, char *argv[]) {
 
     } else {
         initialize_player(player2_handle, BLACK, graph_p1);
-        printf("PLAYER 0 is RANDOM in pos %d\n", get_position_player(player2_handle));
         position_player_handle2[0] = graph->start[BLACK];
+        printf("PLAYER 0 is RANDOM in pos %d\n", position_player_handle2[0]);
 
         initialize_player(player1_handle, WHITE, graph_p2);
-        printf("PLAYER 1 is ASTAR in pos %d\n", get_position_player(player1_handle));
         position_player_handle1[0] = graph->start[WHITE];
+        printf("PLAYER 1 is ASTAR in pos %d\n", position_player_handle1[0]);
 
         current_player = player2_handle;
 
