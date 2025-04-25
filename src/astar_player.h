@@ -1,5 +1,5 @@
-#ifndef _PLAYER_H_
-#define _PLAYER_H_
+#ifndef _ASTAR_PLAYER_H_
+#define _ASTAR_PLAYER_H_
 
 #include "graph.h"
 #include "move.h"
@@ -8,6 +8,8 @@ struct hexa_pos {
     int q;
     int r;
 };
+
+unsigned int get_position_player();
 
 void build_index_to_hex_table(struct hexa_pos *table, int m);
 
@@ -45,4 +47,5 @@ int max(int a, int b);
 int dot_product(int ax, int ay, int bx, int by);
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest);
-#endif // _PLAYER_H_
+
+#endif // _ASTAR_PLAYER_H_

@@ -1,6 +1,6 @@
+#include "../src/astar_player.h"
 #include "../src/gen_graph.h"
 #include "../src/graph.h"
-#include "../src/our_player.h"
 #include "../src/player.h"
 #include <assert.h>
 

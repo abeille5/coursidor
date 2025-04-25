@@ -1,6 +1,6 @@
-#include "player.h"
+#include "astar_player.h"
 #include "gen_graph.h"
-#include "our_player.h"
+#include "player.h"
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
@@ -130,7 +130,6 @@ struct move_t play(const struct move_t previous_move) {
                                    .e = {w1, w2}}; // .e est en réalité non défini
         free(min_way_player);                      // FREE 17
         free(min_way_opponent);                    // FREE 18
-        printf("GO TO %d\n", next_move.m);
         return next_move;
     }
 

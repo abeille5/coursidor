@@ -15,13 +15,10 @@ server: src/server.c gen_graph.o src/player.h src/move.h
 	@echo "Compiling server..."
 	@gcc $(CFLAGS) $< gen_graph.o -o $@ $(LDFLAGS)
 
-player.o: src/player.c src/our_player.h src/move.h src/graph.h
-	@gcc $(CFLAGS) -c $< -o $@
-
-player_fpic.o: src/player.c src/player.h src/move.h src/graph.h
+player_fpic.o: src/astar_player.c src/astar_player.h src/player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -I src -c $< -o $@
 
-player2_fpic.o: src/player.c src/player.h src/move.h src/graph.h
+player2_fpic.o: src/random_player.c src/random_player.h src/player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) -I src -c $< -o $@	
 
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
@@ -30,13 +27,13 @@ gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 gen_graph_cov.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -c $< -o $@
 
-player_cov.o: src/player.c src/our_player.h src/move.h src/graph.h
+player_cov.o: src/astar_player.c src/astar_player.h src/move.h src/graph.h
 	@gcc $(CFLAGS) $(COVERAGE_FLAGS) -c $< -o $@
 
 test_graph.o: test/test_graph.c src/gen_graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
-test_player.o: test/test_player.c src/our_player.h src/gen_graph.h src/graph.h
+test_player.o: test/test_player.c src/astar_player.h src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
 
 test_main.o: test/test_main.c
@@ -44,18 +41,18 @@ test_main.o: test/test_main.c
 
 client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
-	@gcc -I. -shared player_fpic.o gen_graph.o -o libclient.so $(LDFLAGS)
+	@gcc -I. -shared player_fpic.o gen_graph.o -o astar_player.so $(LDFLAGS)
 
 client2: player2_fpic.o gen_graph.o
 	@echo "Compiling client2..."
-	@gcc -I. -shared player2_fpic.o gen_graph.o -o libclient2.so $(LDFLAGS)
+	@gcc -I. -shared player2_fpic.o gen_graph.o -o random_player.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
 
 exec:
 	@echo "Executing server..."
-	./install/server -m 3 -M 100 install/libclient.so install/libclient2.so
+	@./install/server -m 3 -M 100 install/astar_player.so install/random_player.so
 
 build_tests: test_main.o test_graph.o test_player.o gen_graph_cov.o player_cov.o
 	@echo "Compiling tests..."
@@ -77,8 +74,8 @@ coverage: build_tests
 	@gcov gen_graph_cov.o player_cov.o > /dev/null
 	@echo "==> Lignes non testées dans gen_graph.c :"
 	@grep "#####" gen_graph.c.gcov || echo "Aucune ligne non testée"
-	@echo "==> Lignes non testées dans player.c :"
-	@grep "#####" player.c.gcov || echo "Aucune ligne non testée"
+	@echo "==> Lignes non testées dans astar_player.c :"
+	@grep "#####" astar_player.c.gcov || echo "Aucune ligne non testée"
 
 clean:
 	@echo "Cleaning up..."

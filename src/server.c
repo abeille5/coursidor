@@ -29,7 +29,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -67,7 +67,7 @@ int is_game_over(int obj[][4]) {
 }
 
 int random_player() {
-    return rand() % 2;
+    return (rand() % 2) + 1;
 }
 
 void *switch_player(void *current, void *p1, void *p2) {
@@ -149,20 +149,29 @@ int main(int argc, char *argv[]) {
     graph_add_objectives(graph_p2, 1, tab);
 
     int first_player = random_player();
+
     void *current_player;
-    if (first_player == 0) {
+    if (first_player == 1) {
         initialize_player(player1_handle, BLACK, graph_p1);
+        printf("PLAYER 0 is ASTAR\n");
+
         initialize_player(player2_handle, WHITE, graph_p2);
+        printf("PLAYER 1 is RANDOM\n");
+
         current_player = player1_handle;
-        printf("PLAYER 0 LIBCLIENT BLACK\n");
-        printf("PLAYER 1 LIBCLIENT2 WHITE\n");
+
+        printf("ASTAR starts\n");
 
     } else {
         initialize_player(player1_handle, WHITE, graph_p1);
+        printf("PLAYER 0 is RANDOM\n");
+
         initialize_player(player2_handle, BLACK, graph_p2);
+        printf("PLAYER 1 is ASTAR\n");
+
         current_player = player2_handle;
-        printf("PLAYER 1 LIBCLIENT WHITE\n");
-        printf("PLAYER 0 LIBCLIENT2 BLACK\n");
+
+        printf("RANDOM starts\n");
     }
 
     // char const *(*name)() = (char const *(*)())dlsym(player1_handle, "get_player_name");
@@ -179,20 +188,23 @@ int main(int argc, char *argv[]) {
 
     int i = 0;
     while (i < max_round) {
+
+        current_move = play_move(current_player, current_move);
+
         if (strcmp(name(), "Jean") == 0) {
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
                    get_position_player(current_player));
         }
-        current_move = play_move(current_player, current_move);
+
         if (current_move.t == 2)
             printf("going to %d \n", current_move.m);
-        else
+        else if (current_move.t == 1) {
             printf("put a wall on : %d -> %d and %d -> %d\n", current_move.e[0].fr,
                    current_move.e[0].to, current_move.e[1].fr, current_move.e[1].to);
-        if (current_move.t == 1) {
             graph_remove_edge(graph, current_move.e[0]);
             graph_remove_edge(graph, current_move.e[1]);
-        } else if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
+        }
+        if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
             if (current_player == player1_handle) {
                 spot[0][on_obj(graph, current_move)] = 1;
             } else {
@@ -205,6 +217,11 @@ int main(int argc, char *argv[]) {
         }
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
+
+        // print next round if both player have played
+        if (i % 2 == 0) {
+            printf("NEXT ROUND\n");
+        }
     }
 
     printf("END OF GAME\n");
