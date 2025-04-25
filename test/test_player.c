@@ -382,10 +382,45 @@ void max_length_move_test() {
     enum dir_t d6 = 6;
     assert(max_lentgh_move(d1, d1) == 3);
     assert(max_lentgh_move(d1, d2) == 2);
-    assert(max_lentgh_move(d1, d6) == 2);
     assert(max_lentgh_move(d1, d3) == 1);
     assert(max_lentgh_move(d1, d4) == 1);
     assert(max_lentgh_move(d1, d5) == 1);
+    assert(max_lentgh_move(d1, d6) == 2);
+
+    assert(max_lentgh_move(d2, d1) == 2);
+    assert(max_lentgh_move(d2, d2) == 3);
+    assert(max_lentgh_move(d2, d3) == 2);
+    assert(max_lentgh_move(d2, d4) == 1);
+    assert(max_lentgh_move(d2, d5) == 1);
+    assert(max_lentgh_move(d2, d6) == 1);
+
+    assert(max_lentgh_move(d3, d1) == 1);
+    assert(max_lentgh_move(d3, d2) == 2);
+    assert(max_lentgh_move(d3, d3) == 3);
+    assert(max_lentgh_move(d3, d4) == 2);
+    assert(max_lentgh_move(d3, d5) == 1);
+    assert(max_lentgh_move(d3, d6) == 1);
+
+    assert(max_lentgh_move(d4, d1) == 1);
+    assert(max_lentgh_move(d4, d2) == 1);
+    assert(max_lentgh_move(d4, d3) == 2);
+    assert(max_lentgh_move(d4, d4) == 3);
+    assert(max_lentgh_move(d4, d5) == 2);
+    assert(max_lentgh_move(d4, d6) == 1);
+
+    assert(max_lentgh_move(d5, d1) == 1);
+    assert(max_lentgh_move(d5, d2) == 1);
+    assert(max_lentgh_move(d5, d3) == 1);
+    assert(max_lentgh_move(d5, d4) == 2);
+    assert(max_lentgh_move(d5, d5) == 3);
+    assert(max_lentgh_move(d5, d6) == 2);
+
+    assert(max_lentgh_move(d6, d1) == 2);
+    assert(max_lentgh_move(d6, d2) == 1);
+    assert(max_lentgh_move(d6, d3) == 1);
+    assert(max_lentgh_move(d6, d4) == 1);
+    assert(max_lentgh_move(d6, d5) == 2);
+    assert(max_lentgh_move(d6, d6) == 3);
     printf("OK\n");
 };
 
