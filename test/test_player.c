@@ -335,7 +335,7 @@ void direction_test() {
 void A_star_test() {
     printf("Test %s ", __func__);
 
-    struct graph_t *g = graph_create(6);
+    struct graph_t *g = graph_create(10);
     struct edge_t edge;
 
     edge = (struct edge_t){0, 1};
@@ -356,18 +356,49 @@ void A_star_test() {
     edge = (struct edge_t){3, 4};
     graph_add_edge(g, edge, 1);
 
+    edge = (struct edge_t){3, 6};
+    graph_add_edge(g, edge, 5);
+
+    edge = (struct edge_t){2, 7};
+    graph_add_edge(g, edge, 5);
+
+    edge = (struct edge_t){7, 8};
+    graph_add_edge(g, edge, 5);
+    
+    edge = (struct edge_t){8, 9};
+    graph_add_edge(g, edge, 5);
+    
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    unsigned int *c = A_star(0, 4);
+    unsigned int *c1 = A_star(0, 4);
 
-    assert(c[0] == 4);
-    assert(c[1] == 4);
-    assert(c[2] == 3);
-    assert(c[3] == 1 || c[3] == 2);
-    assert(c[4] == 0);
+    assert(c1[0] == 4);
+    assert(c1[1] == 4);
+    assert(c1[2] == 3);
+    assert(c1[3] == 1 || c1[3] == 2);
+    assert(c1[4] == 0);
 
-    free(c);
+    free(c1);
+
+    unsigned int *c2 = A_star(0, 6);
+
+    assert(c2[0] == 3);
+    assert(c2[1] == 6);
+    assert(c2[2] == 1);
+    assert(c2[3] == 0);
+
+    free(c2);
+
+    unsigned int* c3 = A_star(0, 9);
+
+    assert(c3[0] == 3);
+    assert(c3[1] == 9);
+    assert(c3[2] == 2);
+    assert(c3[3] == 0);
+
+    free(c3);
+    
     finalize();
     printf("OK\n");
 };

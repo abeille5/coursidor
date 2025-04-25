@@ -213,8 +213,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     unsigned int nb_neighbors = 0;
     unsigned int *voisins =
         graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
-    parent[start] = n > 0 ? voisins[nb_neighbors - 1] : start;
-    free(voisins);                                                 // FREE 12
+    parent[start] = start;
     struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos *)); // TO BE FREE 5
     build_index_to_hex_table(h_pos, (int)((3 + sqrt(12 * n - 3)) / 6));
     unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
@@ -237,8 +236,16 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 
         vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
 
-        outgoing_edge_list(direction(parent[x], x), x, vertices,
+	if (x == start){
+	  for (unsigned int i = 0; i < nb_neighbors; i++){
+	    vertices[i] = voisins[i];
+	    dist[i] = 1;
+	  }
+	}
+	else{
+	  outgoing_edge_list(direction(parent[x], x), x, vertices,
                            dist); // Récupération des arcs allant vers les sommets possibles
+	}
         for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++)
             release(x, vertices[j], dist[j], d, parent, couleur);
         free(dist);     // FREE 8
@@ -259,6 +266,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     free(parent);  // FREE 4
     free(couleur); // FREE 7
     free(h);       // FREE 6
+    free(voisins); // FREE 12
     return way;
 }
 
