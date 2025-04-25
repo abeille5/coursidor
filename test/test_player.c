@@ -335,7 +335,7 @@ void direction_test() {
 void A_star_test() {
     printf("Test %s ", __func__);
 
-    struct graph_t *g = graph_create(6);
+    struct graph_t *g = graph_create(10);
     struct edge_t edge;
 
     edge = (struct edge_t){0, 1};
@@ -356,18 +356,49 @@ void A_star_test() {
     edge = (struct edge_t){3, 4};
     graph_add_edge(g, edge, 1);
 
+    edge = (struct edge_t){3, 6};
+    graph_add_edge(g, edge, 5);
+
+    edge = (struct edge_t){2, 7};
+    graph_add_edge(g, edge, 5);
+
+    edge = (struct edge_t){7, 8};
+    graph_add_edge(g, edge, 5);
+    
+    edge = (struct edge_t){8, 9};
+    graph_add_edge(g, edge, 5);
+    
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    unsigned int *c = A_star(0, 4);
+    unsigned int *c1 = A_star(0, 4);
 
-    assert(c[0] == 4);
-    assert(c[1] == 4);
-    assert(c[2] == 3);
-    assert(c[3] == 1 || c[3] == 2);
-    assert(c[4] == 0);
+    assert(c1[0] == 4);
+    assert(c1[1] == 4);
+    assert(c1[2] == 3);
+    assert(c1[3] == 1 || c1[3] == 2);
+    assert(c1[4] == 0);
 
-    free(c);
+    free(c1);
+
+    unsigned int *c2 = A_star(0, 6);
+
+    assert(c2[0] == 3);
+    assert(c2[1] == 6);
+    assert(c2[2] == 1);
+    assert(c2[3] == 0);
+
+    free(c2);
+
+    unsigned int* c3 = A_star(0, 9);
+
+    assert(c3[0] == 3);
+    assert(c3[1] == 9);
+    assert(c3[2] == 2);
+    assert(c3[3] == 0);
+
+    free(c3);
+    
     finalize();
     printf("OK\n");
 };
@@ -382,10 +413,45 @@ void max_length_move_test() {
     enum dir_t d6 = 6;
     assert(max_lentgh_move(d1, d1) == 3);
     assert(max_lentgh_move(d1, d2) == 2);
-    assert(max_lentgh_move(d1, d6) == 2);
     assert(max_lentgh_move(d1, d3) == 1);
     assert(max_lentgh_move(d1, d4) == 1);
     assert(max_lentgh_move(d1, d5) == 1);
+    assert(max_lentgh_move(d1, d6) == 2);
+
+    assert(max_lentgh_move(d2, d1) == 2);
+    assert(max_lentgh_move(d2, d2) == 3);
+    assert(max_lentgh_move(d2, d3) == 2);
+    assert(max_lentgh_move(d2, d4) == 1);
+    assert(max_lentgh_move(d2, d5) == 1);
+    assert(max_lentgh_move(d2, d6) == 1);
+
+    assert(max_lentgh_move(d3, d1) == 1);
+    assert(max_lentgh_move(d3, d2) == 2);
+    assert(max_lentgh_move(d3, d3) == 3);
+    assert(max_lentgh_move(d3, d4) == 2);
+    assert(max_lentgh_move(d3, d5) == 1);
+    assert(max_lentgh_move(d3, d6) == 1);
+
+    assert(max_lentgh_move(d4, d1) == 1);
+    assert(max_lentgh_move(d4, d2) == 1);
+    assert(max_lentgh_move(d4, d3) == 2);
+    assert(max_lentgh_move(d4, d4) == 3);
+    assert(max_lentgh_move(d4, d5) == 2);
+    assert(max_lentgh_move(d4, d6) == 1);
+
+    assert(max_lentgh_move(d5, d1) == 1);
+    assert(max_lentgh_move(d5, d2) == 1);
+    assert(max_lentgh_move(d5, d3) == 1);
+    assert(max_lentgh_move(d5, d4) == 2);
+    assert(max_lentgh_move(d5, d5) == 3);
+    assert(max_lentgh_move(d5, d6) == 2);
+
+    assert(max_lentgh_move(d6, d1) == 2);
+    assert(max_lentgh_move(d6, d2) == 1);
+    assert(max_lentgh_move(d6, d3) == 1);
+    assert(max_lentgh_move(d6, d4) == 1);
+    assert(max_lentgh_move(d6, d5) == 2);
+    assert(max_lentgh_move(d6, d6) == 3);
     printf("OK\n");
 };
 

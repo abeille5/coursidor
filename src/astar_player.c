@@ -149,7 +149,7 @@ struct move_t play(const struct move_t previous_move) {
             int w2_data = direction(w2.fr, w2.to);
             graph_remove_edge(graph_player, w1);
             graph_remove_edge(graph_player, w2);
-            unsigned int *result_A_star_verif = A_star(pos1, min_way_opponent[1]); // TO BE FREE 16
+            unsigned int *result_A_star_verif = A_star(position_player, min_way_opponent[1]); // TO BE FREE 16
             if (result_A_star_verif[1] == min_way_opponent[1]) {
                 free(result_A_star_verif); // FREE 16
                 struct move_t next_move = {.c = color_player,
@@ -212,8 +212,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     unsigned int nb_neighbors = 0;
     unsigned int *voisins =
         graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 12
-    parent[start] = n > 0 ? voisins[nb_neighbors - 1] : start;
-    free(voisins);                                                 // FREE 12
+    parent[start] = start;
     struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos *)); // TO BE FREE 5
     build_index_to_hex_table(h_pos, (int)((3 + sqrt(12 * n - 3)) / 6));
     unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
@@ -236,8 +235,16 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
 
         vertex_t *vertices = calloc(10, sizeof(vertex_t)); // TO BE FREE 9
 
-        outgoing_edge_list(direction(parent[x], x), x, vertices,
+	if (x == start){
+	  for (unsigned int i = 0; i < nb_neighbors; i++){
+	    vertices[i] = voisins[i];
+	    dist[i] = 1;
+	  }
+	}
+	else{
+	  outgoing_edge_list(direction(parent[x], x), x, vertices,
                            dist); // Récupération des arcs allant vers les sommets possibles
+	}
         for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++)
             release(x, vertices[j], dist[j], d, parent, couleur);
         free(dist);     // FREE 8
@@ -258,6 +265,7 @@ unsigned int *A_star(unsigned int start, unsigned int end) {
     free(parent);  // FREE 4
     free(couleur); // FREE 7
     free(h);       // FREE 6
+    free(voisins); // FREE 12
     return way;
 }
 
@@ -267,35 +275,36 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
     int n = 0;
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
          k++) { // Parcours les sommet accessibles depuis v
-        if (graph_player->t->data[k] != WALL_DIR) {
+        if (graph_player->t->data[k] != WALL_DIR  && graph_player->t->data[k] != NO_EDGE) {
             tab[n] = graph_player->t->i[k];
             dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
             n++;         // Tableau représentant les sommets accessibles
-        }
-        // On regarde si le mouvement d'avant permet de continuer d'avancer à un
-        // sommet suivant s1
-        if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
-            // On parcours les sommets accessibles de s1
-            vertex_t next_v = tab[n - 1];
-            for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                // Si le mouvement pour atteindre ce sommet est le même que le mouvement
-                // utilisé pour atteindre v,
-                //  on rajoute le sommet s1 à la liste des sommets accessible
-                if (graph_player->t->data[j] == graph_player->t->data[k]) {
-                    tab[n] = graph_player->t->i[j];
-                    dist[n] = 2;
-                    n++;
-                }
-            }
 
-            // De même pour les sommets acessibles avec 3 mouvements successifs
-            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-                next_v = tab[n - 1];
+            // On regarde si le mouvement d'avant permet de continuer d'avancer à un
+            // sommet suivant s1
+            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
+                // On parcours les sommets accessibles de s1
+                vertex_t next_v = tab[n - 1];
                 for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
+                    // Si le mouvement pour atteindre ce sommet est le même que le mouvement
+                    // utilisé pour atteindre v,
+                    //  on rajoute le sommet s1 à la liste des sommets accessible
                     if (graph_player->t->data[j] == graph_player->t->data[k]) {
                         tab[n] = graph_player->t->i[j];
-                        dist[n] = 3;
+                        dist[n] = 2;
                         n++;
+                    }
+                }
+
+                // De même pour les sommets acessibles avec 3 mouvements successifs
+                if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
+                    next_v = tab[n - 1];
+                    for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
+                        if (graph_player->t->data[j] == graph_player->t->data[k]) {
+                            tab[n] = graph_player->t->i[j];
+                            dist[n] = 3;
+                            n++;
+                        }
                     }
                 }
             }
