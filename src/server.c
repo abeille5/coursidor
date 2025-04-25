@@ -29,7 +29,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -142,7 +142,6 @@ int main(int argc, char *argv[]) {
     int tab[1] = {(3 * size * size - (3 * size) + 1) / 2};
 
     struct graph_t *graph = graph_create_triangular(size);
-    print_adjacency_matrix(graph);
     graph_add_objectives(graph, 1, tab);
     struct graph_t *graph_p1 = graph_create_triangular(size);
     graph_add_objectives(graph_p1, 1, tab);
