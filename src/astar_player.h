@@ -32,13 +32,13 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
 
 int is_in_dir(vertex_t deb, vertex_t fin, unsigned int dir, int l);
 
-unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id);
+unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_dir);
 
 int is_empty_color(unsigned int *couleur, unsigned int c, int n);
 
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest);
 
-void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e);
+unsigned int get_edge_neighbors(struct edge_t *neighbors, struct edge_t e);
 
 int min(int a, int b);
 
@@ -47,5 +47,15 @@ int max(int a, int b);
 int dot_product(int ax, int ay, int bx, int by);
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest);
+
+int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective, unsigned int *position, unsigned int initial_start, enum dir_t *last_dir);
+
+void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position, enum dir_t *last_dir, unsigned int *visited_objective);
+
+int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1, struct edge_t edge2);
+
+enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2);
+
+struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2);
 
 #endif // _ASTAR_PLAYER_H_

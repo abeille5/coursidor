@@ -20,14 +20,24 @@ enum couleur_t {
 static struct graph_t *graph_player;
 static unsigned int origin_position_player;
 static unsigned int origin_position_opponent;
-static unsigned int position_player;
-static unsigned int position_opponent;
+
 static unsigned int color_player;
 static unsigned int color_opponent;
+
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_opponent;
-static unsigned int first_move_player;
-static unsigned int first_move_opponent;
+
+static vertex_t *position_player;
+static vertex_t *position_opponent;
+
+static vertex_t *path_player; 
+static vertex_t *path_opponnent;
+
+static unsigned int *size_path_player;
+static unsigned int *size_path_opponnent;
+
+static enum dir_t *previous_dir_player;
+static enum dir_t *previous_dir_opponnent;
 
 // PLAYING
 
@@ -46,259 +56,185 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
         color_opponent = WHITE;
     else
         color_opponent = BLACK;
-    position_player = graph_player->start[color_player];
+    position_player = malloc(sizeof(vertex_t));
+    *position_player = graph_player->start[color_player];
+    path_player = calloc(graph_player->num_vertices, sizeof(unsigned int));
     origin_position_player = graph_player->start[color_player];
-    position_opponent = graph_player->start[color_opponent];
+    previous_dir_player = malloc(sizeof(enum dir_t));
+    *previous_dir_player = NO_EDGE;
+    size_path_player = malloc(sizeof(unsigned int));
+    *size_path_player = 0;
+
+    position_opponent = malloc(sizeof(vertex_t));
+    *position_opponent = graph_player->start[color_opponent];
+    path_opponnent = calloc(graph_player->num_vertices, sizeof(unsigned int));
     origin_position_opponent = graph_player->start[color_opponent];
-    first_move_player = 1;
-    first_move_opponent = 1;
+    previous_dir_opponnent = malloc(sizeof(enum dir_t));
+    *previous_dir_opponnent = NO_EDGE;
+    size_path_opponnent = malloc(sizeof(unsigned int));
+    *size_path_opponnent = 0;
+
+
 }
 
 unsigned int get_position_player() {
-    return position_player;
+    return *position_player;
 }
 
 struct move_t play(const struct move_t previous_move) {
-    // assert(previous_move.c == color_opponent);
-    if (previous_move.t == 1) {
-        // place the wall in the graph player
+    struct move_t next_move;
+    if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
+        fill_path(path_player, size_path_player, visited_objective_player, position_player, origin_position_player, previous_dir_player);
+        printf("Chemin courant : ");
+        for (unsigned int i = 0; i<(*size_path_player)+1; i++) {
+            printf("%u, ",path_player[i]);
+        }
+        printf("\n");
+        fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
+        follow_path(path_player, size_path_player, position_player, previous_dir_player, visited_objective_player);
+        next_move.c = color_player;
+        next_move.t = 2;
+        next_move.m = *position_player;
+        next_move.e[0].fr = 0;
+        next_move.e[0].to = 0;
+        next_move.e[1].fr = 0;
+        next_move.e[1].to = 0;
+    }
+    else if (previous_move.t == WALL) {
         graph_remove_edge(graph_player, previous_move.e[0]);
         graph_remove_edge(graph_player, previous_move.e[1]);
-    } else if (previous_move.t == 2) {
-        // change the position_opponent
-        if (first_move_opponent)
-            first_move_opponent = 0;
-        position_opponent = previous_move.m;
-        for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
-            if (position_opponent == graph_player->objectives[i])
+        if (wall_impact_path(path_player,size_path_player, previous_move.e[0], previous_move.e[1])) {
+            fill_path(path_player, size_path_player, visited_objective_player, position_player, origin_position_player, previous_dir_player); // mettre à jour le chemin
+        }
+        struct edge_t edge1;
+        struct edge_t edge2;
+        enum move_type_t act_t = action_type(&edge1, &edge2);
+        next_move = action(act_t, edge1, edge2);
+    }
+    else if (previous_move.t == MOVE) {
+        vertex_t old_position_opponnent = *position_opponent;
+        *position_opponent = previous_move.m;
+        *previous_dir_opponnent = direction(old_position_opponnent, *position_opponent);
+        if (*position_opponent == path_opponnent[(*size_path_opponnent)-1]) {
+            (*size_path_opponnent)--;
+        }
+        else {
+            fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
+        }
+        for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
+            if (*position_opponent == graph_player->objectives[i]) {
                 visited_objective_opponent[i] = 1;
-        }
-    }
-
-    // unsigned int next_objective_player = graph_player->objectives[0];
-    unsigned int *min_way_player =
-        calloc(graph_player->num_vertices,
-               sizeof(unsigned int)); // Chemin qui sera empreinté par le player | TO BE FREE 17
-    unsigned int *min_way_opponent =
-        calloc(graph_player->num_vertices,
-               sizeof(unsigned int)); // Chemin qui sera empreinté par le opponent | TO BE FREE 18
-    unsigned int *result_A_star_player =
-        A_star(position_player, graph_player->objectives[0], color_player);
-    cpy_A_star_result(result_A_star_player, min_way_player);
-    free(result_A_star_player); // FREE 10
-    // unsigned int next_objective_opponent = graph_player->objectives[0];
-    unsigned int *result_A_star_opponent =
-        A_star(position_opponent, graph_player->objectives[0], color_opponent);
-    cpy_A_star_result(result_A_star_opponent, min_way_opponent);
-    free(result_A_star_opponent); // FREE
-
-    int back_to_base_player = 1;
-    int back_to_base_opponent = 1;
-
-    for (unsigned int i = 1; i < graph_player->num_objectives; i++) {
-        if (!visited_objective_player[i]) {
-            back_to_base_player = 0;
-            unsigned int *result_A_star_player_obj =
-                A_star(position_player, graph_player->objectives[i], color_player);
-            if (result_A_star_player_obj[0] < min_way_player[0]) {
-                cpy_A_star_result(result_A_star_player_obj, min_way_player);
-                // next_objective_player = graph_player->objectives[i];
-            }
-            free(result_A_star_player_obj); // FREE 10
-        }
-        if (!visited_objective_opponent[i]) {
-            back_to_base_opponent = 0;
-            unsigned int *result_A_star_opponent_obj =
-                A_star(position_opponent, graph_player->objectives[i], color_opponent);
-            if (result_A_star_opponent_obj[0] < min_way_opponent[0]) {
-                cpy_A_star_result(result_A_star_opponent_obj, min_way_opponent);
-                // next_objective_opponent = graph_player->objectives[i];
-            }
-            free(result_A_star_opponent_obj); // FREE 10
-        }
-    }
-    if (back_to_base_player) {
-        unsigned int *return_way_player =
-            A_star(position_player, origin_position_player, color_player);
-        cpy_A_star_result(return_way_player, min_way_player);
-        free(return_way_player); // FREE 10
-    }
-    if (back_to_base_opponent) {
-        unsigned int *return_way_opponent =
-            A_star(position_opponent, origin_position_opponent, color_opponent);
-        cpy_A_star_result(return_way_opponent, min_way_opponent);
-        free(return_way_opponent); // FREE 10
-    }
-
-    if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
-
-        fprintf(stderr, "taille chemin : %u \n", min_way_player[0]);
-        position_player = min_way_player[min_way_player[0] - 1];
-        struct edge_t w1 = {0, 0};
-        struct edge_t w2 = {0, 0};
-        struct move_t next_move = {.c = color_player,
-                                   .t = 2,
-                                   .m = position_player,
-                                   .e = {w1, w2}}; // .e est en réalité non défini
-	printf("Min_way_player\n");
-	printf("longueur chemin : %u\n", min_way_player[0]);
-    for (unsigned int i = 1; i < min_way_player[0]; i++){
-      printf("%u <-", min_way_player[i]);
-    }
-    printf("%u\n", min_way_player[min_way_player[0]]);
-        free(min_way_player);                      // FREE 17
-        free(min_way_opponent);                    // FREE 18
-        return next_move;
-    }
-
-    // Si le joueur adverse est plus proche de son objectif que nous, on place un
-    // mur
-
-    fprintf(stderr, "taille chemin : %u \n", min_way_player[0]);
-    if (min_way_opponent[0] < min_way_player[0]) {
-        int i = min_way_opponent[0] - 1;
-        while (i > 1) {
-            unsigned int pos1 = min_way_opponent[i + 1];
-            unsigned int pos2 = min_way_opponent[i];
-            unsigned int close_neighbor = get_close_neighbor(pos1, pos2);
-            struct edge_t w1 = {pos1, close_neighbor};
-            struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t))); // TO BE FREE 15
-            get_edge_neighbors(edge_neighbors, w1);
-            struct edge_t w2 = edge_neighbors[0]; // 0 arbitraire
-            int w1_data = direction(w1.fr, w1.to);
-            int w2_data = direction(w2.fr, w2.to);
-            graph_remove_edge(graph_player, w1);
-            graph_remove_edge(graph_player, w2);
-            unsigned int *result_A_star_verif =
-                A_star(position_opponent, min_way_opponent[1], color_opponent); // TO BE FREE 16
-            if (result_A_star_verif[1] == min_way_opponent[1]) {
-                free(result_A_star_verif); // FREE 16
-                struct move_t next_move = {.c = color_player,
-                                           .t = 1,
-                                           .m = 0,
-                                           .e = {w1, w2}}; // .m est en réalité non défini
-                free(edge_neighbors);                      // FREE 15
-                free(min_way_player);                      // FREE 17
-                free(min_way_opponent);                    // FREE 18
-                return next_move;
-            } else {
-                i--;
-                graph_add_edge(graph_player, w1, w1_data);
-                graph_add_edge(graph_player, w2, w2_data);
-                free(result_A_star_verif); // FREE 16
-                free(edge_neighbors);      // FREE 15
             }
         }
+        struct edge_t edge1;
+        struct edge_t edge2;
+        enum move_type_t act_t = action_type(&edge1, &edge2);
+        next_move = action(act_t, edge1, edge2);
     }
-    // Sinon on avance
-
-    fprintf(stderr, "\n \n taille chemin : %u \n \n", min_way_player[0]);
-    position_player = min_way_player[min_way_player[0] - 1];
-    for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
-        if (position_player == graph_player->objectives[i])
-            visited_objective_player[i] = 1;
+    printf("Position joueur : %u \n", *position_player);
+    printf("Chemin courant : ");
+    for (unsigned int i = 0; i<(*size_path_player)+1; i++) {
+        printf("%u, ",path_player[i]);
     }
-    struct edge_t w1 = {0, 0};
-    struct edge_t w2 = {0, 0};
-    printf("Moving to %u\n",position_player);
-    struct move_t next_move = {.c = color_player,
-                               .t = 2,
-                               .m = position_player,
-                               .e = {w1, w2}}; // .e est en réalité non défini
-    free(min_way_player);                      // FREE 17
-    free(min_way_opponent);                    // FREE 18
-    if (first_move_player)
-        first_move_player = 0;
+    printf("\n taille : %u \n \n", *size_path_player);
     return next_move;
 }
 
+
 void finalize() {
     graph_destroy(graph_player);
+    free(position_player);
+    free(position_opponent);
+    free(path_player);
+    free(path_opponnent);
+    free(previous_dir_opponnent);
+    free(previous_dir_player);
+    free(size_path_player);
+    free(size_path_opponnent);
     free(visited_objective_player); // Free the objective tracking arrays
     free(visited_objective_opponent);
 }
 
 // A_STAR
-unsigned int *A_star(unsigned int start, unsigned int end, unsigned int id) {
+unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_dir) {
     // Renvoie un tableau de la forme
     //  [longueur du tableau, end, ..., start]
-    printf("start : %u, end : %u \n", start, end);
     unsigned int n = graph_player->num_vertices;
-    unsigned int *d = calloc(n, sizeof(unsigned int)); // TO BE FREE 3
+
+    unsigned int *d = calloc(n, sizeof(unsigned int)); // distance estimée minimale
     for (unsigned int i = 0; i < n; i++) {
         d[i] = INF;
     }
     d[start] = 0;
-    vertex_t *parent = calloc(n, sizeof(vertex_t)); // le nombre de sommets représente l'absence
-                                                    // de parent | TO BE FREE 4
+
+    vertex_t *parent = calloc(n, sizeof(vertex_t));
     for (unsigned int i = 0; i < n; i++) {
-        parent[i] = n;
+        parent[i] = n; // n représente "pas de parent"
     }
-    if (id == color_player)
-        parent[start] = position_player;
-    else
-        parent[start] = position_opponent;
-    unsigned int nb_neighbors = 0;
-    struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos *)); // TO BE FREE 5
+
+    enum dir_t *previous_dir = calloc(n, sizeof(enum dir_t));
+    for (unsigned int i = 0; i < n; i++) {
+        previous_dir[i] = NO_EDGE;
+    }
+    previous_dir[start] = initial_dir;
+
+    unsigned int *h = malloc(sizeof(unsigned int) * n);
+    struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos));
     build_index_to_hex_table(h_pos, (int)((3 + sqrt(12 * n - 3)) / 6));
-    unsigned int *h = malloc(sizeof(unsigned int) * n); // TO BE FREE 6
     fill_heuristique(h, start, h_pos);
-    free(h_pos);                                     // FREE 5
-    vertex_t *couleur = calloc(n, sizeof(vertex_t)); // 0 -> le sommet n'a pas de couleur
-                                                     // 1 -> le sommet est noir
-                                                     // 2 -> le sommet est gris | TO BE FREE 7
+    free(h_pos);
+
+    vertex_t *couleur = calloc(n, sizeof(vertex_t));
     couleur[start] = GRIS;
-    unsigned int x;
+
     while (1) {
         if (is_empty_color(couleur, GRIS, n))
             break;
-        x = extractMin(couleur, d, h, n);
+
+        unsigned int x = extractMin(couleur, d, h, n);
         if (x == end)
             break;
-        unsigned int *dist =
-            calloc(10,
-                   sizeof(unsigned int)); // tableau des distances des sommets | TO BE FREE 8
-        unsigned int *vertices = calloc(10, sizeof(unsigned int)); // TO BE FREE 9
-        if ((id == color_player && first_move_player && x == origin_position_player) ||
-            (id == color_opponent && first_move_opponent && x == origin_position_opponent)) {
-            unsigned int *voisins =
-                graph_get_neighbors(graph_player, start, &nb_neighbors); // TO BE FREE 9
-            for (unsigned int i = 0; i < nb_neighbors; i++) {
-                vertices[i] = voisins[i];
-                dist[i] = 1;
-            }
-            vertices[nb_neighbors] = INF;
-            parent[x] = x;
-            free(voisins); // FREE 
-        } else {
-            outgoing_edge_list(direction(parent[x], x), x, vertices,
-                               dist); // Récupération des arcs allant vers les sommets possibles
-        }
-        for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++) {
-            release(x, vertices[j], dist[j], d, parent, couleur);
-        }
-        free(dist);     // FREE 8
-        free(vertices); // FREE 9
+
         couleur[x] = NOIR;
+
+        unsigned int *vertices = calloc(10, sizeof(unsigned int));
+        unsigned int *dist = calloc(10, sizeof(unsigned int));
+
+        outgoing_edge_list(previous_dir[x], x, vertices, dist);
+
+        for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++) {
+            unsigned int y = vertices[j];
+            unsigned int weight = dist[j];
+
+            if (d[x] + weight < d[y]) {
+                d[y] = d[x] + weight;
+                parent[y] = x;
+                previous_dir[y] = direction(x, y); // Update direction dynamiquement
+                couleur[y] = GRIS;
+            }
+        }
+
+        free(vertices);
+        free(dist);
     }
-    printf("\n");
-    vertex_t *way = calloc(n + 1, sizeof(vertex_t)); // TO BE FREE 10
+
+    vertex_t *way = calloc(n + 1, sizeof(vertex_t));
     way[0] = 0;
     way[1] = end;
-    printf("chemin inverse : ");
-    while (end != start && way[0] < graph_player->num_vertices - 1) {
+    while (end != start && way[0] < n - 1) {
         way[0]++;
         way[way[0]] = end;
-        printf("%u ", end);
         end = parent[end];
     }
-    printf("\n");
     way[0]++;
     way[way[0]] = start;
-    free(d);       // FREE 3
-    free(parent);  // FREE 4
-    free(couleur); // FREE 7
-    free(h);       // FREE 6
+
+    free(d);
+    free(parent);
+    free(previous_dir);
+    free(couleur);
+    free(h);
+
     return way;
 }
 
@@ -367,7 +303,6 @@ void release(unsigned int x, unsigned int y, unsigned int length, unsigned int *
     if (cmp_length(length + d[x], d[y])) {
         d[y] = length;
         parent[y] = x;
-        //printf("r%u ", x);
         couleur[y] = GRIS;
     }
 }
@@ -455,7 +390,7 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     return close_neighbor;
 }
 
-void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
+unsigned int get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
     unsigned int nb_n_v1 = 0;
     unsigned int nb_n_v2 = 0;
     unsigned int *n_v1 = graph_get_neighbors(graph_player, e.fr, &nb_n_v1); // TO BE FREE 13
@@ -464,16 +399,23 @@ void get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
     for (unsigned int i = 0; i < nb_n_v1; i++) {
         for (unsigned int j = 0; j < nb_n_v2; j++) {
             if (n_v1[i] == n_v2[j]) {
-                struct edge_t e1 = {e.fr, n_v1[i]};
-                neighbors[count] = e1;
-                struct edge_t e2 = {e.to, n_v1[i]};
-                neighbors[count + 1] = e2;
-                count += 2;
+                if (direction(e.fr, n_v1[i]) != 0) {
+                    struct edge_t e1 = {e.fr, n_v1[i]};
+                    neighbors[count] = e1;
+                    count += 1;
+                }
+                if (direction(e.to, n_v1[i]) != 0)
+                {
+                    struct edge_t e2 = {e.to, n_v1[i]};
+                    neighbors[count] = e2;
+                    count += 1;
+                }
             }
         }
     }
     free(n_v1); // FREE 13
     free(n_v2); // FREE 14
+    return count;
 }
 
 int min(int a, int b) {
@@ -529,7 +471,9 @@ unsigned int direction(vertex_t a, vertex_t b) {
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
     // assert(before != 0 && after != 0);
-    if (before == after) {
+    if (before == NO_EDGE)
+        return 1;
+    else if (before == after) {
         return 3;
     } else if (abs(((int)after - (int)before) % 6) == 1 ||
                abs(((int)after - (int)before) % 6) == 5) {
@@ -547,6 +491,124 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
 }
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
-    for (unsigned int j = 0; j < orig[0]; j++)
+    for (unsigned int j = 0; j < orig[0]; j++) {
         dest[j] = orig[j];
+    }
+}
+
+
+int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective, unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
+    printf("\nupdate path\n \n");
+    int back_to_base = 1;
+    int blocked_path_to_objective = 0;
+    best_path[0] = graph_player->num_vertices;
+    for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
+        if (visited_objective[i] == 0) {
+            back_to_base = 0;
+            unsigned int *path_proposition = A_star(*position, graph_player->objectives[i], *last_dir);
+            if (path_proposition[0] == 1) { //vérifie en même temps si on peut toujours accèder à tout les objectifs restant
+               blocked_path_to_objective = 1; 
+            }
+            if (path_proposition[0] < best_path[0]) {
+                cpy_A_star_result(path_proposition, best_path);
+            }
+            free(path_proposition);
+        }
+    }
+    unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
+    if (path_proposition[0] == 1) { // vérifie si on peut revenir à son point de départ
+        blocked_path_to_objective = 1;
+    }
+    if (back_to_base) {
+        cpy_A_star_result(path_proposition, best_path);
+        free(path_proposition);
+    }
+    *size_path = best_path[0];
+    return blocked_path_to_objective;
+}
+
+void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position, enum dir_t *last_dir, unsigned int *visited_objective) {
+    vertex_t old_position_player = *position;
+    *position = path[(*size_path)-1];
+    (*size_path)--;
+    *last_dir = direction(old_position_player, *position);
+    for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
+        if (*position == graph_player->objectives[i]) {
+            visited_objective[i] = 1;
+        }
+    }
+}
+
+int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1, struct edge_t edge2) {
+    for (unsigned int i = 1; i<(*size_path); i++) {
+        if (path[i] == edge1.fr || path[i] == edge1.to || path[i] == edge2.fr || path[i] == edge2.to) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
+    unsigned int close_neighbor = get_close_neighbor(*position_opponent, path_opponnent[(*size_path_opponnent)-1]); // Récupère le sommet le plus proche dans le sens vers lequel on veut obuger
+    edge1->fr = *position_opponent;
+    edge1->to = close_neighbor; // Au moins une des arêtes coupé par le mur fait partie du chemin
+    struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
+    unsigned int nb_edge_neighbors = get_edge_neighbors(edge_neighbors, *edge1); // on remplit le tableau avec les autres arêtes pouvant compléter le mur
+    if (nb_edge_neighbors == 0) {
+        return MOVE;
+    }
+    //choix du mur à poser à voir plus tard
+    int valid_wall = 0;
+    for (unsigned int i = 0; i<nb_edge_neighbors; i++) {
+        if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
+            *edge2 = edge_neighbors[i];
+            valid_wall = 1;
+        }
+    }
+    if (valid_wall == 0) {
+        return MOVE;
+    }
+    graph_remove_edge(graph_player, *edge1);
+    graph_remove_edge(graph_player, *edge2);
+    unsigned int *predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
+    unsigned int size_predicted_walled_path = 0;
+    int blocked_path_to_objective = fill_path(predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
+    graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
+    graph_add_edge(graph_player, *edge2, direction(edge2->fr,edge2->to));
+    if (blocked_path_to_objective || predicted_walled_path[0] - path_opponnent[0] < 2) {
+        free(predicted_walled_path);
+        free(edge_neighbors);
+        edge1->to = 0;
+        edge1->fr = 0;
+        edge2->to = 0;
+        edge2->fr = 0;
+        return MOVE;
+    }
+    else { // cad si le fait de poser un mur rajoute 2 mouvement à l'adversaire
+                                                   // prend aussi en compte la possibilité que le chemin devienne impossible si on pose le mur
+        free(predicted_walled_path);
+        free(edge_neighbors);
+        return WALL;
+    }
+    
+}
+
+struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
+    if (act_t == MOVE) {
+        if (size_path_player == 0) {
+            fill_path(path_player, size_path_player, visited_objective_player, position_player, origin_position_player, previous_dir_player);
+        }
+        follow_path(path_player, size_path_player, position_player, previous_dir_player, visited_objective_player);
+    }
+    else if (act_t == WALL) {
+        graph_remove_edge(graph_player, edge1);
+        graph_remove_edge(graph_player, edge2);
+        fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
+        // les arêtes enlevés n'impacte pas le chemin du joueur donc pas besoin de le mettre à jour
+    }
+    struct move_t next_move = {.c = color_player,
+                                   .t = act_t,
+                                   .m = *position_player,
+                                   .e = {edge1, edge2}};
+    return next_move;
 }
