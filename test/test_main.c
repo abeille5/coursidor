@@ -37,14 +37,14 @@ int main() {
     hexagonal_distance_test();
     get_player_name_test();
     // initialize_test();
-    // play_test();
+    play_test();
     // finalize_test();
     cmp_length_test();
     extractMin_test();
     release_test();
     is_in_dir_test();
     direction_test();
-    //A_star_test();
+    A_star_test();
     max_length_move_test();
     is_empty_color_test();
     outgoing_edge_list_test();

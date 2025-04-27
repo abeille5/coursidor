@@ -6,6 +6,9 @@ LDFLAGS = -lm -lgsl -lgslcblas -ldl \
 	-Wl,--rpath=${GSL_PATH}/lib
 COVERAGE_FLAGS = --coverage -fprofile-abs-path
 
+SANITIZE_FLAGS = -fsanitize=address -fno-omit-frame-pointer
+
+
 all: build build_tests install
 
 build: graph server client client2

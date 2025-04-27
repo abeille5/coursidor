@@ -85,11 +85,6 @@ struct move_t play(const struct move_t previous_move) {
     struct move_t next_move;
     if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
         fill_path(path_player, size_path_player, visited_objective_player, position_player, origin_position_player, previous_dir_player);
-        printf("Chemin courant : ");
-        for (unsigned int i = 0; i<(*size_path_player)+1; i++) {
-            printf("%u, ",path_player[i]);
-        }
-        printf("\n");
         fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
         follow_path(path_player, size_path_player, position_player, previous_dir_player, visited_objective_player);
         next_move.c = color_player;
@@ -131,12 +126,6 @@ struct move_t play(const struct move_t previous_move) {
         enum move_type_t act_t = action_type(&edge1, &edge2);
         next_move = action(act_t, edge1, edge2);
     }
-    printf("Position joueur : %u \n", *position_player);
-    printf("Chemin courant : ");
-    for (unsigned int i = 0; i<(*size_path_player)+1; i++) {
-        printf("%u, ",path_player[i]);
-    }
-    printf("\n taille : %u \n \n", *size_path_player);
     return next_move;
 }
 
@@ -204,10 +193,10 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
 
         for (unsigned int j = 0; j < 10 && vertices[j] != INF; j++) {
             unsigned int y = vertices[j];
-            unsigned int weight = dist[j];
+            //unsigned int weight = dist[j];
 
-            if (d[x] + weight < d[y]) {
-                d[y] = d[x] + weight;
+            if (d[x] + 1 < d[y]) {
+                d[y] = d[x] + 1;
                 parent[y] = x;
                 previous_dir[y] = direction(x, y); // Update direction dynamiquement
                 couleur[y] = GRIS;
@@ -348,7 +337,7 @@ int hexagonal_distance(int i, int j, struct hexa_pos *index_to_hex) {
 void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos *index_to_hex) {
     int m = graph_player->num_vertices;
     for (int i = 0; i < m; i++) {
-        heuristique[i] = hexagonal_distance(i, n, index_to_hex);
+        heuristique[i] = (unsigned int)floor(hexagonal_distance(i, n, index_to_hex)/3);
     }
 }
 
@@ -410,6 +399,7 @@ unsigned int get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
                     neighbors[count] = e2;
                     count += 1;
                 }
+
             }
         }
     }
@@ -491,6 +481,7 @@ int is_empty_color(unsigned int *couleur, unsigned int c, int n) {
 }
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
+
     for (unsigned int j = 0; j < orig[0]; j++) {
         dest[j] = orig[j];
     }
@@ -498,7 +489,6 @@ void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
 
 
 int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective, unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
-    printf("\nupdate path\n \n");
     int back_to_base = 1;
     int blocked_path_to_objective = 0;
     best_path[0] = graph_player->num_vertices;
@@ -521,8 +511,8 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     }
     if (back_to_base) {
         cpy_A_star_result(path_proposition, best_path);
-        free(path_proposition);
     }
+    free(path_proposition);
     *size_path = best_path[0];
     return blocked_path_to_objective;
 }

@@ -147,27 +147,21 @@ void play_test() {
                 move.e[1].fr == expected_move.e[1].fr);
     }
 
-    printf("test1 : \n");
     const struct move_t expected_move1 = {.c = 0, .t = 2, .m = 22, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move1, play(previous_move)) != 0);
 
-    printf("test2 : \n");
     const struct move_t expected_move2 = {.c = 0, .t = 2, .m = 33, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move2, play(previous_move)) != 0);
 
-    printf("test3 : \n");
     const struct move_t expected_move3 = {.c = 0, .t = 2, .m = 29, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move3, play(previous_move)) != 0);
 
-    printf("test4 : \n");
     const struct move_t expected_move4 = {.c = 0, .t = 2, .m = 24, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move4, play(previous_move)) != 0);
 
-    printf("test5 : \n");
     const struct move_t expected_move5 = {.c = 0, .t = 2, .m = 12, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move5, play(previous_move)) != 0);
 
-    printf("test6 : \n");
     const struct move_t expected_move6 = {.c = 0, .t = 2, .m = 3, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move6, play(previous_move)) != 0);
 
@@ -177,7 +171,6 @@ void play_test() {
     if (move.m == 2) {
         move = play(previous_move);
         assert(move.t == 2);
-        printf("%u\n", move.m);
         assert(move.m == 0 || move.m == 11 || move.m == 6);
         if (move.m == 0) {
             move = play(previous_move);
@@ -418,7 +411,7 @@ void direction_test() {
 
     printf("OK\n");
 }
-/*
+
 void A_star_test() {
     printf("Test %s ", __func__);
 
@@ -427,6 +420,7 @@ void A_star_test() {
     g->start[1] = 8;
     struct edge_t edge;
 
+    /*
     edge = (struct edge_t){0, 1};
     graph_add_edge(g, edge, 6);
 
@@ -460,7 +454,7 @@ void A_star_test() {
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    unsigned int *c1 = A_star(0, 4, BLACK);
+    unsigned int *c1 = A_star(0, 4, 0);
 
     assert(c1[0] == 4);
     assert(c1[1] == 4);
@@ -486,11 +480,119 @@ void A_star_test() {
     assert(c3[2] == 2);
     assert(c3[3] == 0);
 
-    free(c3);
+    free(c3);*/
+
+    edge = (struct edge_t){0, 1};
+    graph_add_edge(g, edge, 6);
+
+    edge = (struct edge_t){0, 2};
+    graph_add_edge(g, edge, 1);
+
+    edge = (struct edge_t){0, 3};
+    graph_add_edge(g, edge, 2);
+
+    edge = (struct edge_t){0, 4};
+    graph_add_edge(g, edge, 3);
+
+    edge = (struct edge_t){0, 5};
+    graph_add_edge(g, edge, 4);
+
+    edge = (struct edge_t){0, 6};
+    graph_add_edge(g, edge, 5);
+
+    edge = (struct edge_t){1, 2};
+    graph_add_edge(g, edge, 2);
+
+    edge = (struct edge_t){1, 6};
+    graph_add_edge(g, edge, 4);
+
+    edge = (struct edge_t){2, 3};
+    graph_add_edge(g, edge, 3);
+
+    edge = (struct edge_t){3, 4};
+    graph_add_edge(g, edge, 4);
+    
+    edge = (struct edge_t){4, 5};
+    graph_add_edge(g, edge, 5);
+    
+    edge = (struct edge_t){4, 7};
+    graph_add_edge(g, edge, 3);
+    
+    edge = (struct edge_t){5, 6};
+    graph_add_edge(g, edge, 6);
+    
+    edge = (struct edge_t){6, 9};
+    graph_add_edge(g, edge, 5);
+    
+    edge = (struct edge_t){7, 8};
+    graph_add_edge(g, edge, 3);
+
+    /*
+    Graphe: 
+
+        2	     3
+			
+	1       0   	4   	7   	 8
+
+	     6	     5
+	     
+	  9
+    
+    */
+
+    graph_ensure_csr_format(g);
+    initialize(0, g);
+
+    unsigned int *p1 = A_star(0,8,0); // pas de direction précédente précisé
+    // chemin attendu : 0, 4, 8
+
+    assert(p1[0] == 3);
+    assert(p1[1] == 8);
+    assert(p1[2] == 4);
+    assert(p1[3] == 0);
+
+    free(p1);
+
+    unsigned int *p2 = A_star(0,8,3); // en venant de 1, direction prise : EST = 3
+    // chemin attendu : 0, 8
+
+    assert(p2[0] == 2);
+    assert(p2[1] == 8);
+    assert(p2[2] == 0);
+
+    free(p2);
+
+    unsigned int *p3 = A_star(0,9,6); // en venant de 4, direction prise : WEST = 6
+    // chemin attendu : 0, 9
+    assert(p3[0] == 2);
+    assert(p3[1] == 9);
+    assert(p3[2] == 0);
+
+    free(p3);
+    
+    unsigned int *p4 = A_star(2, 9, 0); // pas de direction précédente précisé
+    //chemin attendu : 2, 0, 9
+
+    assert(p4[0] == 3);
+    assert(p4[1] == 9);
+    assert(p4[2] == 0);
+    assert(p4[3] == 2);
+
+    free(p4);
+
+    unsigned int *p5 = A_star(1,9,6); // en venant de 0, direction prise : WEST = 6
+    //chemin attendu : 1, 0, 6, 9
+
+    assert(p5[0] == 3);
+    assert(p5[1] == 9);
+    assert(p5[2] == 6);
+    assert(p5[3] == 1);
+
+    free(p5);
 
     finalize();
     printf("OK\n");
-};*/
+};
 
 void max_length_move_test() {
     printf("Test %s ", __func__);
