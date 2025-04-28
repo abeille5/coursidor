@@ -110,12 +110,16 @@ struct move_t play(const struct move_t previous_move) {
         vertex_t old_position_opponnent = *position_opponent;
         *position_opponent = previous_move.m;
         *previous_dir_opponnent = direction(old_position_opponnent, *position_opponent);
+        if (*size_path_opponnent <= 0) {
+            fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
+        }
         if (*position_opponent == path_opponnent[(*size_path_opponnent)-1]) {
             (*size_path_opponnent)--;
         }
         else {
             fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent, position_opponent, origin_position_opponent, previous_dir_opponnent);
         }
+            
         for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
             if (*position_opponent == graph_player->objectives[i]) {
                 visited_objective_opponent[i] = 1;
