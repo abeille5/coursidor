@@ -212,6 +212,18 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
         free(dist);
     }
 
+    if (parent[end] == n && end != start) {
+        unsigned int *fail = calloc(2, sizeof(unsigned int));
+        fail[0] = 1;
+        fail[1] = start;
+        free(d);
+        free(parent);
+        free(previous_dir);
+        free(couleur);
+        free(h);
+        return fail;
+    }
+
     vertex_t *way = calloc(n + 1, sizeof(vertex_t));
     way[0] = 0;
     way[1] = end;
@@ -222,19 +234,6 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
     }
     way[0]++;
     way[way[0]] = start;
-
-    if (parent[end] == n && end != start) {
-        unsigned int *fail = calloc(2, sizeof(unsigned int));
-        fail[0] = 1;
-        fail[1] = start;
-        free(way);
-        free(d);
-        free(parent);
-        free(previous_dir);
-        free(couleur);
-        free(h);
-        return fail;
-    }
 
     free(d);
     free(parent);
