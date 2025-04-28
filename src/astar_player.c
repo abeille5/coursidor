@@ -255,7 +255,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
                     // utilisé pour atteindre v,
                     //  on rajoute le sommet s1 à la liste des sommets accessible
                     if (graph_player->t->data[j] == graph_player->t->data[k] &&
-                        (vertex_t)graph_player->t->i[k] != *position_opponent) {
+                        (vertex_t)graph_player->t->i[j] != *position_opponent) {
                         tab[n] = graph_player->t->i[j];
                         dist[n] = 2;
                         n++;
@@ -268,7 +268,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
                     for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
                          j++) {
                         if (graph_player->t->data[j] == graph_player->t->data[k] &&
-                            (vertex_t)graph_player->t->i[k] != *position_opponent) {
+                            (vertex_t)graph_player->t->i[j] != *position_opponent) {
                             tab[n] = graph_player->t->i[j];
                             dist[n] = 3;
                             n++;
