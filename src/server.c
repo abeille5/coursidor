@@ -96,6 +96,25 @@ int on_obj(struct graph_t *t, struct move_t move) {
     return -1;
 }
 
+enum dir_t *get_direction_30(enum dir_t direction) {
+    enum dir_t *return_dir = malloc(sizeof(enum dir_t) * 2);
+    switch (direction) {
+    case NW:
+        return_dir[0] = W;
+        return_dir[1] = (direction + 1) % 6;
+        break;
+    case SW:
+        return_dir[0] = (direction - 1) % 6;
+        return_dir[1] = W;
+        break;
+    default:
+        return_dir[0] = (direction - 1) % 6;
+        return_dir[1] = (direction + 1) % 6;
+        break;
+    }
+    return return_dir;
+}
+
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
 
@@ -128,12 +147,15 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
                 gsl_spmatrix_uint_get(graph->t, position_player[i1 - 1].m, position_player[i1].m);
             enum dir_t direction_going =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1].m, move.m);
-            if (direction_before == direction_going) { // cas ou le player peut avancer de 3 max.
-
-            } else if (((direction_before + 1) % 6 == direction_going) ||
-                       ((direction_before - 1) % 6 ==
-                        direction_going)) { // cas ou le player peut avancer de 2max.
+            if (direction_before == direction_going) {
+                // cas ou le player peut avancer de 3 max.
             }
+
+            enum dir_t *direction_30 = get_direction_30(direction_before);
+            if ((direction_30[0] == direction_going) || (direction_30[1] == direction_going)) {
+                // cas ou le player peut avancer de 2max.
+            }
+            free(direction_30);
         }
 
         return 0;
