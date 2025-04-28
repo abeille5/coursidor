@@ -603,7 +603,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
 
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
     if (act_t == MOVE) {
-        if (size_path_player == 0) {
+        if (*size_path_player == 0) {
             fill_path(path_player, size_path_player, visited_objective_player, position_player,
                       origin_position_player, previous_dir_player);
         }
