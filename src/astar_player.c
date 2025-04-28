@@ -578,10 +578,15 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 }
 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
+    if (*size_path_opponnent <= 0) {
+        fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent,
+                  position_opponent, origin_position_opponent, previous_dir_opponnent);
+    }
+
     unsigned int close_neighbor = get_close_neighbor(
         *position_opponent,
-        path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans le
-                                                     // sens vers lequel on veut obuger
+        path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans
+                                                     // le sens vers lequel on veut obuger
     edge1->fr = *position_opponent;
     edge1->to = close_neighbor; // Au moins une des arêtes coupé par le mur fait partie du chemin
     struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
@@ -622,8 +627,8 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         edge2->fr = 0;
         return MOVE;
     } else { // cad si le fait de poser un mur rajoute 2 mouvement à l'adversaire
-             // prend aussi en compte la possibilité que le chemin devienne impossible si on pose le
-             // mur
+             // prend aussi en compte la possibilité que le chemin devienne impossible si on
+             // pose le mur
         free(predicted_walled_path);
         free(edge_neighbors);
         return WALL;
