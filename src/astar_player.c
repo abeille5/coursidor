@@ -525,6 +525,9 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
 void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
                  enum dir_t *last_dir, unsigned int *visited_objective) {
     vertex_t old_position_player = *position;
+    if (*size_path <= 0) {
+        fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
+    }
     *position = path[(*size_path) - 1];
     (*size_path)--;
     *last_dir = direction(old_position_player, *position);
