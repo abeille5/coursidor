@@ -565,6 +565,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         edge_neighbors,
         *edge1); // on remplit le tableau avec les autres arêtes pouvant compléter le mur
     if (nb_edge_neighbors == 0) {
+        free(edge_neighbors);
         return MOVE;
     }
     // choix du mur à poser à voir plus tard
