@@ -143,6 +143,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         free(neighbors);
 
         if (i1 >= 1) {
+            printf("OIEURIOJZ\n");
             enum dir_t direction_before =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1 - 1].m, position_player[i1].m);
             enum dir_t direction_going =
