@@ -246,11 +246,8 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
 
 // OTHER FUNCTION
 
-void outgoing_edge_list(enum dir_t before,
-                        unsigned int v,
-                        vertex_t *tab,
-                        unsigned int *dist) {
-    static const enum dir_t DirOrder[6] = { NW, NE, W, E, SE, SW };
+void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
+    static const enum dir_t DirOrder[6] = {NW, NE, W, E, SE, SW};
     int n = 0;
 
     for (int d = 0; d < 6; d++) {
@@ -258,18 +255,18 @@ void outgoing_edge_list(enum dir_t before,
 
         // 1️⃣ find the immediate neighbor in direction 'dir'
         vertex_t curr = (vertex_t)(-1);
-        for (int k = graph_player->t->p[v]; k < graph_player->t->p[v+1]; k++) {
+        for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
             if ((enum dir_t)graph_player->t->data[k] == dir) {
                 curr = graph_player->t->i[k];
                 break;
             }
         }
         if (curr == (vertex_t)(-1))
-            continue;  // no edge that way
+            continue; // no edge that way
 
         // record the 1-step move (unless it lands on the opponent)
         if (curr != *position_opponent) {
-            tab[n]  = curr;
+            tab[n] = curr;
             dist[n] = 1;
             n++;
         }
@@ -281,19 +278,18 @@ void outgoing_edge_list(enum dir_t before,
         // chain steps 2 and 3
         for (unsigned int step = 2; step <= maxd; step++) {
             vertex_t next = (vertex_t)(-1);
-            for (int k = graph_player->t->p[prev];
-                     k < graph_player->t->p[prev+1]; k++) {
+            for (int k = graph_player->t->p[prev]; k < graph_player->t->p[prev + 1]; k++) {
                 if ((enum dir_t)graph_player->t->data[k] == dir) {
                     next = graph_player->t->i[k];
                     break;
                 }
             }
             if (next == (vertex_t)(-1))
-                break;  // no further edge
+                break; // no further edge
 
             // record this step if it doesn't land on the opponent
             if (next != *position_opponent) {
-                tab[n]  = next;
+                tab[n] = next;
                 dist[n] = step;
                 n++;
             }
@@ -302,9 +298,9 @@ void outgoing_edge_list(enum dir_t before,
     }
 
     // sentinel for “no more successors”
-    if (n < 10) tab[n] = INF;
+    if (n < 10)
+        tab[n] = INF;
 }
-
 
 unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h, int n) {
     // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans

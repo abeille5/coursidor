@@ -635,7 +635,7 @@ void outgoing_edge_list_test() {
         }
         printf("\n");
     }*/
-    
+
     vertex_t *test_tab = malloc(10 * sizeof(vertex_t));
     unsigned int *test_dist = malloc(10 * sizeof(unsigned int));
 
@@ -643,8 +643,8 @@ void outgoing_edge_list_test() {
     enum dir_t before = SE;
     reset(test_tab, test_dist);
     outgoing_edge_list(before, v, test_tab, test_dist);
-    //printest(test_tab);
-    // Un premier test simple
+    // printest(test_tab);
+    //  Un premier test simple
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
     assert(test_tab[2] == 3 && test_dist[2] == 1);
@@ -664,7 +664,7 @@ void outgoing_edge_list_test() {
     graph_remove_edge(g, e2);
 
     outgoing_edge_list(before, v, test_tab, test_dist);
-    //printest(test_tab);
+    // printest(test_tab);
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
     assert(test_tab[2] == 3 && test_dist[2] == 1);
@@ -686,7 +686,7 @@ void outgoing_edge_list_test() {
     graph_remove_edge(g, e2);
 
     outgoing_edge_list(before, v, test_tab, test_dist);
-    //printest(test_tab);
+    // printest(test_tab);
     assert(test_tab[0] == 0 && test_dist[0] == 1);
     assert(test_tab[1] == 1 && test_dist[1] == 1);
     assert(test_tab[2] == 3 && test_dist[2] == 1);
@@ -703,7 +703,7 @@ void outgoing_edge_list_test() {
     v = 18;
 
     outgoing_edge_list(before, v, test_tab, test_dist);
-    //printest(test_tab);
+    // printest(test_tab);
     assert(test_tab[0] == 14 && test_dist[2] == 1);
     assert(test_tab[1] == 15 && test_dist[1] == 1);
     assert(test_tab[2] == 17 && test_dist[0] == 1);
