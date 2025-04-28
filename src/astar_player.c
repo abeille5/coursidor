@@ -364,7 +364,7 @@ void fill_heuristique(unsigned int *heuristique, unsigned int n, struct hexa_pos
 
 unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     struct hexa_pos *index_to_hex =
-        malloc(graph_player->num_vertices * sizeof(struct hexa_pos *)); // TO BE FREE 11
+        malloc(graph_player->num_vertices * sizeof(struct hexa_pos)); // TO BE FREE 11
     build_index_to_hex_table(index_to_hex,
                              (int)((3 + sqrt(12 * graph_player->num_vertices - 3)) / 6));
 
