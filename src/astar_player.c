@@ -248,20 +248,23 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
 
 void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
     int n = 0;
-    for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
-         k++) { // Parcours les sommet accessibles depuis v
+
+    // Parcours les sommet accessibles depuis v
+    for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
+        // vérifie qu'on ne se retrouvera pas sur l'opponent
         if (graph_player->t->data[k] != WALL_DIR && graph_player->t->data[k] != NO_EDGE) {
-            if ((vertex_t)graph_player->t->i[k] !=
-                *position_opponent) { // vérifie qu'on ne se retrouvera pas sur l'opponent
-                tab[n] = graph_player->t->i[k];
-                dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
-                n++;         // Tableau représentant les sommets accessibles
+            vertex_t neighbor = graph_player->t->i[k];
+            if (neighbor != *position_opponent) {
+                tab[n] = neighbor; // Tableau représentant les sommets accessibles
+                dist[n] = 1;       // Tableau représentant la distance aux sommets acessibles
+                n++;
             }
+
             // On regarde si le mouvement d'avant permet de continuer d'avancer à un
             // sommet suivant s1
             if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
                 // On parcours les sommets accessibles de s1
-                vertex_t next_v = tab[n - 1];
+                vertex_t next_v = neighbor;
                 for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
                     // Si le mouvement pour atteindre ce sommet est le même que le mouvement
                     // utilisé pour atteindre v,
@@ -276,7 +279,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
 
                 // De même pour les sommets acessibles avec 3 mouvements successifs
                 if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-                    next_v = tab[n - 1];
+                    next_v = neighbor;
                     for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
                          j++) {
                         if (graph_player->t->data[j] == graph_player->t->data[k] &&
