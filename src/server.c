@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -260,7 +260,7 @@ int main(int argc, char *argv[]) {
         } else {
             if (possible_move(graph, current_move, position_player_handle2[i2],
                               position_player_handle1[i1]) == 0) {
-                printf("\nILLEGAL MOVE FROM %s, position  %d try to go to: %d.\n",
+                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle2[i2],
                        current_move.m);
                 break;
