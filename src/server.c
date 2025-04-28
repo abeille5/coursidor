@@ -96,8 +96,8 @@ int on_obj(struct graph_t *t, struct move_t move) {
     return -1;
 }
 
-int possible_move(struct graph_t *graph, struct move_t move, unsigned int position_player,
-                  unsigned int position_player_other) {
+int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
+                  struct move_t *position_player_other, int i2) {
 
     // IL FAUT AJOUTER VERIF SI :
     // DEPLACEMENT DE 2 OU 3 AUTORISE PCQ MOVEMENT DANS LE BON SENS
@@ -105,15 +105,15 @@ int possible_move(struct graph_t *graph, struct move_t move, unsigned int positi
 
     // return 1 if the move is allowed, and 0 if the move is not allowed
     if (move.t == 2) {
-        if (move.m == position_player_other) // si le player veut se déplacer sur la case de l'autre
-                                             // joueur => move not allowed
+        if (move.m == position_player_other[i2].m) // si le player veut se déplacer sur la case de
+                                                   // l'autre joueur => move not allowed
         {
-            printf("GAVE CON essai d'aller sur le opps\n");
-            // return 0;
+            printf("\nTRY TO GO ON OPPONENT POSITION\n");
+            return 0;
         }
 
         unsigned int c = 0;
-        unsigned int *neighbors = graph_get_neighbors(graph, position_player, &c);
+        unsigned int *neighbors = graph_get_neighbors(graph, position_player[i1].m, &c);
 
         for (unsigned int i = 0; i < c; i++) {
             if (move.m == neighbors[i]) {
@@ -121,12 +121,25 @@ int possible_move(struct graph_t *graph, struct move_t move, unsigned int positi
                 return 1;
             }
         }
-
         free(neighbors);
+
+        if (i1 >= 1) {
+            enum dir_t direction_before =
+                gsl_spmatrix_uint_get(graph->t, position_player[i1 - 1].m, position_player[i1].m);
+            enum dir_t direction_going =
+                gsl_spmatrix_uint_get(graph->t, position_player[i1].m, move.m);
+            if (direction_before == direction_going) { // cas ou le player peut avancer de 3 max.
+
+            } else if (((direction_before + 1) % 6 == direction_going) ||
+                       ((direction_before - 1) % 6 ==
+                        direction_going)) { // cas ou le player peut avancer de 2max.
+            }
+        }
+
         return 0;
     }
     // verifier si mur bloque
-    return 0;
+    return 1;
 }
 
 int main(int argc, char *argv[]) {
@@ -189,38 +202,50 @@ int main(int argc, char *argv[]) {
     struct graph_t *graph_p2 = graph_create_triangular(size);
     graph_add_objectives(graph_p2, 1, tab);
 
-    unsigned int *position_player_handle1 = malloc(sizeof(unsigned int) * max_round);
+    struct move_t *position_player_handle1 = malloc(sizeof(struct move_t) * max_round);
     int i1 = 0;
 
-    unsigned int *position_player_handle2 = malloc(sizeof(unsigned int) * max_round);
+    struct move_t *position_player_handle2 = malloc(sizeof(struct move_t) * max_round);
     int i2 = 0;
 
     int first_player = random_player();
 
+    struct edge_t edge_start1 = {.fr = 0, .to = 1};
+    struct edge_t edge_start2 = {.fr = 1, .to = 2};
+
+    struct move_t move_start;
+    move_start.t = NO_TYPE;
+    move_start.e[0] = edge_start1;
+    move_start.e[1] = edge_start2;
+
     void *current_player;
     if (first_player == 0) {
         initialize_player(player1_handle, BLACK, graph_p1);
-        position_player_handle1[0] = graph->start[BLACK];
+        move_start.m = graph->start[BLACK];
+        position_player_handle1[0] = move_start;
         printf("PLAYER 0 is %s in pos %d\n", get_player_name(player1_handle),
-               position_player_handle1[0]);
+               position_player_handle1[0].m);
 
         initialize_player(player2_handle, WHITE, graph_p2);
-        position_player_handle2[0] = graph->start[WHITE];
+        move_start.m = graph->start[WHITE];
+        position_player_handle2[0] = move_start;
         printf("PLAYER 1 is %s in pos %d\n", get_player_name(player2_handle),
-               position_player_handle2[0]);
+               position_player_handle2[0].m);
 
         current_player = player1_handle;
 
     } else {
         initialize_player(player2_handle, BLACK, graph_p1);
-        position_player_handle2[0] = graph->start[BLACK];
+        move_start.m = graph->start[BLACK];
+        position_player_handle2[0] = move_start;
         printf("PLAYER 0 is %s in pos %d\n", get_player_name(player2_handle),
-               position_player_handle2[0]);
+               position_player_handle2[0].m);
 
         initialize_player(player1_handle, WHITE, graph_p2);
-        position_player_handle1[0] = graph->start[WHITE];
+        move_start.m = graph->start[WHITE];
+        position_player_handle1[0] = move_start;
         printf("PLAYER 1 is %s in pos %d\n", get_player_name(player1_handle),
-               position_player_handle1[0]);
+               position_player_handle1[0].m);
 
         current_player = player2_handle;
     }
@@ -235,7 +260,7 @@ int main(int argc, char *argv[]) {
     current_move.c = NO_COLOR;
     current_move.m = 10000;
     current_move.e[0] = edge1;
-    current_move.e[0] = edge2;
+    current_move.e[1] = edge2;
 
     printf("=====START=====\n");
     int i = 0;
@@ -244,36 +269,35 @@ int main(int argc, char *argv[]) {
         current_move = play_move(current_player, current_move);
         if (current_player == player1_handle)
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                   position_player_handle1[i1]);
+                   position_player_handle1[i1].m);
         else
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
-                   position_player_handle2[i2]);
-        if (current_move.t == 2) {
-            if (current_player == player1_handle) {
-                if (possible_move(graph, current_move, position_player_handle1[i1],
-                                  position_player_handle2[i2]) == 0) {
-                    printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
-                           get_player_name(current_player), position_player_handle1[i1],
-                           current_move.m);
-                    break;
-                }
-            } else {
-                if (possible_move(graph, current_move, position_player_handle2[i2],
-                                  position_player_handle1[i1]) == 0) {
-                    printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
-                           get_player_name(current_player), position_player_handle2[i2],
-                           current_move.m);
-                    break;
-                }
+                   position_player_handle2[i2].m);
+
+        if (current_player == player1_handle) {
+            if (possible_move(graph, current_move, position_player_handle1, i1,
+                              position_player_handle2, i2) == 0) {
+                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
+                       get_player_name(current_player), position_player_handle1[i1].m,
+                       current_move.m);
+                break;
+            }
+        } else {
+            if (possible_move(graph, current_move, position_player_handle2, i2,
+                              position_player_handle1, i1) == 0) {
+                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
+                       get_player_name(current_player), position_player_handle2[i2].m,
+                       current_move.m);
+                break;
             }
         }
 
         if (current_move.t == 2) {
             printf("going to %d \n", current_move.m);
             if (current_player == player1_handle)
-                position_player_handle1[++i1] = current_move.m;
+                position_player_handle1[++i1] = current_move;
             else
-                position_player_handle2[++i2] = current_move.m;
+                position_player_handle2[++i2] = current_move;
         } else {
             printf("put a wall on : %d -> %d and %d -> %d\n", current_move.e[0].fr,
                    current_move.e[0].to, current_move.e[1].fr, current_move.e[1].to);
