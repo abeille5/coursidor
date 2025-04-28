@@ -175,7 +175,7 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
     unsigned int *h = malloc(sizeof(unsigned int) * n);
     struct hexa_pos *h_pos = calloc(n, sizeof(struct hexa_pos));
     build_index_to_hex_table(h_pos, (int)((3 + sqrt(12 * n - 3)) / 6));
-    fill_heuristique(h, start, h_pos);
+    fill_heuristique(h, end, h_pos);
     free(h_pos);
 
     vertex_t *couleur = calloc(n, sizeof(vertex_t));
@@ -246,57 +246,65 @@ unsigned int *A_star(unsigned int start, unsigned int end, enum dir_t initial_di
 
 // OTHER FUNCTION
 
-void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsigned int *dist) {
+void outgoing_edge_list(enum dir_t before,
+                        unsigned int v,
+                        vertex_t *tab,
+                        unsigned int *dist) {
+    static const enum dir_t DirOrder[6] = { NW, NE, W, E, SE, SW };
     int n = 0;
 
-    // Parcours les sommet accessibles depuis v
-    for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
-        // vérifie qu'on ne se retrouvera pas sur l'opponent
-        if (graph_player->t->data[k] != WALL_DIR && graph_player->t->data[k] != NO_EDGE) {
-            vertex_t neighbor = graph_player->t->i[k];
-            if (neighbor != *position_opponent) {
-                tab[n] = neighbor; // Tableau représentant les sommets accessibles
-                dist[n] = 1;       // Tableau représentant la distance aux sommets acessibles
-                n++;
-            }
+    for (int d = 0; d < 6; d++) {
+        enum dir_t dir = DirOrder[d];
 
-            // On regarde si le mouvement d'avant permet de continuer d'avancer à un
-            // sommet suivant s1
-            if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
-                // On parcours les sommets accessibles de s1
-                vertex_t next_v = neighbor;
-                for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
-                    // Si le mouvement pour atteindre ce sommet est le même que le mouvement
-                    // utilisé pour atteindre v,
-                    //  on rajoute le sommet s1 à la liste des sommets accessible
-                    if (graph_player->t->data[j] == graph_player->t->data[k] &&
-                        (vertex_t)graph_player->t->i[j] != *position_opponent) {
-                        tab[n] = graph_player->t->i[j];
-                        dist[n] = 2;
-                        n++;
-                    }
-                }
-
-                // De même pour les sommets acessibles avec 3 mouvements successifs
-                if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-                    next_v = neighbor;
-                    for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
-                         j++) {
-                        if (graph_player->t->data[j] == graph_player->t->data[k] &&
-                            (vertex_t)graph_player->t->i[j] != *position_opponent) {
-                            tab[n] = graph_player->t->i[j];
-                            dist[n] = 3;
-                            n++;
-                        }
-                    }
-                }
+        // 1️⃣ find the immediate neighbor in direction 'dir'
+        vertex_t curr = (vertex_t)(-1);
+        for (int k = graph_player->t->p[v]; k < graph_player->t->p[v+1]; k++) {
+            if ((enum dir_t)graph_player->t->data[k] == dir) {
+                curr = graph_player->t->i[k];
+                break;
             }
         }
+        if (curr == (vertex_t)(-1))
+            continue;  // no edge that way
+
+        // record the 1-step move (unless it lands on the opponent)
+        if (curr != *position_opponent) {
+            tab[n]  = curr;
+            dist[n] = 1;
+            n++;
+        }
+
+        // determine how far we can dash in 'dir'
+        unsigned int maxd = max_lentgh_move(before, dir);
+        vertex_t prev = curr;
+
+        // chain steps 2 and 3
+        for (unsigned int step = 2; step <= maxd; step++) {
+            vertex_t next = (vertex_t)(-1);
+            for (int k = graph_player->t->p[prev];
+                     k < graph_player->t->p[prev+1]; k++) {
+                if ((enum dir_t)graph_player->t->data[k] == dir) {
+                    next = graph_player->t->i[k];
+                    break;
+                }
+            }
+            if (next == (vertex_t)(-1))
+                break;  // no further edge
+
+            // record this step if it doesn't land on the opponent
+            if (next != *position_opponent) {
+                tab[n]  = next;
+                dist[n] = step;
+                n++;
+            }
+            prev = next;
+        }
     }
-    // On rempli l'information dans des pointeurs
-    if (n < 9)
-        tab[n] = INF;
+
+    // sentinel for “no more successors”
+    if (n < 10) tab[n] = INF;
 }
+
 
 unsigned int extractMin(unsigned int *couleur, unsigned int *d, unsigned int *h, int n) {
     // Retourne l'indice du minimum dans le tableau d et l'indique comme noir dans
