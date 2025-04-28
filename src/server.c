@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
