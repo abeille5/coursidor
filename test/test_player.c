@@ -421,7 +421,7 @@ void A_star_test() {
 
     struct graph_t *g = graph_create(10);
     g->start[0] = 0;
-    g->start[1] = 8;
+    g->start[1] = 5;
     struct edge_t edge;
 
     edge = (struct edge_t){0, 1};
