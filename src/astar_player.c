@@ -577,6 +577,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         }
     }
     if (valid_wall == 0) {
+        free(edge_neighbors);
         return MOVE;
     }
     graph_remove_edge(graph_player, *edge1);
