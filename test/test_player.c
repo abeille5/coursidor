@@ -128,7 +128,7 @@ void play_test() {
     // Un premier test sans joueur adverse
     struct graph_t *g = graph_create_triangular(4);
     g->num_objectives = 4;
-    g->objectives = malloc(4*sizeof(unsigned int));
+    g->objectives = malloc(4 * sizeof(unsigned int));
     g->objectives[0] = 33;
     g->objectives[1] = 24;
     g->objectives[2] = 12;
@@ -511,39 +511,39 @@ void A_star_test() {
 
     edge = (struct edge_t){3, 4};
     graph_add_edge(g, edge, 4);
-    
+
     edge = (struct edge_t){4, 5};
     graph_add_edge(g, edge, 5);
-    
+
     edge = (struct edge_t){4, 7};
     graph_add_edge(g, edge, 3);
-    
+
     edge = (struct edge_t){5, 6};
     graph_add_edge(g, edge, 6);
-    
+
     edge = (struct edge_t){6, 9};
     graph_add_edge(g, edge, 5);
-    
+
     edge = (struct edge_t){7, 8};
     graph_add_edge(g, edge, 3);
 
     /*
-    Graphe: 
+    Graphe:
 
         2	     3
-			
-	1       0   	4   	7   	 8
 
-	     6	     5
-	     
-	  9
-    
+    1       0   	4   	7   	 8
+
+         6	     5
+
+      9
+
     */
 
     graph_ensure_csr_format(g);
     initialize(0, g);
 
-    unsigned int *p1 = A_star(0,8,0); // pas de direction précédente précisé
+    unsigned int *p1 = A_star(0, 8, 0); // pas de direction précédente précisé
     // chemin attendu : 0, 4, 8
 
     assert(p1[0] == 3);
@@ -553,7 +553,7 @@ void A_star_test() {
 
     free(p1);
 
-    unsigned int *p2 = A_star(0,8,3); // en venant de 1, direction prise : EST = 3
+    unsigned int *p2 = A_star(0, 8, 3); // en venant de 1, direction prise : EST = 3
     // chemin attendu : 0, 8
 
     assert(p2[0] == 2);
@@ -562,16 +562,16 @@ void A_star_test() {
 
     free(p2);
 
-    unsigned int *p3 = A_star(0,9,6); // en venant de 4, direction prise : WEST = 6
+    unsigned int *p3 = A_star(0, 9, 6); // en venant de 4, direction prise : WEST = 6
     // chemin attendu : 0, 9
     assert(p3[0] == 2);
     assert(p3[1] == 9);
     assert(p3[2] == 0);
 
     free(p3);
-    
+
     unsigned int *p4 = A_star(2, 9, 0); // pas de direction précédente précisé
-    //chemin attendu : 2, 0, 9
+    // chemin attendu : 2, 0, 9
 
     assert(p4[0] == 3);
     assert(p4[1] == 9);
@@ -580,8 +580,8 @@ void A_star_test() {
 
     free(p4);
 
-    unsigned int *p5 = A_star(1,9,6); // en venant de 0, direction prise : WEST = 6
-    //chemin attendu : 1, 0, 6, 9
+    unsigned int *p5 = A_star(1, 9, 6); // en venant de 0, direction prise : WEST = 6
+    // chemin attendu : 1, 0, 6, 9
 
     assert(p5[0] == 3);
     assert(p5[1] == 9);

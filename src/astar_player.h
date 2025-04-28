@@ -48,11 +48,14 @@ int dot_product(int ax, int ay, int bx, int by);
 
 void cpy_A_star_result(unsigned int *orig, unsigned int *dest);
 
-int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective, unsigned int *position, unsigned int initial_start, enum dir_t *last_dir);
+int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective,
+              unsigned int *position, unsigned int initial_start, enum dir_t *last_dir);
 
-void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position, enum dir_t *last_dir, unsigned int *visited_objective);
+void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
+                 enum dir_t *last_dir, unsigned int *visited_objective);
 
-int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1, struct edge_t edge2);
+int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1,
+                     struct edge_t edge2);
 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2);
 

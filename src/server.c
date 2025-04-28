@@ -98,6 +98,11 @@ int on_obj(struct graph_t *t, struct move_t move) {
 
 int possible_move(struct graph_t *graph, struct move_t move, unsigned int position_player,
                   unsigned int position_player_other) {
+
+    // IL FAUT AJOUTER VERIF SI :
+    // DEPLACEMENT DE 2 OU 3 AUTORISE PCQ MOVEMENT DANS LE BON SENS
+    // DEPLACEMENT PAS AUTORISE SI MUR BLOQUE
+
     // return 1 if the move is allowed, and 0 if the move is not allowed
     if (move.t == 2) {
         if (move.m == position_player_other) // si le player veut se déplacer sur la case de l'autre
@@ -244,10 +249,11 @@ int main(int argc, char *argv[]) {
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
                    position_player_handle2[i2]);
 
+        /*
         if (current_player == player1_handle) {
             if (possible_move(graph, current_move, position_player_handle1[i1],
                               position_player_handle2[i2]) == 0) {
-                printf("ILLEGAL MOVE FROM %s, position : %d try to go %d.\n",
+                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle1[i1],
                        current_move.m);
                 break;
@@ -255,12 +261,13 @@ int main(int argc, char *argv[]) {
         } else {
             if (possible_move(graph, current_move, position_player_handle2[i2],
                               position_player_handle1[i1]) == 0) {
-                printf("ILLEGAL MOVE FROM %s, position : %d try to go %d.\n",
+                printf("\nILLEGAL MOVE FROM %s, position  %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle2[i2],
                        current_move.m);
                 break;
             }
         }
+        */
 
         if (current_move.t == 2) {
             printf("going to %d \n", current_move.m);
