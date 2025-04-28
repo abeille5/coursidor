@@ -614,6 +614,8 @@ void outgoing_edge_list_test() {
     printf("Test %s ", __func__);
 
     struct graph_t *g = graph_create_triangular(3);
+    g->start[0] = 2;
+    g->start[1] = 2;
     initialize(0, g);
 
     void reset(vertex_t * t, unsigned int *d) {
