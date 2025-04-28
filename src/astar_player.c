@@ -239,10 +239,11 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1];
          k++) { // Parcours les sommet accessibles depuis v
         if (graph_player->t->data[k] != WALL_DIR && graph_player->t->data[k] != NO_EDGE) {
-            tab[n] = graph_player->t->i[k];
-            dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
-            n++;         // Tableau représentant les sommets accessibles
-
+            if (graph_player->t->i[k] != *position_opponent) { // vérifie qu'on ne se retrouvera pas sur l'opponent
+                tab[n] = graph_player->t->i[k];
+                dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
+                n++;         // Tableau représentant les sommets accessibles
+            }
             // On regarde si le mouvement d'avant permet de continuer d'avancer à un
             // sommet suivant s1
             if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
@@ -252,7 +253,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
                     // Si le mouvement pour atteindre ce sommet est le même que le mouvement
                     // utilisé pour atteindre v,
                     //  on rajoute le sommet s1 à la liste des sommets accessible
-                    if (graph_player->t->data[j] == graph_player->t->data[k]) {
+                    if (graph_player->t->data[j] == graph_player->t->data[k] && graph_player->t->i[k] != *position_opponent) {
                         tab[n] = graph_player->t->i[j];
                         dist[n] = 2;
                         n++;
@@ -264,7 +265,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
                     next_v = tab[n - 1];
                     for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
                          j++) {
-                        if (graph_player->t->data[j] == graph_player->t->data[k]) {
+                        if (graph_player->t->data[j] == graph_player->t->data[k] && graph_player->t->i[k] != *position_opponent) {
                             tab[n] = graph_player->t->i[j];
                             dist[n] = 3;
                             n++;
@@ -602,7 +603,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
 
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
     if (act_t == MOVE) {
-        if (size_path_player == 0) {
+        if (size_path_player == 0 || *position_opponent == path_player[*(size_path_player)-1]) {
             fill_path(path_player, size_path_player, visited_objective_player, position_player,
                       origin_position_player, previous_dir_player);
         }
