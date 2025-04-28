@@ -359,6 +359,7 @@ unsigned int get_close_neighbor(unsigned int start, unsigned int dest) {
     unsigned int count;
     unsigned int *neighbors = graph_get_neighbors(graph_player, start, &count); // TO BE FREE 12
     if (neighbors == NULL || count == 0) {
+        free(index_to_hex);
         return start;
     }
     struct hexa_pos start_pos = index_to_hex[start];
