@@ -253,18 +253,18 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
     for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
         // vérifie qu'on ne se retrouvera pas sur l'opponent
         if (graph_player->t->data[k] != WALL_DIR && graph_player->t->data[k] != NO_EDGE) {
-            vertex_t neighbor = graph_player->t->i[k];
-            if (neighbor != *position_opponent) {
-                tab[n] = neighbor; // Tableau représentant les sommets accessibles
-                dist[n] = 1;       // Tableau représentant la distance aux sommets acessibles
+            if ((vertex_t)graph_player->t->i[k] != *position_opponent) {
+                tab[n] = graph_player->t->i[k]; // Tableau représentant les sommets accessibles
+                dist[n] = 1; // Tableau représentant la distance aux sommets acessibles
                 n++;
             }
-
+            if (n == 0)
+                break;
             // On regarde si le mouvement d'avant permet de continuer d'avancer à un
             // sommet suivant s1
             if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) >= 2) {
                 // On parcours les sommets accessibles de s1
-                vertex_t next_v = neighbor;
+                vertex_t next_v = tab[n - 1];
                 for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1]; j++) {
                     // Si le mouvement pour atteindre ce sommet est le même que le mouvement
                     // utilisé pour atteindre v,
@@ -279,7 +279,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
 
                 // De même pour les sommets acessibles avec 3 mouvements successifs
                 if (max_lentgh_move(before, (enum dir_t)graph_player->t->data[k]) == 3) {
-                    next_v = neighbor;
+                    next_v = tab[n - 1];
                     for (int j = graph_player->t->p[next_v]; j < graph_player->t->p[next_v + 1];
                          j++) {
                         if (graph_player->t->data[j] == graph_player->t->data[k] &&
@@ -570,10 +570,15 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 }
 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
+    if (*size_path_opponnent <= 0) {
+        fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent,
+                  position_opponent, origin_position_opponent, previous_dir_opponnent);
+    }
+
     unsigned int close_neighbor = get_close_neighbor(
         *position_opponent,
-        path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans le
-                                                     // sens vers lequel on veut obuger
+        path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans
+                                                     // le sens vers lequel on veut obuger
     edge1->fr = *position_opponent;
     edge1->to = close_neighbor; // Au moins une des arêtes coupé par le mur fait partie du chemin
     struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
@@ -614,8 +619,8 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         edge2->fr = 0;
         return MOVE;
     } else { // cad si le fait de poser un mur rajoute 2 mouvement à l'adversaire
-             // prend aussi en compte la possibilité que le chemin devienne impossible si on pose le
-             // mur
+             // prend aussi en compte la possibilité que le chemin devienne impossible si on
+             // pose le mur
         free(predicted_walled_path);
         free(edge_neighbors);
         return WALL;
