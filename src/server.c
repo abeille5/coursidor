@@ -62,16 +62,16 @@ void finalize_player(void *handle) {
     }
 }
 
-int is_game_over(int obj[][4]) {
+int is_game_over(int obj[][1],struct move_t pos, struct move_t initial_pos) {
     for (int i = 0; i < 2; i++) {
         int nb = 1;
-        for (int j = 0; j < 4; j++) {
+        for (int j = 0; j < 1; j++) {
             if (obj[i][j] == 0) {
                 nb = 0;
                 break;
             }
         }
-        if (nb == 1)
+        if ((nb == 1) && (pos.m == initial_pos.m))
             return i;
     }
     return -1;
@@ -213,7 +213,7 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    int spot[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
+    int spot[2][1] = {{0}, {0}};
 
     // Initialize game graph here
     int tab[1] = {(3 * size * size - (3 * size) + 1) / 2};
@@ -288,7 +288,6 @@ int main(int argc, char *argv[]) {
     printf("=====START=====\n");
     int i = 0;
     while (i < max_round) {
-
         current_move = play_move(current_player, current_move);
         if (current_player == player1_handle)
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
@@ -334,9 +333,19 @@ int main(int argc, char *argv[]) {
                 spot[1][on_obj(graph, current_move)] = 1;
             }
         }
-        if (is_game_over(spot) != -1) {
-            printf("WIN\n");
-            break;
+        if (current_player == player1_handle)
+        {
+            if (is_game_over(spot,position_player_handle1[i1],position_player_handle1[0]) == 0) {
+                printf("PLAYER 0 WON !\n");
+                break;
+            }
+        }
+        else
+        {
+            if (is_game_over(spot,position_player_handle2[i2],position_player_handle2[0]) == 1) {
+                printf("PLAYER 1 WON !\n");
+                break;
+            }
         }
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
