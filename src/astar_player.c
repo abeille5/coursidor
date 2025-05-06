@@ -40,8 +40,6 @@ static enum dir_t *previous_dir_player;
 static enum dir_t *previous_dir_opponnent;
 
 // PLAYING
-int is_valid_move(vertex_t from, vertex_t to);
-
 
 char const *get_player_name() {
     return "JEAN ASTAR";
@@ -516,19 +514,9 @@ void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
     }
 }
 
-int is_valid_move(vertex_t from, vertex_t to) {
-    for (int k = (int)graph_player->t->p[from]; k < (int)graph_player->t->p[from + 1]; k++) {
-        vertex_t dest = graph_player->t->i[k];
-        if (dest == to) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-
 int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective,
               unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
+
     int back_to_base = 1;
     int blocked_path_to_objective = 0;
     best_path[0] = graph_player->num_vertices;
@@ -552,55 +540,19 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     if (path_proposition[0] == 1) { // vérifie si on peut revenir à son point de départ
         blocked_path_to_objective = 1;
     }
-    free(path_proposition);
-
     if (back_to_base) {
-        unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
-        
-        if (path_proposition[0] > 1) {
-            
-            // Vérifier que chaque mouvement dans le chemin est valide
-            int valid_path = 1;
-            for (unsigned int i = 1; i < path_proposition[0]; i++) {
-                if (!is_valid_move(path_proposition[i], path_proposition[i+1])) {
-                    valid_path = 0;
-                    break;
-                }
-            }
-            
-            if (valid_path) {
-                cpy_A_star_result(path_proposition, best_path);
-            } else {
-                blocked_path_to_objective = 1;
-            }
-        } else {
-            blocked_path_to_objective = 1;
-        }
-        free(path_proposition);
+        cpy_A_star_result(path_proposition, best_path);
     }
-
+    free(path_proposition);
     *size_path = best_path[0];
     return blocked_path_to_objective;
 }
 
 void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
-    enum dir_t *last_dir, unsigned int *visited_objective) {
-vertex_t old_position_player = *position;
-
-    // Vérifier si le chemin est valide
+                 enum dir_t *last_dir, unsigned int *visited_objective) {
+    vertex_t old_position_player = *position;
     if (*size_path <= 0) {
-    fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
-    if (*size_path <= 0) {
-    return;
-    }
-    }
-
-    // Vérifier si le prochain mouvement est valide
-    vertex_t next_position = path[(*size_path) - 1];
-    if (!is_valid_move(*position, next_position)) {
-    fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
-    if (*size_path <= 0) {
-    return;
+        fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
 
     // Get the next target position
@@ -638,11 +590,11 @@ vertex_t old_position_player = *position;
 
     // Check if we've reached an objective
     for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
-    if (*position == graph_player->objectives[i]) {
-    visited_objective[i] = 1;
+        if (*position == graph_player->objectives[i]) {
+            visited_objective[i] = 1;
+        }
     }
-    }
-    }
+}
 
 int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1,
                      struct edge_t edge2) {
