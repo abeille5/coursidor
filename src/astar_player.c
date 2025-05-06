@@ -253,7 +253,7 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
     for (int d = 0; d < 6; d++) {
         enum dir_t dir = DirOrder[d];
 
-        // 1️⃣ find the immediate neighbor in direction 'dir'
+        // find the immediate neighbor in direction 'dir'
         vertex_t curr = (vertex_t)(-1);
         for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
             if ((enum dir_t)graph_player->t->data[k] == dir) {
@@ -488,7 +488,7 @@ unsigned int direction(vertex_t a, vertex_t b) {
 
 unsigned int max_lentgh_move(enum dir_t before, enum dir_t after) {
     // assert(before != 0 && after != 0);
-    if (before == NO_EDGE)
+    if (before == NO_EDGE || before == WALL_DIR)
         return 1;
     else if (before == after) {
         return 3;
@@ -516,6 +516,7 @@ void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
 
 int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective,
               unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
+
     int back_to_base = 1;
     int blocked_path_to_objective = 0;
     best_path[0] = graph_player->num_vertices;
@@ -534,6 +535,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             free(path_proposition);
         }
     }
+
     unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
     if (path_proposition[0] == 1) { // vérifie si on peut revenir à son point de départ
         blocked_path_to_objective = 1;
@@ -552,9 +554,41 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
     if (*size_path <= 0) {
         fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
-    *position = path[(*size_path) - 1];
+
+    // Get the next target position
+    vertex_t target = path[(*size_path) - 1];
+
+    // Use the same logic as outgoing_edge_list to check reachability
+    bool legal_move = false;
+    vertex_t *reachable = calloc(10, sizeof(unsigned int));
+    unsigned int *distances = calloc(10, sizeof(unsigned int));
+
+    // Fill reachable positions based on movement rules
+    outgoing_edge_list(*last_dir, old_position_player, reachable, distances);
+
+    // Check if target is in the reachable positions
+    for (int i = 0; i < 10 && reachable[i] != INF; i++) {
+        if (reachable[i] == target) {
+            legal_move = true;
+            break;
+        }
+    }
+
+    free(reachable);
+    free(distances);
+
+    if (!legal_move) {
+        // If the move isn't legal, recalculate path with smaller steps
+        fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
+        target = path[(*size_path) - 1]; // Get the new next step
+    }
+
+    // Now make the move
+    *position = target;
     (*size_path)--;
     *last_dir = direction(old_position_player, *position);
+
+    // Check if we've reached an objective
     for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
         if (*position == graph_player->objectives[i]) {
             visited_objective[i] = 1;
@@ -583,8 +617,9 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         *position_opponent,
         path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans
                                                      // le sens vers lequel on veut obuger
-    edge1->fr = *position_opponent;
-    edge1->to = close_neighbor; // Au moins une des arêtes coupé par le mur fait partie du chemin
+    edge1->fr = close_neighbor;
+    edge1->to = *position_opponent; // Au moins une des arêtes coupé
+                                    // par le mur fait partie du chemin
     struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
     unsigned int nb_edge_neighbors = get_edge_neighbors(
         edge_neighbors,
