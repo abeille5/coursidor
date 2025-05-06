@@ -62,7 +62,7 @@ void finalize_player(void *handle) {
     }
 }
 
-int is_game_over(int obj[][1],struct move_t pos, struct move_t initial_pos) {
+int is_game_over(int obj[][1], struct move_t pos, struct move_t initial_pos) {
     for (int i = 0; i < 2; i++) {
         int nb = 1;
         for (int j = 0; j < 1; j++) {
@@ -333,16 +333,13 @@ int main(int argc, char *argv[]) {
                 spot[1][on_obj(graph, current_move)] = 1;
             }
         }
-        if (current_player == player1_handle)
-        {
-            if (is_game_over(spot,position_player_handle1[i1],position_player_handle1[0]) == 0) {
+        if (current_player == player1_handle) {
+            if (is_game_over(spot, position_player_handle1[i1], position_player_handle1[0]) == 0) {
                 printf("PLAYER 0 WON !\n");
                 break;
             }
-        }
-        else
-        {
-            if (is_game_over(spot,position_player_handle2[i2],position_player_handle2[0]) == 1) {
+        } else {
+            if (is_game_over(spot, position_player_handle2[i2], position_player_handle2[0]) == 1) {
                 printf("PLAYER 1 WON !\n");
                 break;
             }
