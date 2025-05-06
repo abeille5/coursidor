@@ -234,7 +234,7 @@ unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, un
     *count = 0;
     unsigned int max_k = graph->t->p[vertex + 1];
     for (unsigned int k = graph->t->p[vertex]; k < max_k; k++) {
-        if (graph->t->data[k] != NO_EDGE) {
+        if (graph->t->data[k] != NO_EDGE && graph->t->data[k] != WALL_DIR) {
             (*count)++;
         }
     }
@@ -252,7 +252,7 @@ unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, un
     // Remplissage du tableau
     unsigned int idx = 0;
     for (unsigned int k = graph->t->p[vertex]; k < max_k; k++) {
-        if (graph->t->data[k] != NO_EDGE) {
+        if (graph->t->data[k] != NO_EDGE && graph->t->data[k] != WALL_DIR) {
             neighbors[idx++] = graph->t->i[k];
         }
     }
