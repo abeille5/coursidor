@@ -642,9 +642,23 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     }
     if (edge1->fr !=
         edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
-        unsigned int tmp = edge2->to;
-        edge2->to = edge2->fr;
-        edge2->fr = tmp;
+        if (edge1->fr == edge2->to) {
+            unsigned int tmp1 = edge2->to;
+            edge2->to = edge2->fr;
+            edge2->fr = tmp1;
+        }
+        else if (edge1->to == edge2->to) {
+            unsigned int tmp2 = edge1->to;// == edge2->to
+            edge1->to = edge1->fr;
+            edge1->fr = tmp2;
+            edge2->to = edge2->fr;
+            edge2->fr = tmp2;
+        }
+        else if (edge1->to == edge2->fr) {
+            unsigned int tmp3 = edge1->to;
+            edge1->to = edge1->fr;
+            edge1->fr = tmp3;
+        }
     }
     graph_remove_edge(graph_player, *edge1);
     graph_remove_edge(graph_player, *edge2);
