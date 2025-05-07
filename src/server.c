@@ -143,7 +143,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         free(neighbors);
 
         if (i1 >= 1) {
-            printf("OIEURIOJZ\n");
+            printf("going to 2 or 3 check manually please\n");
             enum dir_t direction_before =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1 - 1].m, position_player[i1].m);
             enum dir_t direction_going =
@@ -159,7 +159,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             free(direction_30);
         }
 
-        return 0;
+        return 1;
     }
     // verifier si mur bloque
     return 1;

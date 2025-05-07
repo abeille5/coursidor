@@ -55,7 +55,7 @@ graph: src/gen_graph.c src/gen_graph.h src/graph.h
 
 exec:
 	@echo "Executing server..."
-	@./install/server -m 3 -M 100 install/astar_player.so install/random_player.so
+	@./install/server -m 4 -M 100 install/astar_player.so install/random_player.so
 
 build_tests: test_main.o test_graph.o test_player.o gen_graph_cov.o player_cov.o
 	@echo "Compiling tests..."
