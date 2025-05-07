@@ -422,7 +422,7 @@ unsigned int get_edge_neighbors(struct edge_t *neighbors, struct edge_t e) {
                     neighbors[count] = e1;
                     count += 1;
                 }
-                if (direction(e.to, n_v1[i]) != 0) {
+                if (direction(n_v1[i], e.to) != 0) {
                     struct edge_t e2 = {e.to, n_v1[i]};
                     neighbors[count] = e2;
                     count += 1;
@@ -639,6 +639,11 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     if (valid_wall == 0) {
         free(edge_neighbors);
         return MOVE;
+    }
+    if (edge1->fr != edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
+        unsigned int tmp = edge2->to;
+        edge2->to = edge2->fr;
+        edge2->fr = tmp;
     }
     graph_remove_edge(graph_player, *edge1);
     graph_remove_edge(graph_player, *edge2);
