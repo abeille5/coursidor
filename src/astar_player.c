@@ -640,7 +640,8 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         free(edge_neighbors);
         return MOVE;
     }
-    if (edge1->fr != edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
+    if (edge1->fr !=
+        edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
         unsigned int tmp = edge2->to;
         edge2->to = edge2->fr;
         edge2->fr = tmp;
