@@ -638,6 +638,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     unsigned int *predicted_walled_path;
     for (unsigned int i = 0; i < nb_edge_neighbors; i++) {
         if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
+            *edge2 = edge_neighbors[i];
             graph_remove_edge(graph_player, *edge1);
             graph_remove_edge(graph_player, *edge2);
             predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
@@ -648,7 +649,6 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
             graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
             if (!blocked_path_to_objective && (int)predicted_walled_path[0] - (int)*size_path_opponnent > max_slower) {
-                *edge2 = edge_neighbors[i];
                 valid_wall = 1;
                 max_slower = predicted_walled_path[0] - (int)*size_path_opponnent;
             }
