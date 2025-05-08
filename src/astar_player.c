@@ -612,7 +612,11 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent,
                   position_opponent, origin_position_opponent, previous_dir_opponnent);
     }
-
+    printf("path opponent =  ");
+    for (unsigned int i = 0; i<*size_path_opponnent; i++) {
+        printf("%u, ", path_opponnent[i]);
+    }
+    printf("\n");
     unsigned int close_neighbor = get_close_neighbor(
         *position_opponent,
         path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans
@@ -630,14 +634,33 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     }
     // choix du mur à poser à voir plus tard
     int valid_wall = 0;
+    int max_slower = 1;
+    unsigned int *predicted_walled_path;
     for (unsigned int i = 0; i < nb_edge_neighbors; i++) {
         if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
-            *edge2 = edge_neighbors[i];
-            valid_wall = 1;
+            graph_remove_edge(graph_player, *edge1);
+            graph_remove_edge(graph_player, *edge2);
+            predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
+            unsigned int size_predicted_walled_path = 0;
+            int blocked_path_to_objective =
+                fill_path(predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
+                        position_opponent, origin_position_opponent, previous_dir_opponnent);
+            graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
+            graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
+            if (!blocked_path_to_objective && (int)predicted_walled_path[0] - (int)*size_path_opponnent > max_slower) {
+                *edge2 = edge_neighbors[i];
+                valid_wall = 1;
+                max_slower = predicted_walled_path[0] - (int)*size_path_opponnent;
+            }
+            free(predicted_walled_path);
         }
     }
     if (valid_wall == 0) {
         free(edge_neighbors);
+        edge1->to = 0;
+        edge1->fr = 0;
+        edge2->to = 0;
+        edge2->fr = 0;
         return MOVE;
     }
     if (edge1->fr !=
@@ -660,30 +683,9 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             edge1->fr = tmp3;
         }
     }
-    graph_remove_edge(graph_player, *edge1);
-    graph_remove_edge(graph_player, *edge2);
-    unsigned int *predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
-    unsigned int size_predicted_walled_path = 0;
-    int blocked_path_to_objective =
-        fill_path(predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
-                  position_opponent, origin_position_opponent, previous_dir_opponnent);
-    graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
-    graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
-    if (blocked_path_to_objective || predicted_walled_path[0] - path_opponnent[0] < 2) {
-        free(predicted_walled_path);
-        free(edge_neighbors);
-        edge1->to = 0;
-        edge1->fr = 0;
-        edge2->to = 0;
-        edge2->fr = 0;
-        return MOVE;
-    } else { // cad si le fait de poser un mur rajoute 2 mouvement à l'adversaire
-             // prend aussi en compte la possibilité que le chemin devienne impossible si on
-             // pose le mur
-        free(predicted_walled_path);
-        free(edge_neighbors);
-        return WALL;
-    }
+    free(edge_neighbors);
+    printf("max slower : %d \n", max_slower);
+    return WALL;
 }
 
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
