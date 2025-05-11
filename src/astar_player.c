@@ -613,7 +613,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
                   position_opponent, origin_position_opponent, previous_dir_opponnent);
     }
     printf("path opponent =  ");
-    for (unsigned int i = 0; i<*size_path_opponnent; i++) {
+    for (unsigned int i = 0; i < *size_path_opponnent; i++) {
         printf("%u, ", path_opponnent[i]);
     }
     printf("\n");
@@ -643,12 +643,13 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             graph_remove_edge(graph_player, *edge2);
             predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
             unsigned int size_predicted_walled_path = 0;
-            int blocked_path_to_objective =
-                fill_path(predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
-                        position_opponent, origin_position_opponent, previous_dir_opponnent);
+            int blocked_path_to_objective = fill_path(
+                predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
+                position_opponent, origin_position_opponent, previous_dir_opponnent);
             graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
             graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
-            if (!blocked_path_to_objective && (int)predicted_walled_path[0] - (int)*size_path_opponnent > max_slower) {
+            if (!blocked_path_to_objective &&
+                (int)predicted_walled_path[0] - (int)*size_path_opponnent > max_slower) {
                 valid_wall = 1;
                 max_slower = predicted_walled_path[0] - (int)*size_path_opponnent;
             }
@@ -669,15 +670,13 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             unsigned int tmp1 = edge2->to;
             edge2->to = edge2->fr;
             edge2->fr = tmp1;
-        }
-        else if (edge1->to == edge2->to) {
-            unsigned int tmp2 = edge1->to;// == edge2->to
+        } else if (edge1->to == edge2->to) {
+            unsigned int tmp2 = edge1->to; // == edge2->to
             edge1->to = edge1->fr;
             edge1->fr = tmp2;
             edge2->to = edge2->fr;
             edge2->fr = tmp2;
-        }
-        else if (edge1->to == edge2->fr) {
+        } else if (edge1->to == edge2->fr) {
             unsigned int tmp3 = edge1->to;
             edge1->to = edge1->fr;
             edge1->fr = tmp3;
