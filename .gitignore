@@ -15,3 +15,6 @@ graph.png
 server
 *.gcov
 .vscode/
+*.aux
+*.log
+*.toc

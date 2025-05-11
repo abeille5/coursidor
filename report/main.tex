@@ -47,4 +47,95 @@ Encadrants : Vincent Alba, David Renault \\ ENSEIRB-MATMECA – 2025}
 
 \tableofcontents
 
+
+\section{Introduction}
+-Présentation du jeu, du contexte, des règles Quoridor et spécifique au coursidor
+Objectifs à atteindre
+
+Mouvement des pions (distance, direction, obstacles)
+
+Règles de placement de mur
+
+Conditions de victoire
+
+-Objectif pédagogique/académique
+Manipulation de librairie dlopen et GSL
+
+Répartition des tâches au sein du groupe
+
+Manipulation d'outil de gestionnaire de version (GIT)
+
+
+-Oragnisation du rapport
+
+
+
+
+\section{Architecture générale du projet / Découpage du code}
+
+-Organisation/Découpage des fichiers et des modules\\
+-Rôles des principaux fichiers (server.c, astar\_player.c, random\_player.c, header, Makefile, etc...)\\
+
+
+\section{Modélisation du plateau avec des graphes}
+
+-Structure de données pour le graphe \\
+utilisation de struct graph\_t, gen\_graph.h\\
+Génération des graphes (triangulaire, cyclique, troué)\\
+
+-Représentation avec GSL\\
+
+Matrices creuses CSR\\
+Avantages du format CSR\\
+Interface d’abstraction du graphe (create\_graph, add\_edge\...)
+
+\section{Communication et gestion de la partie}
+
+-Fonctionnement du server
+
+chargement dynamiques des players (dlopen)\\
+initialisation de la partie et des players\\
+boucle de jeu 
+
+\section{Stratégies de jeu et intelligence artificielle}
+
+-joueur aléatoire
+
+-astar\_player 
+
+présentation algorithme\\
+adaptation au coursidor\\ 
+gestion des murs \\
+heuristique
+
+
+-comparaison stratégies, pourquoi astar
+
+
+\section{Test/Validation}
+
+-Stratégie de tests unitaires\\
+fichiers de test, assertions\\
+make test
+
+-Exemples de scénarios de test\\
+-Couverture de code et robustesse
+
+\section{Problèmes rencontrés / Solutions apportées}
+
+Choix pour faire face aux contraintes\\
+Problèmes vs Solution \\
+Optimisation ? (représenation graphique)
+
+\section{Amélioration possible et Conclusion}
+
+\section{Bibliographie / Référence}
+
+Documentation GSL\\
+Documentation sur dlopen, getopt, etc.\\
+Travaux de L. Glendenning (2005) et P.M.C. Mertens (2006) (dit dans le sujet)\\
+
 \newpage
+
+
+\end{document}
