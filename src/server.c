@@ -378,17 +378,15 @@ int main(int argc, char *argv[]) {
             }
         }
 
-        if (current_player == player1_handle) {
-            if (is_game_over(spot, position_player_handle1[i1], position_player_handle1[0],
-                             player1_id) == 1) {
-                printf("PLAYER %d WON !\n", player1_id);
-                break;
-            }
-            if (is_game_over(spot, position_player_handle2[i2], position_player_handle2[0],
-                             player2_id) == 1) {
-                printf("PLAYER %d WON !\n", player2_id);
-                break;
-            }
+        int current_player_id = (current_player == player1_handle) ? player1_id : player2_id;
+        struct move_t *current_positions =
+            (current_player == player1_handle) ? position_player_handle1 : position_player_handle2;
+        int current_i = (current_player == player1_handle) ? i1 : i2;
+
+        if (is_game_over(spot, current_positions[current_i], current_positions[0],
+                         current_player_id) == 1) {
+            printf("PLAYER %d WON !\n", current_player_id);
+            break;
         }
 
         current_player = switch_player(current_player, player1_handle, player2_handle);
