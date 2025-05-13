@@ -237,7 +237,7 @@ int main(int argc, char *argv[]) {
             type = atoi(optarg);
             break;
         case 'M':
-            max_round = atoi(optarg) * 2;
+            max_round = atoi(optarg) * 20;
             break;
         case 'O':
             num_objectives = atoi(optarg);
