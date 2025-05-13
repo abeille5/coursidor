@@ -17,7 +17,6 @@ enum couleur_t {
     NOIR = 2,
 };
 
-
 static struct graph_t *graph_player;
 static unsigned int origin_position_player;
 static unsigned int origin_position_opponent;
@@ -85,8 +84,8 @@ struct move_t play(const struct move_t previous_move) {
     if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
         fill_path(path_player, size_path_player, visited_objective_player, position_player,
                   origin_position_player, previous_dir_player);
-        fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
-                  position_opponent, origin_position_opponent, previous_dir_opponent);
+        fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
+                  origin_position_opponent, previous_dir_opponent);
         follow_path(path_player, size_path_player, position_player, previous_dir_player,
                     visited_objective_player);
         next_move.c = color_player;
@@ -529,8 +528,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             if (path_proposition[0] == 1) { // vérifie en même temps si on peut toujours accèder à
                                             // tout les objectifs restant
                 blocked_path_to_objective = 1;
-            }
-            else if (path_proposition[0] < best_path[0]) {
+            } else if (path_proposition[0] < best_path[0]) {
                 cpy_A_star_result(path_proposition, best_path);
             }
             free(path_proposition);
@@ -555,7 +553,7 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
     if (*size_path <= 0) {
         fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
-    
+
     // Get the next target position
     vertex_t target = path[(*size_path) - 1];
 
@@ -587,7 +585,7 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
     // Now make the move
 
     *position = target;
-    (*size_path)--;    
+    (*size_path)--;
     *last_dir = direction(old_position_player, *position);
 
     // Check if we've reached an objective
@@ -611,15 +609,15 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     if (*size_path_opponent <= 0) {
-        fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
-                  position_opponent, origin_position_opponent, previous_dir_opponent);
+        fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
+                  origin_position_opponent, previous_dir_opponent);
     }
     for (unsigned int i = 0; i < *size_path_opponent; i++) {
     }
     unsigned int close_neighbor = get_close_neighbor(
         *position_opponent,
         path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
-                                                     // le sens vers lequel on veut obuger
+                                                   // le sens vers lequel on veut obuger
     edge1->fr = close_neighbor;
     edge1->to = *position_opponent; // Au moins une des arêtes coupé
                                     // par le mur fait partie du chemin
@@ -700,8 +698,8 @@ struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t 
     } else if (act_t == WALL) {
         graph_remove_edge(graph_player, edge1);
         graph_remove_edge(graph_player, edge2);
-        fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
-                  position_opponent, origin_position_opponent, previous_dir_opponent);
+        fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
+                  origin_position_opponent, previous_dir_opponent);
         // les arêtes enlevées n'impacte pas le chemin du joueur donc pas besoin de le mettre à jour
     }
     struct move_t next_move = {
