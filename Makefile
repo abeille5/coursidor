@@ -16,13 +16,13 @@ build: graph server client client2
 
 server: src/server.c gen_graph.o src/player.h src/move.h
 	@echo "Compiling server..."
-	@gcc $(CFLAGS) ${SANITIZE_FLAGS} $< gen_graph.o -o $@ $(LDFLAGS)
+	@gcc $(CFLAGS) $< gen_graph.o -o $@ $(LDFLAGS)
 
 player_fpic.o: src/astar_player.c src/astar_player.h src/player.h src/move.h src/graph.h
-	@gcc $(CFLAGS) ${SANITIZE_FLAGS} -I src -c $< -o $@
+	@gcc $(CFLAGS) -I src -c $< -o $@
 
 player2_fpic.o: src/random_player.c src/random_player.h src/player.h src/move.h src/graph.h
-	@gcc $(CFLAGS) ${SANITIZE_FLAGS} -I src -c $< -o $@	
+	@gcc $(CFLAGS) -I src -c $< -o $@	
 
 gen_graph.o: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -c $< -o $@
@@ -44,11 +44,11 @@ test_main.o: test/test_main.c
 
 client: player_fpic.o gen_graph.o
 	@echo "Compiling client..."
-	@gcc -I. -shared player_fpic.o gen_graph.o -o astar_player.so $(LDFLAGS) ${SANITIZE_FLAGS}
+	@gcc -I. -shared player_fpic.o gen_graph.o -o astar_player.so $(LDFLAGS)
 
 client2: player2_fpic.o gen_graph.o
 	@echo "Compiling client2..."
-	@gcc -I. -shared player2_fpic.o gen_graph.o -o random_player.so $(LDFLAGS) ${SANITIZE_FLAGS}
+	@gcc -I. -shared player2_fpic.o gen_graph.o -o random_player.so $(LDFLAGS)
 
 graph: src/gen_graph.c src/gen_graph.h src/graph.h
 	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
