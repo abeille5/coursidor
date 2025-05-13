@@ -41,6 +41,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
 }
 
 struct move_t play(const struct move_t previous_move) {
+    position_opponent = previous_move.m;
     if (previous_move.t == 1) {
         // place the wall in the graph player
         graph_remove_edge(graph_player, previous_move.e[0]);
@@ -61,8 +62,10 @@ struct move_t play(const struct move_t previous_move) {
     // chose a random neighbor as next move
     unsigned int neighbor = position_player; // default to current position
     if (nb_neighbors > 0) {
-        unsigned int random_index = rand() % nb_neighbors;
-        neighbor = neighbors[random_index];
+        do {
+            unsigned int random_index = rand() % nb_neighbors;
+            neighbor = neighbors[random_index];
+        } while (neighbor == position_opponent);
     }
 
     // free the neighbors array
