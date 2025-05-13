@@ -612,11 +612,6 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         fill_path(path_opponnent, size_path_opponnent, visited_objective_opponent,
                   position_opponent, origin_position_opponent, previous_dir_opponnent);
     }
-    printf("path opponent =  ");
-    for (unsigned int i = 0; i < *size_path_opponnent; i++) {
-        printf("%u, ", path_opponnent[i]);
-    }
-    printf("\n");
     unsigned int close_neighbor = get_close_neighbor(
         *position_opponent,
         path_opponnent[(*size_path_opponnent) - 1]); // Récupère le sommet le plus proche dans
@@ -683,7 +678,6 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         }
     }
     free(edge_neighbors);
-    printf("max slower : %d \n", max_slower);
     return WALL;
 }
 

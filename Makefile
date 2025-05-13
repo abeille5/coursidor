@@ -50,9 +50,6 @@ client2: player2_fpic.o gen_graph.o
 	@echo "Compiling client2..."
 	@gcc -I. -shared player2_fpic.o gen_graph.o -o random_player.so $(LDFLAGS)
 
-graph: src/gen_graph.c src/gen_graph.h src/graph.h
-	@gcc $(CFLAGS) -DEXE -I src $< -o $@ $(LDFLAGS)
-
 exec:
 	@echo "Executing server..."
 	@./install/server -m 4 -M 100 install/astar_player.so install/random_player.so

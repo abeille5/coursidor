@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -62,18 +62,17 @@ void finalize_player(void *handle) {
     }
 }
 
-int is_game_over(int obj[][1], struct move_t pos, struct move_t initial_pos) {
-    for (int i = 0; i < 2; i++) {
-        int nb = 1;
-        for (int j = 0; j < 1; j++) {
-            if (obj[i][j] == 0) {
-                nb = 0;
-                break;
-            }
+int is_game_over(int obj[][1], struct move_t pos, struct move_t initial_pos, int player) {
+    int nb = 1;
+    for (int j = 0; j < 1; j++) {
+        if (obj[player][j] == 0) {
+            nb = 0;
+            break;
         }
-        if ((nb == 1) && (pos.m == initial_pos.m))
-            return i;
     }
+    if ((nb == 1) && (pos.m == initial_pos.m))
+        return 1;
+
     return -1;
 }
 
@@ -124,9 +123,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
 
     // return 1 if the move is allowed, and 0 if the move is not allowed
     if (move.t == 2) {
-        if (move.m == position_player_other[i2].m) // si le player veut se déplacer sur la case de
-                                                   // l'autre joueur => move not allowed
-        {
+        if (move.m == position_player_other[i2].m) {
             printf("\nTRY TO GO ON OPPONENT POSITION\n");
             return 0;
         }
@@ -134,34 +131,73 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         unsigned int c = 0;
         unsigned int *neighbors = graph_get_neighbors(graph, position_player[i1].m, &c);
 
+        // Déplacement simple (distance 1)
         for (unsigned int i = 0; i < c; i++) {
             if (move.m == neighbors[i]) {
-                free(neighbors);
-                return 1;
+                // Vérifie qu'il n'y a pas de mur sur l'arête
+                enum dir_t dir = gsl_spmatrix_uint_get(graph->t, position_player[i1].m, move.m);
+                if (dir != WALL_DIR && dir != NO_EDGE) {
+                    free(neighbors);
+                    return 1;
+                }
             }
         }
         free(neighbors);
 
+        // Vérification déplacement de 2 ou 3 cases
         if (i1 >= 1) {
-            printf("going to 2 or 3 check manually please\n");
             enum dir_t direction_before =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1 - 1].m, position_player[i1].m);
             enum dir_t direction_going =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1].m, move.m);
-            if (direction_before == direction_going) {
-                // cas ou le player peut avancer de 3 max.
+
+            // Remplacement de la boucle "distance 2 ou 3"
+            if (direction_before != NO_EDGE && direction_before != WALL_DIR) {
+                vertex_t curr = position_player[i1].m;
+                for (int dist = 1; dist <= 3; dist++) {
+                    int found = 0;
+                    for (int k = graph->t->p[curr]; k < graph->t->p[curr + 1]; k++) {
+                        enum dir_t dir = (enum dir_t)graph->t->data[k];
+                        if (dir == direction_before && dir != WALL_DIR) {
+                            curr = graph->t->i[k];
+                            found = 1;
+                            break;
+                        }
+                    }
+                    if (!found)
+                        break;
+                    if (dist >= 2 && curr == move.m)
+                        return 1;
+                }
             }
 
+            // Vérifie si le déplacement est à 30 degrés (distance 2)
             enum dir_t *direction_30 = get_direction_30(direction_before);
-            if ((direction_30[0] == direction_going) || (direction_30[1] == direction_going)) {
-                // cas ou le player peut avancer de 2max.
+            for (int d = 0; d < 2; d++) {
+                if (direction_going == direction_30[d] && direction_going != NO_EDGE &&
+                    direction_going != WALL_DIR) {
+                    vertex_t curr = position_player[i1].m;
+                    int found = 0;
+                    for (int k = graph->t->p[curr]; k < graph->t->p[curr + 1]; k++) {
+                        enum dir_t dir = (enum dir_t)graph->t->data[k];
+                        if (dir == direction_going && dir != WALL_DIR) {
+                            curr = graph->t->i[k];
+                            found = 1;
+                            break;
+                        }
+                    }
+                    if (found && curr == move.m) {
+                        free(direction_30);
+                        return 1;
+                    }
+                }
             }
             free(direction_30);
         }
 
-        return 1;
+        // Si aucune règle n'est respectée, move interdit
+        return 0;
     }
-    // verifier si mur bloque
     return 1;
 }
 
@@ -233,6 +269,8 @@ int main(int argc, char *argv[]) {
 
     int first_player = random_player();
 
+    int player1_id, player2_id; // <-- AJOUTE ICI
+
     struct edge_t edge_start1 = {.fr = 0, .to = 1};
     struct edge_t edge_start2 = {.fr = 1, .to = 2};
 
@@ -243,6 +281,9 @@ int main(int argc, char *argv[]) {
 
     void *current_player;
     if (first_player == 0) {
+        player1_id = BLACK;
+        player2_id = WHITE;
+
         initialize_player(player1_handle, BLACK, graph_p1);
         move_start.m = graph->start[BLACK];
         position_player_handle1[0] = move_start;
@@ -258,6 +299,9 @@ int main(int argc, char *argv[]) {
         current_player = player1_handle;
 
     } else {
+        player1_id = WHITE;
+        player2_id = BLACK;
+
         initialize_player(player2_handle, BLACK, graph_p1);
         move_start.m = graph->start[BLACK];
         position_player_handle2[0] = move_start;
@@ -328,22 +372,25 @@ int main(int argc, char *argv[]) {
         }
         if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
             if (current_player == player1_handle) {
-                spot[0][on_obj(graph, current_move)] = 1;
+                spot[player1_id][on_obj(graph, current_move)] = 1;
             } else {
-                spot[1][on_obj(graph, current_move)] = 1;
+                spot[player2_id][on_obj(graph, current_move)] = 1;
             }
         }
+
         if (current_player == player1_handle) {
-            if (is_game_over(spot, position_player_handle1[i1], position_player_handle1[0]) == 0) {
-                printf("PLAYER 0 WON !\n");
+            if (is_game_over(spot, position_player_handle1[i1], position_player_handle1[0],
+                             player1_id) == 1) {
+                printf("PLAYER %d WON !\n", player1_id);
                 break;
             }
-        } else {
-            if (is_game_over(spot, position_player_handle2[i2], position_player_handle2[0]) == 1) {
-                printf("PLAYER 1 WON !\n");
+            if (is_game_over(spot, position_player_handle2[i2], position_player_handle2[0],
+                             player2_id) == 1) {
+                printf("PLAYER %d WON !\n", player2_id);
                 break;
             }
         }
+
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
 
