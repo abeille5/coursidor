@@ -119,7 +119,7 @@ bool graph_has_edge(struct graph_t *graph, struct edge_t edge) {
 }
 
 // Ajout des objectifs au graphe
-bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives, int *tab) {
+bool graph_add_objectives(struct graph_t *graph, unsigned int max_objectives, unsigned int *tab) {
     if (!graph) {
         printf("ERROR\n");
         return false;

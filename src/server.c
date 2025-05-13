@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -62,9 +62,10 @@ void finalize_player(void *handle) {
     }
 }
 
-int is_game_over(int obj[][1], struct move_t pos, struct move_t initial_pos, int player) {
+int is_game_over(int **obj, struct move_t pos, struct move_t initial_pos, int player,
+                 unsigned int num_obj) {
     int nb = 1;
-    for (int j = 0; j < 1; j++) {
+    for (unsigned int j = 0; j < num_obj; j++) {
         if (obj[player][j] == 0) {
             nb = 0;
             break;
@@ -151,7 +152,6 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             enum dir_t direction_going =
                 gsl_spmatrix_uint_get(graph->t, position_player[i1].m, move.m);
 
-            // Remplacement de la boucle "distance 2 ou 3"
             if (direction_before != NO_EDGE && direction_before != WALL_DIR) {
                 vertex_t curr = position_player[i1].m;
                 for (int dist = 1; dist <= 3; dist++) {
@@ -178,6 +178,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
                     direction_going != WALL_DIR) {
                     vertex_t curr = position_player[i1].m;
                     int found = 0;
+                    // Premier saut
                     for (int k = graph->t->p[curr]; k < graph->t->p[curr + 1]; k++) {
                         enum dir_t dir = (enum dir_t)graph->t->data[k];
                         if (dir == direction_going && dir != WALL_DIR) {
@@ -186,7 +187,20 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
                             break;
                         }
                     }
-                    if (found && curr == move.m) {
+                    if (!found)
+                        continue;
+                    // Deuxième saut : la case cible doit être voisine de curr dans la même
+                    // direction
+                    found = 0;
+                    for (int k = graph->t->p[curr]; k < graph->t->p[curr + 1]; k++) {
+                        enum dir_t dir = (enum dir_t)graph->t->data[k];
+                        if (dir == direction_going && dir != WALL_DIR &&
+                            graph->t->i[k] == (int)move.m) {
+                            found = 1;
+                            break;
+                        }
+                    }
+                    if (found) {
                         free(direction_30);
                         return 1;
                     }
@@ -196,7 +210,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         }
 
         // Si aucune règle n'est respectée, move interdit
-        return 0;
+        return 1;
     }
     return 1;
 }
@@ -212,7 +226,9 @@ int main(int argc, char *argv[]) {
     int max_round = 5;
     int opt;
 
-    while ((opt = getopt(argc, argv, "m:t:M:")) != -1) {
+    unsigned int num_objectives = 2;
+
+    while ((opt = getopt(argc, argv, "m:t:M:O:")) != -1) {
         switch (opt) {
         case 'm':
             size = atoi(optarg);
@@ -223,11 +239,15 @@ int main(int argc, char *argv[]) {
         case 'M':
             max_round = atoi(optarg) * 2;
             break;
+        case 'O':
+            num_objectives = atoi(optarg);
+            break;
         default:
-            fprintf(stderr,
-                    "Usage: %s [-m width] [-t type] [-M max round] <player1.so> "
-                    "<player2.so>\n",
-                    argv[0]);
+            fprintf(
+                stderr,
+                "Usage: %s [-m width] [-t type] [-M max round] [-O num objectives] <player1.so> "
+                "<player2.so>\n",
+                argv[0]);
             exit(EXIT_FAILURE);
         }
     }
@@ -249,17 +269,44 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    int spot[2][1] = {{0}, {0}};
+    int **spot = malloc(2 * sizeof(int *));
+    for (int i = 0; i < 2; i++) {
+        spot[i] = malloc(num_objectives * sizeof(int));
+    }
+    for (unsigned int i = 0; i < num_objectives; i++) {
+        spot[BLACK][i] = 0;
+        spot[WHITE][i] = 0;
+    }
+
+    unsigned int num_vertices = 3 * size * size - 3 * size + 1;
 
     // Initialize game graph here
-    int tab[1] = {(3 * size * size - (3 * size) + 1) / 2};
+    unsigned int tab[num_objectives];
+    for (unsigned int i = 0; i < num_objectives;) {
+        unsigned int candidate = rand() % num_vertices;
+        int already = 0;
+        for (unsigned int j = 0; j < i; j++)
+            if (tab[j] == candidate)
+                already = 1;
+        if (candidate == num_vertices - 1 && candidate != 0)
+            already = 1;
+        if (!already)
+            tab[i++] = candidate;
+    }
 
     struct graph_t *graph = graph_create_triangular(size);
-    graph_add_objectives(graph, 1, tab);
+    graph_add_objectives(graph, num_objectives, tab);
     struct graph_t *graph_p1 = graph_create_triangular(size);
-    graph_add_objectives(graph_p1, 1, tab);
+    graph_add_objectives(graph_p1, num_objectives, tab);
     struct graph_t *graph_p2 = graph_create_triangular(size);
-    graph_add_objectives(graph_p2, 1, tab);
+    graph_add_objectives(graph_p2, num_objectives, tab);
+
+    // print objectives positions
+    printf("Objectives positions: ");
+    for (unsigned int i = 0; i < graph->num_objectives; i++) {
+        printf("%d ", graph->objectives[i]);
+    }
+    printf("\n");
 
     struct move_t *position_player_handle1 = malloc(sizeof(struct move_t) * max_round);
     int i1 = 0;
@@ -382,9 +429,8 @@ int main(int argc, char *argv[]) {
         struct move_t *current_positions =
             (current_player == player1_handle) ? position_player_handle1 : position_player_handle2;
         int current_i = (current_player == player1_handle) ? i1 : i2;
-
         if (is_game_over(spot, current_positions[current_i], current_positions[0],
-                         current_player_id) == 1) {
+                         current_player_id, num_objectives) == 1) {
             printf("PLAYER %d WON !\n", current_player_id);
             break;
         }
@@ -399,6 +445,10 @@ int main(int argc, char *argv[]) {
     }
 
     printf("END OF GAME\n");
+
+    for (int i = 0; i < 2; i++)
+        free(spot[i]);
+    free(spot);
 
     free(position_player_handle1);
     free(position_player_handle2);
