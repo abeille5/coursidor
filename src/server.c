@@ -318,9 +318,20 @@ static int can_reach_all_vertices(struct graph_t *graph, vertex_t start) {
     return -1;
 }
 
+enum enum_possible {
+    MOVE_ALLOWED = 1,
+    ERROR_NO_TYPE_MOVE = 0,
+    ERROR_INVALID_VERTEX = -1,
+    ERROR_PLAYER_DONT_MOVE = -2,
+    ERROR_GOING_OPPONENT = -3,
+    ERROR_WALL = -4
+};
+
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
-    if (move.t == 2) {
+    if (move.t == MOVE) {
+        if (move.m == position_player[i1].m)
+            return ERROR_PLAYER_DONT_MOVE;
         /*
         printf("\n=== DEBUG INFO ===\n");
         printf("Current position: %d\n", position_player[i1].m);
@@ -329,7 +340,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         // Check opponent position
         if (move.m == position_player_other[i2].m) {
             printf("DEBUG: Trying to move to opponent position\n");
-            return 0;
+            return ERROR_GOING_OPPONENT;
         }
 
         // First move - only direct neighbors
@@ -343,11 +354,11 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
                 // printf("%d ", neighbors[i]);
                 if (neighbors[i] == move.m && dir != WALL_DIR && dir != NO_EDGE) {
                     free(neighbors);
-                    return 1;
+                    return MOVE_ALLOWED;
                 }
             }
             free(neighbors);
-            return 0;
+            return ERROR_INVALID_VERTEX;
         }
 
         // Subsequent moves
@@ -365,7 +376,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         for (unsigned int i = 0; i < c; i++) {
             if (neighbor1[i] == move.m) {
                 free(neighbor1);
-                return 1;
+                return MOVE_ALLOWED;
             }
         }
         free(neighbor1);
@@ -385,19 +396,23 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         // Check if target is in reachable vertices
         for (unsigned int i = 0; i < num_reachable; i++) {
             if (reachable[i] == move.m) {
-                return 1;
+                return MOVE_ALLOWED;
             }
         }
 
-        return 0;
-    } else if (move.t == 1) {
+        return ERROR_INVALID_VERTEX;
+    } else if (move.t == WALL) {
         graph_remove_edge(graph, move.e[0]);
         graph_remove_edge(graph, move.e[1]);
 
-        return can_reach_all_vertices(graph, graph->num_vertices / 2);
+        // MOVE_ALLOWED if wall legal, -1 if not
+        if (can_reach_all_vertices(graph, graph->num_vertices / 2) == 1) {
+            return MOVE_ALLOWED;
+        }
+        return ERROR_WALL;
     }
     printf("NO TYPE MOVE\n");
-    return 0;
+    return ERROR_NO_TYPE_MOVE;
 }
 int main(int argc, char *argv[]) {
     srand(time(NULL));
@@ -558,9 +573,10 @@ int main(int argc, char *argv[]) {
     current_move.e[0] = edge1;
     current_move.e[1] = edge2;
 
-    printf("=====START=====\n");
+    printf("====================START====================\n");
     int i = 0;
-    while (i < max_round) {
+    int game = 1;
+    while (i < max_round && game) {
         current_move = play_move(current_player, current_move);
         if (current_player == player1_handle)
             printf("type : %d, player : %d, on %d ", current_move.t, current_move.c,
@@ -570,50 +586,86 @@ int main(int argc, char *argv[]) {
                    position_player_handle2[i2].m);
 
         if (current_player == player1_handle) {
-            if (possible_move(graph, current_move, position_player_handle1, i1,
-                              position_player_handle2, i2) == 0) {
-                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
+            enum enum_possible kind_move1 = possible_move(
+                graph, current_move, position_player_handle1, i1, position_player_handle2, i2);
+            switch (kind_move1) {
+            case ERROR_INVALID_VERTEX:
+                printf("\n\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle1[i1].m,
                        current_move.m);
+                game = 0;
                 break;
-            } else if (possible_move(graph, current_move, position_player_handle1, i1,
-                                     position_player_handle2, i2) == -1) {
-                printf("\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
-                       "and %d -> %d\n",
-                       get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
-                       current_move.e[1].fr, current_move.e[1].to);
+            case ERROR_WALL:
+                printf(
+                    "\n\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
+                    "and %d -> %d\n",
+                    get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
+                    current_move.e[1].fr, current_move.e[1].to);
+                game = 0;
+                break;
+            case ERROR_PLAYER_DONT_MOVE:
+                printf("\n\nILLEGAL MOVE FROM %s, doesn't move vertex from %d -> %d\n",
+                       get_player_name(current_player), current_move.m,
+                       position_player_handle1[i1].m);
+                game = 0;
+                break;
+            case ERROR_GOING_OPPONENT:
+                printf("\n\nILLEGAL MOVE FROM %s, try to go on opponent player %d = %d\n",
+                       get_player_name(current_player), current_move.m,
+                       position_player_handle2[i2].m);
+                game = 0;
+                break;
+            default:
                 break;
             }
         } else {
-            if (possible_move(graph, current_move, position_player_handle2, i2,
-                              position_player_handle1, i1) == 0) {
-                printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
+            enum enum_possible kind_move2 = possible_move(
+                graph, current_move, position_player_handle2, i2, position_player_handle1, i1);
+            switch (kind_move2) {
+            case ERROR_INVALID_VERTEX:
+                printf("\n\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle2[i2].m,
                        current_move.m);
+                game = 0;
                 break;
-            } else if (possible_move(graph, current_move, position_player_handle2, i2,
-                                     position_player_handle1, i1) == -1) {
-                printf("\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
-                       "and %d -> %d\n",
-                       get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
-                       current_move.e[1].fr, current_move.e[1].to);
+            case ERROR_WALL:
+                printf(
+                    "\n\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
+                    "and %d -> %d\n",
+                    get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
+                    current_move.e[1].fr, current_move.e[1].to);
+                game = 0;
+                break;
+            case ERROR_PLAYER_DONT_MOVE:
+                printf("\n\nILLEGAL MOVE FROM %s, doesn't move vertex from %d -> %d\n",
+                       get_player_name(current_player), current_move.m,
+                       position_player_handle2[i2].m);
+                game = 0;
+                break;
+            case ERROR_GOING_OPPONENT:
+                printf("\n\nILLEGAL MOVE FROM %s, try to go on opponent player %d = %d\n",
+                       get_player_name(current_player), current_move.m,
+                       position_player_handle1[i1].m);
+                game = 0;
+                break;
+            default:
                 break;
             }
         }
 
-        if (current_move.t == 2) {
+        if (current_move.t == MOVE && game) {
             printf("going to %d \n", current_move.m);
             if (current_player == player1_handle)
                 position_player_handle1[++i1] = current_move;
             else
                 position_player_handle2[++i2] = current_move;
-        } else {
+        } else if (current_move.t == WALL) {
             printf("put a wall on : %d -> %d and %d -> %d\n", current_move.e[0].fr,
                    current_move.e[0].to, current_move.e[1].fr, current_move.e[1].to);
             // graph_remove_edge(graph, current_move.e[0]);
             // graph_remove_edge(graph, current_move.e[1]); done in is_possible_move
         }
-        if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
+        if ((current_move.t == MOVE) && (on_obj(graph, current_move) != -1)) {
             if (current_player == player1_handle) {
                 spot[player1_id][on_obj(graph, current_move)] = 1;
             } else {
@@ -627,20 +679,20 @@ int main(int argc, char *argv[]) {
         int current_i = (current_player == player1_handle) ? i1 : i2;
         if (is_game_over(spot, current_positions[current_i], current_positions[0],
                          current_player_id, num_objectives) == 1) {
-            printf("PLAYER %d WON !\n", current_player_id);
-            break;
+            printf("\nPLAYER %d WON !\n", current_player_id);
+            game = 0;
         }
 
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
 
         // print next round if both player have played
-        if (i % 2 == 0) {
+        if (i % 2 == 0 && game) {
             printf("NEXT ROUND\n");
         }
     }
 
-    printf("END OF GAME\n");
+    printf("\n=================END OF GAME=================\n");
 
     for (int i = 0; i < 2; i++)
         free(spot[i]);
