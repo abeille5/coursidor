@@ -279,6 +279,47 @@ enum dir_t get_direction_between_vertices(struct graph_t *graph, vertex_t start,
 
     return result;
 }
+
+static int can_reach_all_vertices(struct graph_t *graph, vertex_t start) {
+    int *visited = calloc(graph->num_vertices, sizeof(int));
+    vertex_t *queue = malloc(graph->num_vertices * sizeof(vertex_t));
+    int front = 0, rear = 0;
+    unsigned int count = 0;
+
+    // Initialize BFS
+    queue[rear++] = start;
+    visited[start] = 1;
+    count++;
+
+    // BFS traversal
+    while (front < rear) {
+        vertex_t current = queue[front++];
+        unsigned int neighbor_count;
+        unsigned int *neighbors = graph_get_neighbors(graph, current, &neighbor_count);
+
+        for (unsigned int i = 0; i < neighbor_count; i++) {
+            vertex_t next = neighbors[i];
+            if (!visited[next]) {
+                enum dir_t dir = gsl_spmatrix_uint_get(graph->t, current, next);
+                if (dir != WALL_DIR && dir != NO_EDGE) {
+                    queue[rear++] = next;
+                    visited[next] = 1;
+                    count++;
+                }
+            }
+        }
+        free(neighbors);
+    }
+
+    free(queue);
+    free(visited);
+
+    // If count equals number of vertices, all vertices are reachable then return 1
+    if (count == graph->num_vertices) {
+        return 1;
+    }
+    return -1;
+}
 // Modifier la fonction possible_move pour utiliser get_reachable_vertices
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
@@ -352,8 +393,14 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         }
 
         return 0;
+    } else if (move.t == 1) {
+        graph_remove_edge(graph, move.e[0]);
+        graph_remove_edge(graph, move.e[1]);
+
+        return can_reach_all_vertices(graph, graph->num_vertices / 2);
     }
-    return 1; // Wall moves are always valid for now
+    printf("NO TYPE MOVE\n");
+    return 0;
 }
 int main(int argc, char *argv[]) {
     srand(time(NULL));
@@ -534,6 +581,13 @@ int main(int argc, char *argv[]) {
                        get_player_name(current_player), position_player_handle1[i1].m,
                        current_move.m);
                 break;
+            } else if (possible_move(graph, current_move, position_player_handle1, i1,
+                                     position_player_handle2, i2) == -1) {
+                printf("\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
+                       "and %d -> %d\n",
+                       get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
+                       current_move.e[1].fr, current_move.e[1].to);
+                break;
             }
         } else {
             if (possible_move(graph, current_move, position_player_handle2, i2,
@@ -541,6 +595,13 @@ int main(int argc, char *argv[]) {
                 printf("\nILLEGAL MOVE FROM %s, position: %d try to go to: %d.\n",
                        get_player_name(current_player), position_player_handle2[i2].m,
                        current_move.m);
+                break;
+            } else if (possible_move(graph, current_move, position_player_handle2, i2,
+                                     position_player_handle1, i1) == -1) {
+                printf("\nILLEGAL MOVE FROM %s, try to put a wall that block the graph : %d -> %d "
+                       "and %d -> %d\n",
+                       get_player_name(current_player), current_move.e[0].fr, current_move.e[0].to,
+                       current_move.e[1].fr, current_move.e[1].to);
                 break;
             }
         }
@@ -554,8 +615,8 @@ int main(int argc, char *argv[]) {
         } else {
             printf("put a wall on : %d -> %d and %d -> %d\n", current_move.e[0].fr,
                    current_move.e[0].to, current_move.e[1].fr, current_move.e[1].to);
-            graph_remove_edge(graph, current_move.e[0]);
-            graph_remove_edge(graph, current_move.e[1]);
+            // graph_remove_edge(graph, current_move.e[0]);
+            // graph_remove_edge(graph, current_move.e[1]); done in is_possible_move
         }
         if ((current_move.t == 2) && (on_obj(graph, current_move) != -1)) {
             if (current_player == player1_handle) {

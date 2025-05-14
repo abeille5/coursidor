@@ -18,6 +18,7 @@ static unsigned int color_player;
 static unsigned int color_opponent;
 static unsigned int *visited_objective_player;
 static unsigned int *visited_objective_opponent;
+// static int current_round;
 
 char const *get_player_name() {
     return "RANDOM JEAN";
@@ -38,6 +39,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     origin_position_player = graph_player->start[color_player];
     position_opponent = graph_player->start[color_opponent];
     origin_position_opponent = graph_player->start[color_opponent];
+    // current_round = 1;
 }
 
 struct move_t play(const struct move_t previous_move) {
@@ -81,7 +83,23 @@ struct move_t play(const struct move_t previous_move) {
     // create the move
     struct edge_t w1 = {0, 0};
     struct edge_t w2 = {0, 0};
+    /*
+    if (current_round == 1)
+    {
+        w1.fr = 0;
+        w1.to = 4;
+        w2.fr = 0;
+        w2.to = 5;
+    }
+    else {
+        w1.fr = 0;
+        w1.to = 1;
+        w2.fr = 0;
+        w2.to = 5;
+    }
+    current_round++;*/
     struct move_t next_move = {.c = color_player, .t = 2, .m = position_player, .e = {w1, w2}};
+    // struct move_t next_move = {.c = color_player, .t = 1, .m = position_player, .e = {w1, w2}};
 
     return next_move;
 }
