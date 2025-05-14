@@ -99,31 +99,30 @@ int on_obj(struct graph_t *t, struct move_t move) {
 enum dir_t *get_direction_30(enum dir_t direction) {
     enum dir_t *return_dir = malloc(sizeof(enum dir_t) * 2);
 
-    // Gestion cyclique des directions (1 à 6)
     switch (direction) {
-    case NW:                // 1
-        return_dir[0] = W;  // 6
-        return_dir[1] = NE; // 2
+    case NW:
+        return_dir[0] = W;
+        return_dir[1] = NE
         break;
-    case NE:                // 2
-        return_dir[0] = NW; // 1
-        return_dir[1] = E;  // 3
+    case NE:
+        return_dir[0] = NW
+        return_dir[1] = E;
         break;
-    case E:                 // 3
-        return_dir[0] = NE; // 2
-        return_dir[1] = SE; // 4
+    case E:
+        return_dir[0] = NE;
+        return_dir[1] = SE;
         break;
-    case SE:                // 4
-        return_dir[0] = E;  // 3
-        return_dir[1] = SW; // 5
+    case SE:
+        return_dir[0] = E;
+        return_dir[1] = SW;
         break;
-    case SW:                // 5
-        return_dir[0] = SE; // 4
-        return_dir[1] = W;  // 6
+    case SW:
+        return_dir[0] = SE
+        return_dir[1] = W;
         break;
-    case W:                 // 6
-        return_dir[0] = SW; // 5
-        return_dir[1] = NW; // 1
+    case W:
+        return_dir[0] = SW;
+        return_dir[1] = NW;
         break;
     default:
         return_dir[0] = NO_EDGE;
@@ -232,13 +231,13 @@ enum dir_t get_direction_between_vertices(struct graph_t *graph, vertex_t start,
     if (start == end)
         return NO_EDGE;
 
-    // File pour le BFS
+
     vertex_t *queue = malloc(graph->num_vertices * sizeof(vertex_t));
     int *visited = calloc(graph->num_vertices, sizeof(int));
     enum dir_t *first_dir = malloc(graph->num_vertices * sizeof(enum dir_t));
     int front = 0, rear = 0;
 
-    // Initialiser la file avec le sommet de départ
+    // Initialiser la file avec le sommet de intiale qui est le centre du graphe
     queue[rear++] = start;
     visited[start] = 1;
     first_dir[start] = NO_EDGE;
@@ -286,12 +285,11 @@ static int can_reach_all_vertices(struct graph_t *graph, vertex_t start) {
     int front = 0, rear = 0;
     unsigned int count = 0;
 
-    // Initialize BFS
+    // Initialisation file pour parcours largeur
     queue[rear++] = start;
     visited[start] = 1;
     count++;
 
-    // BFS traversal
     while (front < rear) {
         vertex_t current = queue[front++];
         unsigned int neighbor_count;
@@ -320,7 +318,8 @@ static int can_reach_all_vertices(struct graph_t *graph, vertex_t start) {
     }
     return -1;
 }
-// Modifier la fonction possible_move pour utiliser get_reachable_vertices
+
+
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
     if (move.t == 2) {
@@ -439,7 +438,6 @@ int main(int argc, char *argv[]) {
         }
     }
 
-    // Check if we have enough arguments after options
     if (argc - optind < 2) {
         fprintf(stderr,
                 "Usage: %s [-m width] [-t type] [-M max round] <player1.so> "
@@ -448,7 +446,6 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    // Load players - use optind to get the first non-option argument
     void *player1_handle = dlopen(argv[optind], RTLD_LAZY);
     void *player2_handle = dlopen(argv[optind + 1], RTLD_LAZY);
     if (!player1_handle || !player2_handle) {
