@@ -148,7 +148,7 @@ void play_test() {
         printf("test pour compiler sans warning\n");
     }
     struct move_t move_test = play(previous_move);
-    
+
     assert(is_expected_move(expected_move1, move_test) != 0);
 
     const struct move_t expected_move2 = {.c = 0, .t = 2, .m = 33, .e = {{0, 0}, {0, 0}}};
@@ -227,7 +227,6 @@ void play_test() {
 
 void held_karp_test() {
     printf("Test %s", __func__);
-    
 }
 
 /*

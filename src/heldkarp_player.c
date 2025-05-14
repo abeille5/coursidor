@@ -833,7 +833,7 @@ unsigned int *held_karp_tsp(unsigned int **dist, unsigned int n) {
     unsigned best_j = 0;
     unsigned best_cost = INF;
     for (unsigned j = 0; j < n; j++) {
-        unsigned int total_cost = dp[final_mask][j] + dist[j+1][0];
+        unsigned int total_cost = dp[final_mask][j] + dist[j + 1][0];
         if (total_cost < best_cost) {
             best_cost = dp[final_mask][j];
             best_j = j;
