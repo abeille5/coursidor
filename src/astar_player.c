@@ -543,14 +543,15 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     }
 
     unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
-    if (path_proposition[0] <= 1 && *position != initial_start) { // vérifie si on peut revenir à son point de départ
+    if (path_proposition[0] <= 1 &&
+        *position != initial_start) { // vérifie si on peut revenir à son point de départ
         if (initial_start == origin_position_player) {
             printf("BLOQUE RETOUR INITIAL\n");
         }
         blocked_path_to_objective = 1;
     }
     if (back_to_base) {
-        printf("INITIAL START : %u\n",initial_start);
+        printf("INITIAL START : %u\n", initial_start);
         blocked_path_to_objective = 0;
         printf("DEBLOQUE INITIAL\n");
         if (path_proposition[0] <= 1) {
@@ -561,8 +562,8 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     }
     free(path_proposition);
     if (initial_start == origin_position_player) {
-        printf("BEST PATH : "); 
-        for (int i = 0; i<10; i++) {
+        printf("BEST PATH : ");
+        for (int i = 0; i < 10; i++) {
             printf("%u, ", best_path[i]);
         }
         printf("\n");
@@ -571,14 +572,17 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     return blocked_path_to_objective;
 }
 
-void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position, enum dir_t *last_dir, unsigned int *visited_objective) {
+void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
+                 enum dir_t *last_dir, unsigned int *visited_objective) {
     vertex_t old_position_player = *position;
     int blocked = 0;
     if (*size_path <= 1) {
-        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
+        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player,
+                            last_dir);
     }
     if (path[0] == graph_player->num_vertices) {
-        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
+        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player,
+                            last_dir);
     }
     if (blocked) {
         printf("BLOCKED FOLLOW\n");
@@ -589,18 +593,16 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
             *position_player = neighbor[1];
         }
         *size_path = 0;
-    }
-    else {
-        *position = path[(*size_path)-1];
+    } else {
+        *position = path[(*size_path) - 1];
         (*size_path)--;
         *last_dir = direction(old_position_player, *position);
-        for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
+        for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
             if (*position == graph_player->objectives[i]) {
                 visited_objective[i] = 1;
-            } 
+            }
         }
     }
-    
 }
 
 int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1,
@@ -617,14 +619,14 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     int blocked = 0;
     if (*size_path_opponent <= 1 || *size_path_opponent >= graph_player->num_vertices) {
-        blocked = fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
-                  origin_position_opponent, previous_dir_opponent);
+        blocked = fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
+                            position_opponent, origin_position_opponent, previous_dir_opponent);
     }
     if (!blocked) {
         unsigned int close_neighbor = get_close_neighbor(
             *position_opponent,
             path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
-                                                    // le sens vers lequel on veut obuger
+                                                       // le sens vers lequel on veut obuger
         edge1->fr = close_neighbor;
         edge1->to = *position_opponent; // Au moins une des arêtes coupé
                                         // par le mur fait partie du chemin
@@ -687,8 +689,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             }
         }
         free(edge_neighbors);
-    }
-    else {
+    } else {
         edge1->to = 0;
         edge1->fr = 0;
         edge2->to = 0;

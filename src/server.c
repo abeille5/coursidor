@@ -485,7 +485,7 @@ int main(int argc, char *argv[]) {
         for (unsigned int j = 0; j < i; j++)
             if (tab[j] == candidate)
                 already = 1;
-        if (candidate == num_vertices - 1 && candidate != 0)
+        if (candidate == num_vertices - 1 || candidate == 0)
             already = 1;
         if (!already)
             tab[i++] = candidate;
@@ -679,7 +679,7 @@ int main(int argc, char *argv[]) {
         int current_i = (current_player == player1_handle) ? i1 : i2;
         if (is_game_over(spot, current_positions[current_i], current_positions[0],
                          current_player_id, num_objectives) == 1) {
-            printf("\nPLAYER %d WON !\n", current_player_id);
+            printf("\nPLAYER %d HAS WON !\n", current_player_id);
             game = 0;
         }
 
