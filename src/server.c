@@ -98,19 +98,36 @@ int on_obj(struct graph_t *t, struct move_t move) {
 
 enum dir_t *get_direction_30(enum dir_t direction) {
     enum dir_t *return_dir = malloc(sizeof(enum dir_t) * 2);
+
+    // Gestion cyclique des directions (1 à 6)
     switch (direction) {
-    case NW:
-        return_dir[0] = W;
-        return_dir[1] = (direction + 1) % 6;
+    case NW:                // 1
+        return_dir[0] = W;  // 6
+        return_dir[1] = NE; // 2
         break;
-    case SW:
-        return_dir[0] = (direction - 1) % 6;
-        return_dir[1] = W;
+    case NE:                // 2
+        return_dir[0] = NW; // 1
+        return_dir[1] = E;  // 3
+        break;
+    case E:                 // 3
+        return_dir[0] = NE; // 2
+        return_dir[1] = SE; // 4
+        break;
+    case SE:                // 4
+        return_dir[0] = E;  // 3
+        return_dir[1] = SW; // 5
+        break;
+    case SW:                // 5
+        return_dir[0] = SE; // 4
+        return_dir[1] = W;  // 6
+        break;
+    case W:                 // 6
+        return_dir[0] = SW; // 5
+        return_dir[1] = NW; // 1
         break;
     default:
-        return_dir[0] = (direction - 1) % 6;
-        return_dir[1] = (direction + 1) % 6;
-        break;
+        return_dir[0] = NO_EDGE;
+        return_dir[1] = NO_EDGE;
     }
     return return_dir;
 }
@@ -143,7 +160,7 @@ void get_reachable_vertices(struct graph_t *graph, vertex_t current_pos, enum di
     // Obtenir les directions à 30°
     enum dir_t *dirs_30 = get_direction_30(prev_dir);
 
-    // Parcourir tous les voisins
+    // Parcourir tous les voisins du premier niveau
     for (unsigned int i = 0; i < count; i++) {
         enum dir_t dir = gsl_spmatrix_uint_get(graph->t, current_pos, neighbors[i]);
         if (dir == WALL_DIR || dir == NO_EDGE)
@@ -151,66 +168,126 @@ void get_reachable_vertices(struct graph_t *graph, vertex_t current_pos, enum di
 
         vertex_t next = neighbors[i];
 
-        // Ajouter le voisin direct s'il suit la même direction ou est à 30°
-        if (dir == prev_dir || dir == dirs_30[0] || dir == dirs_30[1]) {
+        // Si même direction
+        if (dir == prev_dir) {
+            // Ajouter le voisin direct
             if (!is_in_array(reachable, *num_reachable, next)) {
                 reachable[(*num_reachable)++] = next;
             }
 
-            // Si même direction, explorer jusqu'à 2 cases supplémentaires
-            if (dir == prev_dir) {
-                vertex_t curr = next;
-                for (int step = 0; step < 2; step++) {
-                    unsigned int next_count;
-                    unsigned int *next_neighbors = graph_get_neighbors(graph, curr, &next_count);
-                    int found = 0;
+            // Explorer jusqu'à 2 cases supplémentaires dans la même direction
+            vertex_t curr = next;
+            for (int step = 0; step < 2 && curr != (vertex_t)-1; step++) {
+                unsigned int next_count;
+                unsigned int *next_neighbors = graph_get_neighbors(graph, curr, &next_count);
+                int found = 0;
 
-                    for (unsigned int j = 0; j < next_count; j++) {
-                        enum dir_t next_dir =
-                            gsl_spmatrix_uint_get(graph->t, curr, next_neighbors[j]);
-                        if (next_dir == dir) {
-                            curr = next_neighbors[j];
-                            if (!is_in_array(reachable, *num_reachable, curr)) {
-                                reachable[(*num_reachable)++] = curr;
-                            }
+                for (unsigned int j = 0; j < next_count; j++) {
+                    enum dir_t next_dir = gsl_spmatrix_uint_get(graph->t, curr, next_neighbors[j]);
+                    if (next_dir == dir) {
+                        vertex_t next_vertex = next_neighbors[j];
+                        if (!is_in_array(reachable, *num_reachable, next_vertex)) {
+                            reachable[(*num_reachable)++] = next_vertex;
+                            curr = next_vertex;
                             found = 1;
                             break;
                         }
                     }
-                    free(next_neighbors);
-                    if (!found)
-                        break;
-                }
-            }
-            // Si direction à 30°, explorer une case supplémentaire
-            else if (dir == dirs_30[0] || dir == dirs_30[1]) {
-                unsigned int next_count;
-                unsigned int *next_neighbors = graph_get_neighbors(graph, next, &next_count);
-
-                for (unsigned int j = 0; j < next_count; j++) {
-                    enum dir_t next_dir = gsl_spmatrix_uint_get(graph->t, next, next_neighbors[j]);
-                    if (next_dir == dir &&
-                        !is_in_array(reachable, *num_reachable, next_neighbors[j])) {
-                        reachable[(*num_reachable)++] = next_neighbors[j];
-                    }
                 }
                 free(next_neighbors);
+                if (!found)
+                    break;
             }
+        }
+        // Si direction à 30°
+        else if (dir == dirs_30[0] || dir == dirs_30[1]) {
+            // Ajouter le voisin direct
+            if (!is_in_array(reachable, *num_reachable, next)) {
+                reachable[(*num_reachable)++] = next;
+            }
+
+            // Explorer une case supplémentaire dans la direction à 30°
+            vertex_t curr = next;
+            unsigned int next_count;
+            unsigned int *next_neighbors = graph_get_neighbors(graph, curr, &next_count);
+
+            for (unsigned int j = 0; j < next_count; j++) {
+                enum dir_t next_dir = gsl_spmatrix_uint_get(graph->t, curr, next_neighbors[j]);
+                if (next_dir == dir) {
+                    vertex_t next_vertex = next_neighbors[j];
+                    if (!is_in_array(reachable, *num_reachable, next_vertex)) {
+                        reachable[(*num_reachable)++] = next_vertex;
+                        break;
+                    }
+                }
+            }
+            free(next_neighbors);
         }
     }
 
     free(neighbors);
     free(dirs_30);
 }
+enum dir_t get_direction_between_vertices(struct graph_t *graph, vertex_t start, vertex_t end) {
+    if (start == end)
+        return NO_EDGE;
 
+    // File pour le BFS
+    vertex_t *queue = malloc(graph->num_vertices * sizeof(vertex_t));
+    int *visited = calloc(graph->num_vertices, sizeof(int));
+    enum dir_t *first_dir = malloc(graph->num_vertices * sizeof(enum dir_t));
+    int front = 0, rear = 0;
+
+    // Initialiser la file avec le sommet de départ
+    queue[rear++] = start;
+    visited[start] = 1;
+    first_dir[start] = NO_EDGE;
+
+    enum dir_t result = NO_EDGE;
+
+    while (front < rear) {
+        vertex_t current = queue[front++];
+
+        // Si on a trouvé la destination
+        if (current == end) {
+            result = first_dir[current];
+            break;
+        }
+
+        // Explorer les voisins
+        unsigned int count;
+        unsigned int *neighbors = graph_get_neighbors(graph, current, &count);
+
+        for (unsigned int i = 0; i < count; i++) {
+            vertex_t next = neighbors[i];
+            if (!visited[next]) {
+                enum dir_t dir = gsl_spmatrix_uint_get(graph->t, current, next);
+                if (dir != WALL_DIR && dir != NO_EDGE) {
+                    queue[rear++] = next;
+                    visited[next] = 1;
+                    // Si c'est le premier pas, sauvegarder la direction
+                    first_dir[next] = (current == start) ? dir : first_dir[current];
+                }
+            }
+        }
+        free(neighbors);
+    }
+
+    free(queue);
+    free(visited);
+    free(first_dir);
+
+    return result;
+}
 // Modifier la fonction possible_move pour utiliser get_reachable_vertices
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
     if (move.t == 2) {
+        /*
         printf("\n=== DEBUG INFO ===\n");
         printf("Current position: %d\n", position_player[i1].m);
         printf("Target position: %d\n", move.m);
-
+        */
         // Check opponent position
         if (move.m == position_player_other[i2].m) {
             printf("DEBUG: Trying to move to opponent position\n");
@@ -220,69 +297,63 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         // First move - only direct neighbors
         if (i1 == 0) {
             unsigned int count;
-            unsigned int *neighbors = graph_get_neighbors(graph, position_player[0].m, &count);
-            printf("First move - Direct neighbors: ");
-            for (unsigned int i = 0; i < count; i++) {
-                printf("%d ", neighbors[i]);
-            }
-            printf("\n");
+            unsigned int *neighbors = graph_get_neighbors(graph, position_player[i1].m, &count);
 
-            int found = 0;
             for (unsigned int i = 0; i < count; i++) {
                 enum dir_t dir =
                     gsl_spmatrix_uint_get(graph->t, position_player[0].m, neighbors[i]);
+                //printf("%d ", neighbors[i]);
                 if (neighbors[i] == move.m && dir != WALL_DIR && dir != NO_EDGE) {
-                    found = 1;
-                    break;
+                    free(neighbors);
+                    return 1;
                 }
             }
             free(neighbors);
-            return found;
+            return 0;
         }
 
         // Subsequent moves
         vertex_t curr = position_player[i1].m;
         vertex_t prev = position_player[i1 - 1].m;
 
-        // Get the direction from previous to current position
-        enum dir_t prev_dir = NO_EDGE;
-        unsigned int count;
-        unsigned int *neighbors = graph_get_neighbors(graph, prev, &count);
-        for (unsigned int i = 0; i < count; i++) {
-            if (neighbors[i] == curr) {
-                prev_dir = gsl_spmatrix_uint_get(graph->t, prev, curr);
-                break;
-            }
-        }
-        free(neighbors);
-
+        // Utilisez la fonction get_direction_between_vertices pour obtenir la direction
+        /*
         printf("Previous position: %d\n", prev);
         printf("Current position: %d\n", curr);
         printf("Previous direction: %d\n", prev_dir);
+        */
+        unsigned int c;
+        unsigned int *neighbor1 = graph_get_neighbors(graph, position_player[i1].m, &c);
+        for (unsigned int i = 0; i < c; i++) {
+            if (neighbor1[i] == move.m) {
+                free(neighbor1);
+                return 1;
+            }
+        }
+        enum dir_t prev_dir = get_direction_between_vertices(graph, prev, curr);
 
         // Get all reachable vertices from current position
         vertex_t reachable[graph->num_vertices];
         unsigned int num_reachable;
         get_reachable_vertices(graph, curr, prev_dir, reachable, &num_reachable);
-
+        /*
         printf("Reachable vertices: ");
         for (unsigned int i = 0; i < num_reachable; i++) {
             printf("%d ", reachable[i]);
         }
         printf("\n=================\n");
-
+        */
         // Check if target is in reachable vertices
         for (unsigned int i = 0; i < num_reachable; i++) {
             if (reachable[i] == move.m) {
                 return 1;
             }
         }
-        // return 0;
-        return 1;
+
+        return 0;
     }
     return 1; // Wall moves are always valid for now
 }
-
 int main(int argc, char *argv[]) {
     srand(time(NULL));
 

@@ -59,7 +59,7 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     position_player = malloc(sizeof(vertex_t));
     *position_player = graph_player->start[color_player];
     path_player = calloc(graph_player->num_vertices, sizeof(unsigned int));
-    for (unsigned int i = 0; i<graph_player->num_vertices; i++) {
+    for (unsigned int i = 0; i < graph_player->num_vertices; i++) {
         path_player[i] = 666;
     }
     origin_position_player = graph_player->start[color_player];
@@ -553,7 +553,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
 void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
                  enum dir_t *last_dir, unsigned int *visited_objective) {
     vertex_t old_position_player = *position;
-    if (*size_path <= 1 || path[*size_path-1] == *position) {
+    if (*size_path <= 1 || path[*size_path - 1] == *position) {
         fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
 
@@ -561,13 +561,14 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
     vertex_t target = path[(*size_path) - 1];
 
     // Use the same logic as outgoing_edge_list to check reachability
-   
+
     vertex_t *reachable = calloc(10, sizeof(unsigned int));
     unsigned int *distances = calloc(10, sizeof(unsigned int));
 
     if (*size_path == 0 || target >= graph_player->num_vertices) {
         // on est bloqué : on ne bouge pas
-        free(reachable); free(distances);
+        free(reachable);
+        free(distances);
         return;
     }
 
