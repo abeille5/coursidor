@@ -532,17 +532,17 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             back_to_base = 0;
             unsigned int *path_proposition =
                 A_star(*position, graph_player->objectives[i], *last_dir);
-            if (path_proposition[0] == 1 && path_proposition[1] == *position) { // vérifie en même temps si on peut toujours accèder à
-                                            // tout les objectifs restant
+            if (path_proposition[0] == 1 &&
+                path_proposition[1] ==
+                    *position) { // vérifie en même temps si on peut toujours accèder à
+                                 // tout les objectifs restant
                 if (best_path[0] > 1) {
                     cpy_A_star_result(path_proposition, best_path);
                 }
                 visited_objective[i] = 1;
-            }
-            else if (path_proposition[0] == 1) {
+            } else if (path_proposition[0] == 1) {
                 blocked_path_to_objective = 1;
-            }
-            else if (path_proposition[0] < best_path[0]) {
+            } else if (path_proposition[0] < best_path[0]) {
                 cpy_A_star_result(path_proposition, best_path);
             }
             free(path_proposition);
@@ -560,7 +560,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     *size_path = best_path[0];
     if (initial_start == origin_position_player) {
         printf("BEST PATH : ");
-        for (int i = 0; i<10; i++) {
+        for (int i = 0; i < 10; i++) {
             printf("%u, ", best_path[i]);
         }
         printf("\n");
