@@ -640,7 +640,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     }
     // choix du mur à poser à voir plus tard
     int valid_wall = 0;
-    int max_slower = 1;
+    int max_slower = 2;
     unsigned int *predicted_walled_path;
     for (unsigned int i = 0; i < nb_edge_neighbors; i++) {
         if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
