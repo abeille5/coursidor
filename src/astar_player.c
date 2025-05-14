@@ -522,7 +522,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
 
     unsigned int n = graph_player->num_vertices;
     int back_to_base = 1;
-    int blocked_path_to_objective = 0;
+    int blocked_path_to_objective = 1;
     for (unsigned int j = 0; j < n; j++) {
         best_path[j] = INF;
     }
@@ -532,97 +532,75 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             back_to_base = 0;
             unsigned int *path_proposition =
                 A_star(*position, graph_player->objectives[i], *last_dir);
-            if (path_proposition[0] == 1 && path_proposition[1] == *position) { // vérifie en même temps si on peut toujours accèder à
-                                            // tout les objectifs restant
-                if (best_path[0] > 1) {
-                    cpy_A_star_result(path_proposition, best_path);
-                }
-                visited_objective[i] = 1;
-            }
-            else if (path_proposition[0] == 1) {
-                blocked_path_to_objective = 1;
-            }
-            else if (path_proposition[0] < best_path[0]) {
+            if (path_proposition[0] > 1 && path_proposition[0] < best_path[0]) {
+                printf("chemin trouvé\n");
+                blocked_path_to_objective = 0;
                 cpy_A_star_result(path_proposition, best_path);
+                best_path[0] = path_proposition[0];
             }
             free(path_proposition);
         }
     }
 
     unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
-    if (path_proposition[0] == 1) { // vérifie si on peut revenir à son point de départ
+    if (path_proposition[0] <= 1 && *position != initial_start) { // vérifie si on peut revenir à son point de départ
+        if (initial_start == origin_position_player) {
+            printf("BLOQUE RETOUR INITIAL\n");
+        }
         blocked_path_to_objective = 1;
     }
     if (back_to_base) {
+        printf("INITIAL START : %u\n",initial_start);
+        blocked_path_to_objective = 0;
+        printf("DEBLOQUE INITIAL\n");
+        if (path_proposition[0] <= 1) {
+            blocked_path_to_objective = 1;
+            printf("REBLOQUER\n");
+        }
         cpy_A_star_result(path_proposition, best_path);
     }
     free(path_proposition);
-    *size_path = best_path[0];
     if (initial_start == origin_position_player) {
-        printf("BEST PATH : ");
+        printf("BEST PATH : "); 
         for (int i = 0; i<10; i++) {
             printf("%u, ", best_path[i]);
         }
         printf("\n");
     }
+    *size_path = best_path[0];
     return blocked_path_to_objective;
 }
 
-void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
-                 enum dir_t *last_dir, unsigned int *visited_objective) {
+void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position, enum dir_t *last_dir, unsigned int *visited_objective) {
     vertex_t old_position_player = *position;
-    if (*size_path <= 1 || path[*size_path - 1] == *position) {
-        fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
+    int blocked = 0;
+    if (*size_path <= 1) {
+        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
-
-    // Get the next target position
-    vertex_t target = path[(*size_path) - 1];
-
-    // Use the same logic as outgoing_edge_list to check reachability
-
-    vertex_t *reachable = calloc(10, sizeof(unsigned int));
-    unsigned int *distances = calloc(10, sizeof(unsigned int));
-
-    if (*size_path == 0 || target >= graph_player->num_vertices) {
-        // on est bloqué : on ne bouge pas
-        free(reachable);
-        free(distances);
-        return;
+    if (path[0] == graph_player->num_vertices) {
+        blocked = fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
     }
-
-    bool legal_move = false;
-    // Fill reachable positions based on movement rules
-    outgoing_edge_list(*last_dir, old_position_player, reachable, distances);
-
-    // Check if target is in the reachable positions
-    for (int i = 0; i < 10 && reachable[i] != INF; i++) {
-        if (reachable[i] == target) {
-            legal_move = true;
-            break;
+    if (blocked) {
+        printf("BLOCKED FOLLOW\n");
+        unsigned int c;
+        unsigned int *neighbor = graph_get_neighbors(graph_player, *position, &c);
+        *position = neighbor[0];
+        if (*position_player == *position_opponent) {
+            *position_player = neighbor[1];
+        }
+        *size_path = 0;
+    }
+    else {
+        *position = path[(*size_path)-1];
+        (*size_path)--;
+        *last_dir = direction(old_position_player, *position);
+        for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
+            if (*position == graph_player->objectives[i]) {
+                visited_objective[i] = 1;
+            } 
         }
     }
-
-    free(reachable);
-    free(distances);
-
-    if (!legal_move) {
-        // If the move isn't legal, recalculate path with smaller steps
-        fill_path(path, size_path, visited_objective, position, origin_position_player, last_dir);
-        target = path[(*size_path) - 1]; // Get the new next step
-    }
-
-    // Now make the move
-
-    *position = target;
-    (*size_path)--;
-    *last_dir = direction(old_position_player, *position);
-
-    // Check if we've reached an objective
-    for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
-        if (*position == graph_player->objectives[i]) {
-            visited_objective[i] = 1;
-        }
-    }
+    
 }
 
 int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t edge1,
@@ -637,82 +615,93 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 }
 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
-    if (*size_path_opponent <= 0) {
-        fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
+    int blocked = 0;
+    if (*size_path_opponent <= 1 || *size_path_opponent >= graph_player->num_vertices) {
+        blocked = fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
                   origin_position_opponent, previous_dir_opponent);
     }
-    unsigned int close_neighbor = get_close_neighbor(
-        *position_opponent,
-        path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
-                                                   // le sens vers lequel on veut obuger
-    edge1->fr = close_neighbor;
-    edge1->to = *position_opponent; // Au moins une des arêtes coupé
-                                    // par le mur fait partie du chemin
-    struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
-    unsigned int nb_edge_neighbors = get_edge_neighbors(
-        edge_neighbors,
-        *edge1); // on remplit le tableau avec les autres arêtes pouvant compléter le mur
-    if (nb_edge_neighbors == 0) {
-        free(edge_neighbors);
-        return MOVE;
-    }
-    // choix du mur à poser à voir plus tard
-    int valid_wall = 0;
-    int max_slower = 2;
-    unsigned int *predicted_walled_path;
-    for (unsigned int i = 0; i < nb_edge_neighbors; i++) {
-        if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
-            *edge2 = edge_neighbors[i];
-            graph_remove_edge(graph_player, *edge1);
-            graph_remove_edge(graph_player, *edge2);
-            predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
-            unsigned int size_predicted_walled_path = 0;
-            int blocked_path_to_objective = fill_path(
-                predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
-                position_opponent, origin_position_opponent, previous_dir_opponent);
-            graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
-            graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
-            if (!blocked_path_to_objective &&
-                (int)predicted_walled_path[0] - (int)*size_path_opponent > max_slower) {
-                valid_wall = 1;
-                max_slower = predicted_walled_path[0] - (int)*size_path_opponent;
-            }
-            free(predicted_walled_path);
+    if (!blocked) {
+        unsigned int close_neighbor = get_close_neighbor(
+            *position_opponent,
+            path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
+                                                    // le sens vers lequel on veut obuger
+        edge1->fr = close_neighbor;
+        edge1->to = *position_opponent; // Au moins une des arêtes coupé
+                                        // par le mur fait partie du chemin
+        struct edge_t *edge_neighbors = malloc(4 * (sizeof(struct edge_t)));
+        unsigned int nb_edge_neighbors = get_edge_neighbors(
+            edge_neighbors,
+            *edge1); // on remplit le tableau avec les autres arêtes pouvant compléter le mur
+        if (nb_edge_neighbors == 0) {
+            free(edge_neighbors);
+            return MOVE;
         }
-    }
-    if (valid_wall == 0) {
+        // choix du mur à poser à voir plus tard
+        int valid_wall = 0;
+        int max_slower = 2;
+        unsigned int *predicted_walled_path;
+        for (unsigned int i = 0; i < nb_edge_neighbors; i++) {
+            if (wall_impact_path(path_player, size_path_player, *edge1, edge_neighbors[i]) == 0) {
+                *edge2 = edge_neighbors[i];
+                graph_remove_edge(graph_player, *edge1);
+                graph_remove_edge(graph_player, *edge2);
+                predicted_walled_path = calloc(graph_player->num_vertices, sizeof(unsigned int));
+                unsigned int size_predicted_walled_path = 0;
+                int blocked_path_to_objective = fill_path(
+                    predicted_walled_path, &size_predicted_walled_path, visited_objective_opponent,
+                    position_opponent, origin_position_opponent, previous_dir_opponent);
+                graph_add_edge(graph_player, *edge1, direction(edge1->fr, edge1->to));
+                graph_add_edge(graph_player, *edge2, direction(edge2->fr, edge2->to));
+                if (!blocked_path_to_objective &&
+                    (int)predicted_walled_path[0] - (int)*size_path_opponent > max_slower) {
+                    valid_wall = 1;
+                    max_slower = predicted_walled_path[0] - (int)*size_path_opponent;
+                }
+                free(predicted_walled_path);
+            }
+        }
+        if (valid_wall == 0) {
+            free(edge_neighbors);
+            edge1->to = 0;
+            edge1->fr = 0;
+            edge2->to = 0;
+            edge2->fr = 0;
+            return MOVE;
+        }
+        if (edge1->fr !=
+            edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
+            if (edge1->fr == edge2->to) {
+                unsigned int tmp1 = edge2->to;
+                edge2->to = edge2->fr;
+                edge2->fr = tmp1;
+            } else if (edge1->to == edge2->to) {
+                unsigned int tmp2 = edge1->to; // == edge2->to
+                edge1->to = edge1->fr;
+                edge1->fr = tmp2;
+                edge2->to = edge2->fr;
+                edge2->fr = tmp2;
+            } else if (edge1->to == edge2->fr) {
+                unsigned int tmp3 = edge1->to;
+                edge1->to = edge1->fr;
+                edge1->fr = tmp3;
+            }
+        }
         free(edge_neighbors);
+    }
+    else {
         edge1->to = 0;
         edge1->fr = 0;
         edge2->to = 0;
         edge2->fr = 0;
         return MOVE;
     }
-    if (edge1->fr !=
-        edge2->fr) { // vérification que les fr des arêtes coupé par le mur sont les mêmes
-        if (edge1->fr == edge2->to) {
-            unsigned int tmp1 = edge2->to;
-            edge2->to = edge2->fr;
-            edge2->fr = tmp1;
-        } else if (edge1->to == edge2->to) {
-            unsigned int tmp2 = edge1->to; // == edge2->to
-            edge1->to = edge1->fr;
-            edge1->fr = tmp2;
-            edge2->to = edge2->fr;
-            edge2->fr = tmp2;
-        } else if (edge1->to == edge2->fr) {
-            unsigned int tmp3 = edge1->to;
-            edge1->to = edge1->fr;
-            edge1->fr = tmp3;
-        }
-    }
-    free(edge_neighbors);
     return WALL;
 }
 
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
     if (act_t == MOVE) {
-        if (*size_path_player == 0) {
+        if (*size_path_player <= 1 || *size_path_player >= graph_player->num_vertices) {
+            printf("REFILL PATH\n");
             fill_path(path_player, size_path_player, visited_objective_player, position_player,
                       origin_position_player, previous_dir_player);
         }
