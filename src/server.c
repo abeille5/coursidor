@@ -330,6 +330,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
                 return 1;
             }
         }
+        free(neighbor1);
         enum dir_t prev_dir = get_direction_between_vertices(graph, prev, curr);
 
         // Get all reachable vertices from current position
