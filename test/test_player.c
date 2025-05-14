@@ -127,11 +127,8 @@ void play_test() {
 
     // Un premier test sans joueur adverse
     struct graph_t *g = graph_create_triangular(4);
-    g->objectives = malloc(4 * sizeof(unsigned int));
-    g->objectives[0] = 3;
-    g->objectives[0] = 12;
-    g->objectives[0] = 24;
-    g->objectives[0] = 33;
+    unsigned int tab_obj[4] = {3, 33, 24, 12};
+    graph_add_objectives(g, 4, tab_obj);
     g->start[0] = 15;
     g->start[1] = 21;
 
@@ -151,27 +148,27 @@ void play_test() {
         printf("test pour compiler sans warning\n");
     }
     struct move_t move_test = play(previous_move);
-    printf("color : %u, type : %u, sommet : %u, arêtes : (%u, %u), (%u, %u)\n", move_test.c,
-           move_test.t, move_test.m, move_test.e[0].fr, move_test.e[0].to, move_test.e[1].fr,
-           move_test.e[1].to);
-    /*
+    
     assert(is_expected_move(expected_move1, move_test) != 0);
 
     const struct move_t expected_move2 = {.c = 0, .t = 2, .m = 33, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move2, play(previous_move)) != 0);
 
-    const struct move_t expected_move4 = {.c = 0, .t = 2, .m = 24, .e = {{0, 0}, {0, 0}}};
+    const struct move_t expected_move4 = {.c = 0, .t = 2, .m = 29, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move4, play(previous_move)) != 0);
 
-    const struct move_t expected_move5 = {.c = 0, .t = 2, .m = 12, .e = {{0, 0}, {0, 0}}};
+    const struct move_t expected_move5 = {.c = 0, .t = 2, .m = 24, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move5, play(previous_move)) != 0);
 
-    const struct move_t expected_move6 = {.c = 0, .t = 2, .m = 3, .e = {{0, 0}, {0, 0}}};
+    const struct move_t expected_move6 = {.c = 0, .t = 2, .m = 12, .e = {{0, 0}, {0, 0}}};
     assert(is_expected_move(expected_move6, play(previous_move)) != 0);
+
+    const struct move_t expected_move7 = {.c = 0, .t = 2, .m = 3, .e = {{0, 0}, {0, 0}}};
+    assert(is_expected_move(expected_move7, play(previous_move)) != 0);
 
     struct move_t move = play(previous_move);
     assert(move.t == 2);
-    assert(move.m == 2 || move.t == 7);
+    assert(move.m == 2 || move.m == 7);
     if (move.m == 2) {
         move = play(previous_move);
         assert(move.t == 2);
@@ -179,10 +176,10 @@ void play_test() {
         if (move.m == 0) {
             move = play(previous_move);
             assert(move.t == 2);
-            assert(move.t == 9 || move.t == 4);
+            assert(move.m == 9 || move.m == 4);
 
             move = play(previous_move);
-            assert(move.t == 1);
+            assert(move.t == 2);
             assert(move.m == 15);
         } else if (move.m == 11 || move.m == 6) {
             move = play(previous_move);
@@ -223,9 +220,14 @@ void play_test() {
             assert(move.t == 2);
             assert(move.m == 15);
         }
-    }*/
+    }
     finalize();
     printf("OK\n");
+}
+
+void held_karp_test() {
+    printf("Test %s", __func__);
+    
 }
 
 /*
