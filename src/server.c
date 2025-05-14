@@ -102,10 +102,10 @@ enum dir_t *get_direction_30(enum dir_t direction) {
     switch (direction) {
     case NW:
         return_dir[0] = W;
-        return_dir[1] = NE
+        return_dir[1] = NE;
         break;
     case NE:
-        return_dir[0] = NW
+        return_dir[0] = NW;
         return_dir[1] = E;
         break;
     case E:
@@ -117,7 +117,7 @@ enum dir_t *get_direction_30(enum dir_t direction) {
         return_dir[1] = SW;
         break;
     case SW:
-        return_dir[0] = SE
+        return_dir[0] = SE;
         return_dir[1] = W;
         break;
     case W:
@@ -231,7 +231,6 @@ enum dir_t get_direction_between_vertices(struct graph_t *graph, vertex_t start,
     if (start == end)
         return NO_EDGE;
 
-
     vertex_t *queue = malloc(graph->num_vertices * sizeof(vertex_t));
     int *visited = calloc(graph->num_vertices, sizeof(int));
     enum dir_t *first_dir = malloc(graph->num_vertices * sizeof(enum dir_t));
@@ -318,7 +317,6 @@ static int can_reach_all_vertices(struct graph_t *graph, vertex_t start) {
     }
     return -1;
 }
-
 
 int possible_move(struct graph_t *graph, struct move_t move, struct move_t *position_player, int i1,
                   struct move_t *position_player_other, int i2) {
