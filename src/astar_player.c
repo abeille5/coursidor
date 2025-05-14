@@ -523,7 +523,7 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
     unsigned int n = graph_player->num_vertices;
     int back_to_base = 1;
     int blocked_path_to_objective = 0;
-    for (unsigned int j = 0; j <= n; j++) {
+    for (unsigned int j = 0; j < n; j++) {
         best_path[j] = INF;
     }
     best_path[0] = n;
