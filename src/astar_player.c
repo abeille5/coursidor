@@ -39,6 +39,8 @@ static unsigned int *size_path_opponent;
 static enum dir_t *previous_dir_player;
 static enum dir_t *previous_dir_opponent;
 
+static unsigned int nb_wall_placed;
+
 // PLAYING
 
 char const *get_player_name() {
@@ -76,6 +78,8 @@ void initialize(unsigned int player_id, struct graph_t *graph) {
     *previous_dir_opponent = NO_EDGE;
     size_path_opponent = malloc(sizeof(unsigned int));
     *size_path_opponent = 0;
+
+    nb_wall_placed = 0;
 }
 
 unsigned int get_position_player() {
@@ -622,7 +626,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         blocked = fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
                             position_opponent, origin_position_opponent, previous_dir_opponent);
     }
-    if (!blocked) {
+    if (!blocked && nb_wall_placed < graph_player->num_edges / 16) {
         unsigned int close_neighbor = get_close_neighbor(
             *position_opponent,
             path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
@@ -713,6 +717,7 @@ struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t 
         follow_path(path_player, size_path_player, position_player, previous_dir_player,
                     visited_objective_player);
     } else if (act_t == WALL) {
+        nb_wall_placed++;
         graph_remove_edge(graph_player, edge1);
         graph_remove_edge(graph_player, edge2);
         fill_path(path_opponent, size_path_opponent, visited_objective_opponent, position_opponent,
