@@ -302,7 +302,7 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             for (unsigned int i = 0; i < count; i++) {
                 enum dir_t dir =
                     gsl_spmatrix_uint_get(graph->t, position_player[0].m, neighbors[i]);
-                //printf("%d ", neighbors[i]);
+                // printf("%d ", neighbors[i]);
                 if (neighbors[i] == move.m && dir != WALL_DIR && dir != NO_EDGE) {
                     free(neighbors);
                     return 1;
