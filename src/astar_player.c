@@ -533,9 +533,8 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             unsigned int *path_proposition =
                 A_star(*position, graph_player->objectives[i], *last_dir);
             if (path_proposition[0] == 1 &&
-                path_proposition[1] ==
-                    *position) { // vérifie en même temps si on peut toujours accèder à
-                                 // tout les objectifs restant
+                path_proposition[1] == *position) { // vérifie en même temps si on peut toujours
+                                                    // accèder à tout les objectifs restant
                 if (best_path[0] > 1) {
                     cpy_A_star_result(path_proposition, best_path);
                 }
