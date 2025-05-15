@@ -295,6 +295,22 @@ Optimisation ? (représentation graphique)
 
 \section{Améliorations possible et Conclusion}
 
+Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralentis par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, à la place de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
+
+\textbf{Entrée :} Un ensemble de sommet relié par des chemins pondérés
+
+\textbf{Sortie :} Une solution optimale au problème du voyageur de commerce (\textit{Travelling Salesman Problem}). \\
+
+L'algorithme permet de trouver l'ordre optimal permetttant le plus court chemin de parcours des objectifs exactement une fois chacun, puis de revenir au sommet de départ.
+Held-Karp utilise la programmation dynamique sur un \textbf{bitmask} où chaque bit indique si le sommet correspondant a été visité (1) ou non (0). \\
+
+Au lieu d'examiner toutes les permutations possibles des objectifs, il construit des solutions sur des sous-ensembles de sommet. Puis, il réutilise ces solutions de sous-chemins déjà optimisé afin de construire petit à petit un chemin optimal avec tout les sommets.
+En stockant les résultats dans un tableau, il évite de recalculer plusieurs fois la même chose, suivant la logique de mémoïsation. Ce tableau de forme \texttt{dp[S][j]} (S : un sous ensemble de sommet représenté par un bitmask, j : le sommet d'arrivée) est de taille $n \times 2^n$ (complexité spatiale), ce qui est conséquent. 
+Quant à la complexité temporelle, Held-Karp visite $2^n$ sous-ensemble possible, pour chaque sous-ensemble, il calcule le coût pour terminer en chaque objectifs. Enfin, pour remplir \texttt{dp[S][j]}, on regarde tout les sommets de S différent de j (n-1 sommets), d'où l'on aurait pu venir. Soit une complexité temporelle totale en $O(n² \times 2^n)$. Sans la réutilisation des résultats, il aurait fallu calculer les résultats pour toute les permutations ($n!$). Cela permet à l'algorithme d'être utilisable jusqu'à un peu plus de 15 objectifs contre 10-12.\\
+
+La complexité est exponentielle. Cependant, elle permet d'améliorer grandement les performances de notre joueur. De plus, elle permet de limiter le nombre d'appels à A* car nous n'avons plus besoin de calculer les chemins à chaque objectifs pour trouver le meilleur à chaque fois qu'on doit re-remplir un chemin. Seul le tableau contenant les distances des chemins entre les objectifs utilisés par Held-Karp est rempli par A star. \\
+
+Dans le cas où nous aurions remarqué un plus grand nombre d'objectifs, ce qui aurait rendu impossible l'utilisation de Held-Karp, nous aurions plutôt opté pour une stratégie utilisant des algorithmes se rapprochant de la solution optimale d'un TSP comme un \textbf{2-opt} ou \textbf{3-opt}.
 
 \section{Bibliographie / Référence}
 
