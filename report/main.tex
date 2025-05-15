@@ -89,17 +89,6 @@ Ce projet a plusieurs objectifs pédagogiques :
 Le rapport est structuré en suivant les grandes étapes du projet : architecture et découpage, modélisation du plateau, 
 gestion de la partie, stratégies de jeu, validation par les tests, et enfin bilan et perspectives d'amélioration.
 
-
-\section{Architecture générale du projet / Découpage du code}
-
-\begin{itemize}
-  \item Organisation/Découpage des fichiers et des modules
-  \item Rôles des principaux fichiers (\texttt{server.c}, \texttt{astar\_player.c}, \texttt{random\_player.c}, header, Makefile, etc.)
-  \item Clang format
-  \item Manipulation d'outil de gestionnaire de version (GIT)
-\end{itemize}
-
-
 \section{Architecture générale du projet / Découpage du code}
 
 Le projet est organisé de façon modulaire, avec une séparation claire entre le cœur du jeu, les stratégies de joueurs, la gestion des graphes, 
@@ -213,8 +202,28 @@ La boucle continue jusqu'à ce qu'un joueur ait atteint tous ses objectifs et so
 ou qu'une condition de fin soit déclenchée (nombre maximal de tours, coup illégal, etc.).
 
     \item \textbf{Gestion des erreurs et validation des coups} :\\
-    Le serveur vérifie à chaque tour la validité des coups (déplacement autorisé, mur légal, etc.) et gère les cas d'erreur (coup illégal, blocage, etc.) 
-    en affichant un message qui décrit la faute faite par le joueur et en arrêtant la partie si besoin.
+    Le serveur vérifie à chaque tour, grâce à la fonction \texttt{possible\_move}, la validité des coups (déplacement autorisé, mur légal, etc.) et gère les cas d'erreur (coup illégal, blocage, etc.) 
+    en affichant un message qui décrit la faute faite par le joueur et arrête la partie. La gestion des différents types d'erreurs se fait à l'aide d'un \texttt{enum} ayant la configuration suivante : \begin{lstlisting}[language=C]
+enum enum_possible { 
+        MOVE_ALLOWED = 1, ERROR_NO_TYPE_MOVE = 0, 
+        ERROR_INVALID_VERTEX = -1, ERROR_PLAYER_DONT_MOVE = -2, 
+        ERROR_GOING_OPPONENT = -3, ERROR_WALL = -4 };
+    \end{lstlisting}
+    Chaque move est analysé de manière détaillée afin de détecter une potentielle erreur.
+    Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le move est un déplacement (de type \texttt{MOVE}), la fonction renvoie : 
+    \begin{itemize}
+        \item \texttt{ERROR\_PLAYER\_DONT\_MOVE} si le player n'a pas bougé et renvoie la même position.
+        \item \texttt{ERROR\_GOING\_OPPONENT} si le player souhaite se rendre sur une position occupée par l'autre player.
+        \item \texttt{ERROR\_INVALID\_VERTEX} si le sommet visé n'est pas parmi la liste des sommets atteignables.
+        \item \texttt{MOVE\_ALLOWED} sinon.
+    \end{itemize}
+    Dans un premier temps, un test est fait sur les sommets adjaçents, si le déplacement fait partie des sommets adjaçents, le move est correct. Sinon, l'algorithme se doit de vérifier en détail le move.\\
+    Afin de pouvoir gérer les déplacements de 2 ou 3 sommets, il est impératif d'avoir un historique des coups de chaque joueur. Les tableaux de positions \\ 
+    \texttt{position\_player\_handle1} et \texttt{position\_player\_handle2} retracent l'entièreté des coups joués.\\
+    Le cœur de la vérification que propose \texttt{possible\_move} repose sur l'appel de la fonction \texttt{get\_reachable\_vertices}. Cette dernière va renvoyer un tableau de positions atteignables de 2 ou 3 de distance en fonction de sa position actuelle et de sa position précédente et vérifier que le déplacement fait bien partie de cet ensemble.\\
+    Pour finir, si le move est de type \texttt{WALL}, un parcours en largeur est effectué en partant du centre du graphe, si tous les sommets sont atteignables, le move est correct, sinon \texttt{ERROR\_WALL} est renvoyé.\\
+    (\textit{Si le move est de type NO\_TYPE, l'erreur ERROR\_NO\_TYPE\_MOVE est levée.})
+
 
     \item \textbf{Fin de partie et nettoyage} :\\
     Une fois la partie terminée, le serveur appelle la fonction \texttt{finalize} de chaque joueur pour libérer les ressources allouées, 

@@ -152,7 +152,7 @@ void finalize() {
     free(previous_dir_player);
     free(size_path_player);
     free(size_path_opponent);
-    free(visited_objective_player); // Free the objective tracking arrays
+    free(visited_objective_player);
     free(visited_objective_opponent);
 }
 
