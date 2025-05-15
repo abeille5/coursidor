@@ -343,27 +343,8 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             return ERROR_GOING_OPPONENT;
         }
 
-        // First move - only direct neighbors
-        if (i1 == 0) {
-            unsigned int count;
-            unsigned int *neighbors = graph_get_neighbors(graph, position_player[i1].m, &count);
 
-            for (unsigned int i = 0; i < count; i++) {
-                enum dir_t dir =
-                    gsl_spmatrix_uint_get(graph->t, position_player[0].m, neighbors[i]);
-                // printf("%d ", neighbors[i]);
-                if (neighbors[i] == move.m && dir != WALL_DIR && dir != NO_EDGE) {
-                    free(neighbors);
-                    return MOVE_ALLOWED;
-                }
-            }
-            free(neighbors);
-            return ERROR_INVALID_VERTEX;
-        }
 
-        // Subsequent moves
-        vertex_t curr = position_player[i1].m;
-        vertex_t prev = position_player[i1 - 1].m;
 
         // Utilisez la fonction get_direction_between_vertices pour obtenir la direction
         /*
@@ -380,19 +361,24 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             }
         }
         free(neighbor1);
+        if (i1 == 0)
+            return ERROR_INVALID_VERTEX; //cas ou c'est le premier move et que la destination n'est pas dans les sommets adjaçants
+
+        vertex_t curr = position_player[i1].m;
+        vertex_t prev = position_player[i1 - 1].m;
         enum dir_t prev_dir = get_direction_between_vertices(graph, prev, curr);
 
         // Get all reachable vertices from current position
         vertex_t reachable[graph->num_vertices];
         unsigned int num_reachable;
         get_reachable_vertices(graph, curr, prev_dir, reachable, &num_reachable);
-        /*
+        
         printf("Reachable vertices: ");
         for (unsigned int i = 0; i < num_reachable; i++) {
             printf("%d ", reachable[i]);
         }
         printf("\n=================\n");
-        */
+        
         // Check if target is in reachable vertices
         for (unsigned int i = 0; i < num_reachable; i++) {
             if (reachable[i] == move.m) {
@@ -513,7 +499,7 @@ int main(int argc, char *argv[]) {
 
     int first_player = random_player();
 
-    int player1_id, player2_id; // <-- AJOUTE ICI
+    int player1_id, player2_id;
 
     struct edge_t edge_start1 = {.fr = 0, .to = 1};
     struct edge_t edge_start2 = {.fr = 1, .to = 2};
@@ -686,7 +672,6 @@ int main(int argc, char *argv[]) {
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
 
-        // print next round if both player have played
         if (i % 2 == 0 && game) {
             printf("NEXT ROUND\n");
         }

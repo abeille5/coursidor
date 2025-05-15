@@ -13,7 +13,7 @@
 
 \title{\textbf{Coursidor}}
 \author{Enzo Picarel, Raphaël Bely, Arno Donias, Thibault Abeille\\
-Encadrants : Adrien Aguila--Multner, David Renault \\ ENSEIRB-MATMECA – 2025}
+Encadrants : Adrien Aguila--Multner, David Renault \\ ENSEIRB-MATMECA - 2025}
 \date{\today}
 
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
@@ -46,58 +46,200 @@ Encadrants : Adrien Aguila--Multner, David Renault \\ ENSEIRB-MATMECA – 2025}
 \maketitle
 
 \tableofcontents
+\newpage
 
 
 \section{Introduction}
--Présentation du jeu, du contexte, des règles Quoridor et spécifique au coursidor
 
-Objectifs à atteindre
-
-Mouvement des pions (distance, direction, obstacles)
-
-Règles de placement de mur
-
-Conditions de victoire
-
--Objectif pédagogique/académique
-
-Manipulation de librairie dlopen et GSL
-
-Répartition des tâches au sein du groupe
-
-Manipulation d'outil de gestionnaire de version (GIT)
+Le projet \textbf{Coursidor} est une variante du jeu de société Quoridor, créé par Mirko Marchesi en 1997. 
+Dans la version classique, deux joueurs font avancer leur pion sur un plateau carré, avec pour but d'atteindre le côté opposé. 
+Ils peuvent poser des murs pour gêner l'autre, mais sans jamais lui bloquer complètement le passage.
 
 
--Organisation du rapport
+Dans \textbf{Coursidor}, l'objectif est modifié : chaque joueur doit parcourir le plateau pour passer sur un ensemble de bases 
+(appelées \emph{objectifs}), dans n'importe quel ordre, avant de revenir à son point de départ. 
+Le premier à valider tous les objectifs et à revenir gagne la partie. Les joueurs disposent d'un nombre limité de murs, 
+qu'ils peuvent placer pour gêner l'adversaire, mais ils ne doivent jamais l'empêcher totalement de finir la partie.
 
+Le plateau de jeu est modélisé par un graphe, sous-graphe du pavage triangulaire, 
+représenté en mémoire par une matrice creuse au format CSR (Compressed Sparse Row) de la bibliothèque GNU Scientific Library (GSL). 
+Chaque sommet du graphe correspond à une case du plateau, et les arêtes représentent les déplacements possibles. 
+Les directions des arêtes sont codées pour faciliter la gestion des mouvements et des murs.
 
+Chaque tour, un joueur choisit soit de déplacer son pion (en respectant des règles de distance et de direction selon le mouvement précédent), 
+soit de placer un mur sur deux arêtes consécutives d'un sommet. Les coups sont représentés par la structure \texttt{struct move\_t},
+qui indique le type de coup, la couleur du joueur, la position ou les arêtes concernées.
 
+Le cœur du projet repose sur un serveur (\texttt{server.c}) qui gère la partie, initialise le plateau et les joueurs, 
+puis fait jouer les deux clients à tour de rôle. Ces clients sont chargés dynamiquement avec \texttt{dlopen} et \texttt{dlsym},
+ce qui permet de les développer indépendamment du serveur.
+Chaque client suit une interface commune définie dans (\texttt{player.h}) et prend ses décisions de manière autonome, 
+selon sa propre stratégie.
+
+Ce projet a plusieurs objectifs pédagogiques :
+\begin{itemize}
+    \item Comprendre et manipuler des structures de données avancées (graphes, matrices creuses CSR).
+    \item Utiliser la bibliothèque GSL pour la représentation efficace des graphes.
+    \item Maîtriser la programmation modulaire en C, la compilation de bibliothèques partagées, et le chargement dynamique de code (\texttt{dlopen}).
+    \item Mettre en place des stratégies d'intelligence artificielle pour le jeu.
+    \item Organiser le code en modules testables, avec une couverture de tests automatisée.
+    \item Utiliser des outils de gestion de version (Git) et des outils de formatage (Clang Format).
+\end{itemize}
+
+Le rapport est structuré en suivant les grandes étapes du projet : architecture et découpage, modélisation du plateau, 
+gestion de la partie, stratégies de jeu, validation par les tests, et enfin bilan et perspectives d'amélioration.
 
 \section{Architecture générale du projet / Découpage du code}
 
--Organisation/Découpage des fichiers et des modules\\
--Rôles des principaux fichiers (server.c, astar\_player.c, random\_player.c, header, Makefile, etc...)\\
--Clang format
+Le projet est organisé de façon modulaire, avec une séparation claire entre le cœur du jeu, les stratégies de joueurs, la gestion des graphes, 
+et les tests. L'arborescence du dépôt est la suivante :
+
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+  .
+  |-- .clang-format
+  |-- .gitignore
+  |-- install
+  |-- Makefile
+  |-- name.txt
+  |-- README.md
+  |-- report
+  |   `-- main.tex
+  |-- src
+  |   |-- astar_player.c
+  |   |-- astar_player.h
+  |   |-- gen_graph.c
+  |   |-- gen_graph.h
+  |   |-- graph.h
+  |   |-- heldkarp_player.c
+  |   |-- heldkarp_player.h
+  |   |-- move.h
+  |   |-- player.h
+  |   |-- random_player.c
+  |   |-- random_player.h
+  |   `-- server.c
+  `-- test
+      |-- test_graph.c
+      |-- test_main.c
+      `-- test_player.c\end{lstlisting}
+
+\begin{itemize}
+    \item \textbf{src/server.c} : Gère l'organisation de la partie, l'initialisation du plateau, la gestion des joueurs, l'alternance des coups, 
+    le chargement dynamique des clients (\texttt{dlopen}, \texttt{dlsym}), et la vérification des règles globales.
+    \item \textbf{src/astar\_player.c}, \textbf{src/heldkarp\_player.c}, \textbf{src/random\_player.c} : Implémentent différentes stratégies de joueurs automatiques, 
+    chacun étant compilé en bibliothèque partagée (\texttt{.so}) et chargé dynamiquement par le serveur. 
+    Chaque joueur implémente l'interface définie dans \texttt{player.h}.
+    \item \textbf{src/gen\_graph.c}, \textbf{src/gen\_graph.h}, \textbf{src/graph.h} : Gestion de la création, 
+    manipulation et abstraction des graphes de jeu (\texttt{struct graph\_t}), génération des différents plateaux, 
+    et interface avec la bibliothèque GSL (matrices creuses CSR).
+    \item \textbf{src/move.h} : Définit la structure des coups (\texttt{struct move\_t}), les types de coups, les couleurs des joueurs, 
+    et les structures associées (\texttt{struct edge\_t}).
+    \item \textbf{src/player.h} : Spécifie l'interface que chaque client doit implémenter (\lstinline|initialize|, \lstinline|play|, \lstinline|finalize|).
+    \item \textbf{test/} : Contient les fichiers de tests unitaires (\lstinline|test_graph.c|, \lstinline|test_main.c|,\\ \lstinline|test_player.c|), 
+    permettant de valider les fonctions de manipulation de graphes, la génération des plateaux, et le comportement des joueurs.
+    \item \textbf{Makefile} : Automatisation de la compilation, des tests, de l'installation des exécutables et des bibliothèques partagées. 
+    Prend en compte la variable \texttt{GSL\_PATH} pour la portabilité.
+    \item \textbf{.clang-format} : Fichier de configuration pour l'outil de formatage automatique du code source, garantissant une homogénéité du style.
+    \item \textbf{.gitignore} : Liste les fichiers et dossiers à exclure du suivi de version Git (fichiers objets, exécutables, etc.).
+    \item \textbf{README.md} : Documentation synthétique du projet, instructions de compilation et d'exécution.
+\end{itemize}
+
+Le code est formaté automatiquement avec \texttt{clang-format} grâce au fichier de configuration dédié. 
+
+Le suivi des versions et la collaboration sont fais avec Git, avec un fichier \texttt{.gitignore} adapté pour éviter le versionnage des fichiers générés.
+
+Cette organisation permet de séparer clairement la logique du jeu, les stratégies de joueurs, la gestion des graphes et les tests, 
+et facilite l'ajout de nouvelles stratégies ou de nouveaux types de plateaux.
+
 
 \section{Modélisation du plateau avec des graphes}
 
--Structure de données pour le graphe \\
-utilisation de struct graph\_t, gen\_graph.h\\
-Génération des graphes (triangulaire, cyclique, troué)\\
+-Structure de données pour le graphe
+utilisation de struct graph\_t, gen\_graph.h
+Génération des graphes (triangulaire, cyclique, troué)
 
--Représentation avec GSL\\
+-Représentation avec GSL
 
-Matrices creuses CSR\\
-Avantages du format CSR\\
-Interface d’abstraction du graphe (create\_graph, add\_edge\...)
+Matrices creuses CSR
+Avantages du format CSR
+Interface d'abstraction du graphe (create\_graph, add\_edge\...)
+
 
 \section{Communication et gestion de la partie}
 
--Fonctionnement du server
+Le cœur du projet repose sur un serveur (\texttt{src/server.c}) qui fait touner la partie, 
+gère le plateau, les joueurs et l'enchaînement des coups. Le serveur fonctionne selon les étapes suivantes :
 
-chargement dynamiques des players (dlopen)\\
-initialisation de la partie et des players\\
-boucle de jeu 
+\begin{enumerate}
+    \item \textbf{Chargement dynamique des joueurs} :\\
+    Les joueurs sont compilés en bibliothèques partagées (\texttt{.so}) et chargés dynamiquement au lancement du 
+    serveur grâce aux fonctions \texttt{dlopen} et \texttt{dlsym}. 
+    Cette façon de procéder permet de tester facilement différentes stratégies de jeu sans avoir à modifier le code du serveur..\\
+    Exemple d'appel :
+    \begin{lstlisting}[language=C]
+void *player1_handle = dlopen(argv[optind], RTLD_LAZY);
+void *player2_handle = dlopen(argv[optind + 1], RTLD_LAZY); \end{lstlisting}
+
+    \item \textbf{Initialisation de la partie et des joueurs} :\\
+    Le serveur initialise le plateau de jeu (génération du graphe, placement des objectifs), 
+    puis appelle la fonction \texttt{initialize} de chaque joueur pour leur transmettre leur couleur et une copie du plateau. 
+    Il définie aussi les positions de départ et des objectifs à ce moment-là.
+    \begin{lstlisting}[language=C]
+initialize_player(player1_handle, BLACK, graph_p1);
+initialize_player(player2_handle, WHITE, graph_p2); \end{lstlisting}
+    
+
+    \item \textbf{Boucle de jeu} :\\
+    La partie se déroule en alternant les coups entre les deux joueurs. À chaque tour, le serveur appelle la fonction \texttt{play} du 
+    joueur courant via \texttt{dlsym}, en lui passant le dernier coup joué. Le serveur vérifie ensuite la validité du coup (déplacement ou pose de mur), 
+    applique les modifications sur le plateau, et met à jour les positions des joueurs ainsi que l'état des objectifs atteints.
+    \begin{lstlisting}[language=C]
+struct move_t play_move(void *handle, struct move_t previous_move) {
+    struct move_t (*play)(const struct move_t);
+    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    return play(previous_move);
+}\end{lstlisting}
+La boucle continue jusqu'à ce qu'un joueur ait atteint tous ses objectifs et soit revenu à sa base, 
+ou qu'une condition de fin soit déclenchée (nombre maximal de tours, coup illégal, etc.).
+
+    \item \textbf{Gestion des erreurs et validation des coups} :\\
+    Le serveur vérifie à chaque tour, grâce à la fonction \texttt{possible\_move}, la validité des coups (déplacement autorisé, mur légal, etc.) et gère les cas d'erreur (coup illégal, blocage, etc.) 
+    en affichant un message qui décrit la faute faite par le joueur et arrête la partie. La gestion des différents types d'erreurs se fait à l'aide d'un \texttt{enum} ayant la configuration suivante : \begin{lstlisting}[language=C]
+enum enum_possible { 
+        MOVE_ALLOWED = 1, ERROR_NO_TYPE_MOVE = 0, 
+        ERROR_INVALID_VERTEX = -1, ERROR_PLAYER_DONT_MOVE = -2, 
+        ERROR_GOING_OPPONENT = -3, ERROR_WALL = -4 };
+    \end{lstlisting}
+    Chaque move est analysé de manière détaillée afin de détecter une potentielle erreur.
+    Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le move est un déplacement (de type \texttt{MOVE}), la fonction renvoie : 
+    \begin{itemize}
+        \item \texttt{ERROR\_PLAYER\_DONT\_MOVE} si le player n'a pas bougé et renvoie la même position.
+        \item \texttt{ERROR\_GOING\_OPPONENT} si le player souhaite se rendre sur une position occupée par l'autre player.
+        \item \texttt{ERROR\_INVALID\_VERTEX} si le sommet visé n'est pas parmi la liste des sommets atteignables.
+        \item \texttt{MOVE\_ALLOWED} sinon.
+    \end{itemize}
+    Dans un premier temps, un test est fait sur les sommets adjaçents, si le déplacement fait partie des sommets adjaçents, le move est correct. Sinon, l'algorithme se doit de vérifier en détail le move.\\
+    Afin de pouvoir gérer les déplacements de 2 ou 3 sommets, il est impératif d'avoir un historique des coups de chaque joueur. Les tableaux de positions \\ 
+    \texttt{position\_player\_handle1} et \texttt{position\_player\_handle2} retracent l'entièreté des coups joués.\\
+    Le cœur de la vérification que propose \texttt{possible\_move} repose sur l'appel de la fonction \texttt{get\_reachable\_vertices}. Cette dernière va renvoyer un tableau de positions atteignables de 2 ou 3 de distance en fonction de sa position actuelle et de sa position précédente et vérifier que le déplacement fait bien partie de cet ensemble.\\
+    Pour finir, si le move est de type \texttt{WALL}, un parcours en largeur est effectué en partant du centre du graphe, si tous les sommets sont atteignables, le move est correct, sinon \texttt{ERROR\_WALL} est renvoyé.\\
+    (\textit{Si le move est de type NO\_TYPE, l'erreur ERROR\_NO\_TYPE\_MOVE est levée.})
+
+
+    \item \textbf{Fin de partie et nettoyage} :\\
+    Une fois la partie terminée, le serveur appelle la fonction \texttt{finalize} de chaque joueur pour libérer les ressources allouées, 
+    puis détruit le plateau et ferme les bibliothèques partagées.
+    \begin{lstlisting}[language=C]
+finalize_player(player1_handle);
+finalize_player(player2_handle);
+graph_destroy(graph);
+dlclose(player1_handle);
+dlclose(player2_handle);\end{lstlisting}
+\end{enumerate}
+
+Cette architecture modulaire permet de bien séparer la logique du jeu (prise en charge par le serveur) 
+des stratégies des joueurs (contenues dans les bibliothèques dynamiques), 
+ce qui facilite l'ajout de nouveaux comportements ou de règles sans toucher au code principal.
+
 
 \section{Stratégies de jeu et intelligence artificielle}
 
@@ -123,19 +265,27 @@ make test
 -Exemples de scénarios de test\\
 -Couverture de code et robustesse
 
+
 \section{Problèmes rencontrés / Solutions apportées}
 
-Choix pour faire face aux contraintes\\
-Problèmes vs Solution \\
-Optimisation ? (représenation graphique)
+Choix pour faire face aux contraintes
 
-\section{Amélioration possible et Conclusion}
+Problèmes vs Solution 
+
+Optimisation ? (représentation graphique)
+
+
+\section{Améliorations possible et Conclusion}
+
 
 \section{Bibliographie / Référence}
 
-Documentation GSL\\
-Documentation sur dlopen, getopt, etc.\\
-Travaux de L. Glendenning (2005) et P.M.C. Mertens (2006) (dit dans le sujet)\\
+Documentation GSL
+
+Documentation sur dlopen, getopt, etc.
+
+Travaux de L. Glendenning (2005) et P.M.C. Mertens (2006) (dit dans le sujet)
+
 
 \newpage
 

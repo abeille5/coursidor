@@ -1,4 +1,4 @@
-#include "astar_player.h"
+#include "heldkarp_player.h"
 #include "gen_graph.h"
 #include "player.h"
 #include <assert.h>
@@ -45,7 +45,7 @@ static unsigned int index_global_path = 1;
 // PLAYING
 
 char const *get_player_name() {
-    return "JEAN ASTAR";
+    return "JEAN HELDKARP";
 }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
