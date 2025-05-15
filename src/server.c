@@ -425,7 +425,7 @@ int main(int argc, char *argv[]) {
     int max_round = 5;
     int opt;
 
-    unsigned int num_objectives = 2;
+    unsigned int num_objectives = 3;
 
     while ((opt = getopt(argc, argv, "m:t:M:O:")) != -1) {
         switch (opt) {

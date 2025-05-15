@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <math.h>
 #include <stdlib.h>
+#include <time.h>
 
 #define UNUSED(x) (void)(x)
 
@@ -48,6 +49,7 @@ char const *get_player_name() {
 }
 
 void initialize(unsigned int player_id, struct graph_t *graph) {
+    srand((unsigned)time(NULL));
     graph_player = graph;
 
     visited_objective_player = calloc(graph->num_objectives, sizeof(unsigned int));
@@ -88,6 +90,10 @@ unsigned int get_position_player() {
 
 struct move_t play(const struct move_t previous_move) {
     struct move_t next_move;
+    printf("Objectif joueur validé ? : \n");
+    for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
+        printf("obj : %u validé ? %u\n", graph_player->objectives[i], visited_objective_player[i]);
+    }
     if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
         fill_path(path_player, size_path_player, visited_objective_player, position_player,
                   origin_position_player, previous_dir_player);
@@ -265,42 +271,42 @@ void outgoing_edge_list(enum dir_t before, unsigned int v, vertex_t *tab, unsign
         for (int k = graph_player->t->p[v]; k < graph_player->t->p[v + 1]; k++) {
             if ((enum dir_t)graph_player->t->data[k] == dir) {
                 curr = graph_player->t->i[k];
+                if (curr == (vertex_t)(-1))
+                    continue; // no edge that way
+
+                // record the 1-step move (unless it lands on the opponent)
+                if (curr != *position_opponent) {
+                    tab[n] = curr;
+                    dist[n] = 1;
+                    n++;
+                }
+
+                // determine how far we can dash in 'dir'
+                unsigned int maxd = max_lentgh_move(before, dir);
+                vertex_t prev = curr;
+
+                // chain steps 2 and 3
+                for (unsigned int step = 2; step <= maxd; step++) {
+                    vertex_t next = (vertex_t)(-1);
+                    for (int k = graph_player->t->p[prev]; k < graph_player->t->p[prev + 1]; k++) {
+                        if ((enum dir_t)graph_player->t->data[k] == dir) {
+                            next = graph_player->t->i[k];
+                            break;
+                        }
+                    }
+                    if (next == (vertex_t)(-1))
+                        break; // no further edge
+
+                    // record this step if it doesn't land on the opponent
+                    if (next != *position_opponent) {
+                        tab[n] = next;
+                        dist[n] = step;
+                        n++;
+                    }
+                    prev = next;
+                }
                 break;
             }
-        }
-        if (curr == (vertex_t)(-1))
-            continue; // no edge that way
-
-        // record the 1-step move (unless it lands on the opponent)
-        if (curr != *position_opponent) {
-            tab[n] = curr;
-            dist[n] = 1;
-            n++;
-        }
-
-        // determine how far we can dash in 'dir'
-        unsigned int maxd = max_lentgh_move(before, dir);
-        vertex_t prev = curr;
-
-        // chain steps 2 and 3
-        for (unsigned int step = 2; step <= maxd; step++) {
-            vertex_t next = (vertex_t)(-1);
-            for (int k = graph_player->t->p[prev]; k < graph_player->t->p[prev + 1]; k++) {
-                if ((enum dir_t)graph_player->t->data[k] == dir) {
-                    next = graph_player->t->i[k];
-                    break;
-                }
-            }
-            if (next == (vertex_t)(-1))
-                break; // no further edge
-
-            // record this step if it doesn't land on the opponent
-            if (next != *position_opponent) {
-                tab[n] = next;
-                dist[n] = step;
-                n++;
-            }
-            prev = next;
         }
     }
 
@@ -523,48 +529,68 @@ void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
 
 int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective,
               unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
-
+    if (initial_start == origin_position_player) {
+        printf("size path player :%u\n", *size_path);
+    }
     unsigned int n = graph_player->num_vertices;
     int back_to_base = 1;
-    int blocked_path_to_objective = 1;
     for (unsigned int j = 0; j < n; j++) {
         best_path[j] = INF;
     }
     best_path[0] = n;
+    unsigned int one_objective_is_blocked = 0;
+
     for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
         if (visited_objective[i] == 0) {
             back_to_base = 0;
             unsigned int *path_proposition =
                 A_star(*position, graph_player->objectives[i], *last_dir);
-            if (path_proposition[0] > 1 && path_proposition[0] < best_path[0]) {
-                printf("chemin trouvé\n");
-                blocked_path_to_objective = 0;
+
+                if (initial_start == origin_position_player) {
+                    printf("chemin trouvé : %u\n", graph_player->objectives[i]);
+                    for (int i = 0; i < 10; i++) {
+                        printf("%u, ", path_proposition[i]);
+                    }
+                    printf("\n");
+                }  
+
+            if (path_proposition[0] > 1 && path_proposition[0] < best_path[0]) { // on regarde si le chemin est valide
                 cpy_A_star_result(path_proposition, best_path);
                 best_path[0] = path_proposition[0];
             }
+            else if (*position_opponent != visited_objective[i] && path_proposition[0] <= 1) { // si le chemin est invalide et non bloqué par l'adversaire
+                                                                 // => chemin bloqué par un mur donc pas bon
+                if (initial_start == origin_position_player) {
+                    printf("OBJECTIF BLOQUE PAR QUOI ?\n");
+
+                }
+                one_objective_is_blocked = 1;
+            }
+            // Si chemin est invalide et bloqué par l'adversaire, donc pas vraiment inaccessible c'est bon
             free(path_proposition);
         }
     }
 
     unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
     if (path_proposition[0] <= 1 &&
-        *position != initial_start) { // vérifie si on peut revenir à son point de départ
+        *position != initial_start && *position_opponent != initial_start) { // vérifie si on peut revenir à son point de départ
+        one_objective_is_blocked = 1;
         if (initial_start == origin_position_player) {
-            printf("BLOQUE RETOUR INITIAL\n");
+            printf("RETOUR AU POINT DE DEPART BLOQUE PAR INACCESSIBILITE\n");
         }
-        blocked_path_to_objective = 1;
     }
+
     if (back_to_base) {
-        printf("INITIAL START : %u\n", initial_start);
-        blocked_path_to_objective = 0;
-        printf("DEBLOQUE INITIAL\n");
+        printf("RETOUR AU DEPART : %u\n", initial_start);
         if (path_proposition[0] <= 1) {
-            blocked_path_to_objective = 1;
-            printf("REBLOQUER\n");
+            one_objective_is_blocked = 1;
+            printf("VEUT ALLER AU DEPART MAIS JOUEUR ADVERSE DESSUS OU BLOQUE AVANT\n");
         }
         cpy_A_star_result(path_proposition, best_path);
     }
     free(path_proposition);
+
+
     if (initial_start == origin_position_player) {
         printf("BEST PATH : ");
         for (int i = 0; i < 10; i++) {
@@ -572,8 +598,10 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
         }
         printf("\n");
     }
+
+
     *size_path = best_path[0];
-    return blocked_path_to_objective;
+    return one_objective_is_blocked;
 }
 
 void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *position,
@@ -592,13 +620,15 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
         printf("BLOCKED FOLLOW\n");
         unsigned int c;
         unsigned int *neighbor = graph_get_neighbors(graph_player, *position, &c);
-        *position = neighbor[0];
+        unsigned int idx = rand() %c; 
+        *position = neighbor[idx];
         if (*position_player == *position_opponent) {
-            *position_player = neighbor[1];
+            *position_player = neighbor[(idx+1)%c];
         }
         *size_path = 0;
+        *last_dir = direction(old_position_player, *position);
     } else {
-        *position = path[(*size_path) - 1];
+        *position = path[(*size_path)-1];
         (*size_path)--;
         *last_dir = direction(old_position_player, *position);
         for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
@@ -626,11 +656,12 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
         blocked = fill_path(path_opponent, size_path_opponent, visited_objective_opponent,
                             position_opponent, origin_position_opponent, previous_dir_opponent);
     }
-    if (!blocked && nb_wall_placed < graph_player->num_edges / 16) {
+
+    if (!blocked && nb_wall_placed < graph_player->num_edges / 16 && path_opponent[(*size_path_opponent) - 1] >= graph_player->num_vertices) {
         unsigned int close_neighbor = get_close_neighbor(
             *position_opponent,
             path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
-                                                       // le sens vers lequel on veut obuger
+                                                    // le sens vers lequel on veut obuger
         edge1->fr = close_neighbor;
         edge1->to = *position_opponent; // Au moins une des arêtes coupé
                                         // par le mur fait partie du chemin
@@ -693,7 +724,9 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
             }
         }
         free(edge_neighbors);
-    } else {
+    }
+
+    else {
         edge1->to = 0;
         edge1->fr = 0;
         edge2->to = 0;
