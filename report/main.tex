@@ -254,6 +254,50 @@ heuristique
 
 
 -comparaison stratégies, pourquoi astar
+\subsection*{Structure d'un joueur}
+Les joueurs ont à leur disposition 4 fonctions de base leur permettant d'intéragir avec la partie et de prendre des décisions. Comme vu précédement, on retouve les fonctions :
+\begin{description}
+\item \texttt{initialize} : cette fonction sert à transmettre aux joueurs les informations nécessaires au début de la partie
+\item \texttt{play} : cette fonction est le coeur de décision du joueur et renvoie le coup joué par ce dernier
+\item \texttt{finalize} : cette fonction permet de terminer la partie et de libérer la mémoire utilisée par le joueur
+  \item \texttt{get\_player\_name} : cette fonction renvoie simplement une chaîne de caractères contenant le nomdu joueur
+\end{description}
+
+On peut ici détailler un peu plus les fonctions \texttt{initialize}, \texttt{finalize} et \texttt{play} dont le comportement général reste le même quelque soit la stratégie.\\
+La fonction \texttt{initialize} a pour but de transmettre les informations de début de partie nécessaire au bon suivi de cette dernière par le joueur. Ces informations sont sauvegardées dans des variables gloables, ce qui permet de les utiliser à n'importe quel endroit du code. On commence donc par récupérer la matrice d'adjacence du graphe qui sera ensuite utilisé par le joueur dans sa stratégie. Par la suite, la couleur du joueur et de son adversaire sont stockées. Enfin, on initialise les différentes variables globales spécifiques au joueur. Ces variables pariculières peuvent faciliter le suivi de la partie, ou donner des informations nécessaires à la stratégie du joueur.\\
+Inversement, la fonction \texttt{finalize} assure la bonne libération de ces variables globales à la fin de la partie.\\
+Enfin, la fonction \texttt{play} renvoie au serveur le coup joué par le joueur en fonction du coup précédent de l'adversaire. Dans les exemples de nos joueurs, cette fonction s'organise en deux parties : l'actualisation des variables globales et la prise de décision. La première partie modifie tout d'abord le graphe du joueur pour que ce dernier représente la situation réelle de la partie. Dans le cas où l'adversaire place un mur, les deux arêtes concernées sont effacées du graphe. Dans le cas où l'adversaire s'est déplacé, on met à jour sa position dans la variable globale associée. La seconde partie de \texttt{play} définie directement la stratégie du joueur face au coup précédent. Elle varie donc énormément et peut faire appel à des fonctions auxiliaires. Elle renvoie donc le coup joué, dont la validité n'est pas assurée.
+
+Avec cette interface, les joueurs sont autonomes dans leur gestion de la partie et les décisions suivant leur stratégie respectives.
+\subsection*{Exemple d'une stratégie naïve}
+Dans un premier temps, on peut prendre en exemple un joueur simple pour illustrer la structre du joueur. Une stratégie simple et naïve est celle du joueur aléatoire qui se déplace sans réel but sur le plateau de jeu. On désignera par la suite ce joueur par \texttt{random\_player}. Ce joueur comprend les variables suivantes :
+\begin{itemize}
+\item \texttt{graph\_player} : la copie du graphe de jeu
+\item visited\_objectives\_player : la liste de booléens indiquant les objectifs visités par le joueur
+\item visited\_objectives\_opponent : la liste de booléens indiquant les objectifs visités par l'adversaire
+\end{itemize}
+Ces variables sont donc initialisées dans la fonction \texttt{initialize} de \texttt{random\_player}.
+La fonction \texttt{play} de ce joueur reprend la structure expliquée ci-dessus mais varie au niveau du choix du coup joué. Celui-ci est un déplacement sur l'un des voisins du sommet actuel du joueur. La position est mise à jour, et la liste des objectifs visités par le joueur également dans la cas où le joueur se déplacerait sur l'un des objectifs. Pour éviter de renvoyer un coup illégal, le joueur vérifie si le sommet choisi ne correspond pas à la position acteulle de l'adversaire, auquel cas on retire un nouveau voisin.
+\texttt{random\_player} adopte un comportement aléatoire, mais respectant les règles du jeu. Il permet de tester le bon fonctionnement du jeu rapidement. Cette stratégie n'est cependant pas efficace et ne permet pas de remporter la victoire contre un adversaire essyant d'atteindre ses objectifs.
+\subsection*{Présentation de l'algorithme}
+Dans un second temps, nous avons établi une stratégie plus élaborée permettant au joueur de gagner face à des adversaires plus complexes. Cet algorithme évalue la situation actuelle du jeu, et en fonction du placement de chaque joueur par rapport aux objectifs, privilégie le déplacement du joueur ou le placement d'un mur. Le but est d'optimiser le parcours du joueur vers ses objectifs tout en entravant la progression de l'adervsaire. Cette algorithme repose fortement sur l'utilisation de l'algorithme A* pour déterminer les plus courts chemins entre des sommets.\\
+Pour son bon fonctionnement, l'algorithme nécessite certaines informations qui sont stockées sous la forme de variables globales : 
+\begin{itemize}
+\item la position de départ au lancement de la partie
+\item la liste des objectifs visités
+\item la position actuelle
+\item le chemin emprunté
+\item la longueur du chemin emprunté
+\item la direction du déplacement précédent
+  \item le nombre de murs placés
+\end{itemize}
+
+Execpté pour le nombre de murs placés, chacune de ces variables est commune au joueur et à son adversaire. Toutes ces variables sont initialisées par la fonction \texttt{initialize} et libérées par la fonction \texttt{finalize}.
+\subsubsection*{choix du coup (move ou wall)}
+Le coeur de cette stratégie réside dans la capacité de déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en fonction de en comparant la distance séparant le joueur et l'adversaire de leur objectif le plus proche respectif. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire, on compare la longueur du chemin actuel de chaque joueur.\\
+Dans le premier cas où l'adversaire est plus proche de son objectif, le joueur va chercher à le bloquer avec un mur. Il va, dans un premier temps, tener de placer ce mur dans le voisinage de son adversaire. Les arêtes selectionnées sont celles dont l'impact sur le parcours de l'adversaire sera maximal. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. Chaque placement de mur potentiel est simulé pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif.\\
+Dans le second cas où le joueur se trouve plus proche de son objectif que son adversaire ou qu'aucun emplacement de mur n'a convenu, il se déplace. Il suit alors le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
+\subsubsection*{détail A*}
 
 
 \section{Test/Validation}
