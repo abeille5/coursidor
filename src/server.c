@@ -343,9 +343,6 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             return ERROR_GOING_OPPONENT;
         }
 
-
-
-
         // Utilisez la fonction get_direction_between_vertices pour obtenir la direction
         /*
         printf("Previous position: %d\n", prev);
@@ -362,7 +359,8 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         }
         free(neighbor1);
         if (i1 == 0)
-            return ERROR_INVALID_VERTEX; //cas ou c'est le premier move et que la destination n'est pas dans les sommets adjaçants
+            return ERROR_INVALID_VERTEX; // cas ou c'est le premier move et que la destination n'est
+                                         // pas dans les sommets adjaçants
 
         vertex_t curr = position_player[i1].m;
         vertex_t prev = position_player[i1 - 1].m;
@@ -372,13 +370,14 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         vertex_t reachable[graph->num_vertices];
         unsigned int num_reachable;
         get_reachable_vertices(graph, curr, prev_dir, reachable, &num_reachable);
-        
+
+        /*
         printf("Reachable vertices: ");
         for (unsigned int i = 0; i < num_reachable; i++) {
             printf("%d ", reachable[i]);
         }
         printf("\n=================\n");
-        
+        */
         // Check if target is in reachable vertices
         for (unsigned int i = 0; i < num_reachable; i++) {
             if (reachable[i] == move.m) {

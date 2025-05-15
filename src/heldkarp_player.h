@@ -10,15 +10,15 @@ struct hexa_pos {
 };
 
 unsigned int **compute_cost_matrix(unsigned int start, unsigned int *objectives, unsigned int n_obj,
-    enum dir_t init_dir);
+                                   enum dir_t init_dir);
 
 unsigned int *held_karp_tsp(unsigned int **dist, unsigned int n);
 
 int fill_path_opponent(unsigned int *best_path, unsigned int *size_path, unsigned int *position,
-    unsigned int initial_start, enum dir_t *last_dir);
+                       unsigned int initial_start, enum dir_t *last_dir);
 
 void fill_path_player(unsigned int *best_path, unsigned int *size_path, unsigned int *position,
-   unsigned int initial_start, enum dir_t *last_dir);
+                      unsigned int initial_start, enum dir_t *last_dir);
 
 unsigned int get_position_player();
 
@@ -68,7 +68,5 @@ int wall_impact_path(unsigned int *path, unsigned int *size_path, struct edge_t 
 enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2);
 
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2);
-
-
 
 #endif

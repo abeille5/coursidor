@@ -90,10 +90,6 @@ unsigned int get_position_player() {
 
 struct move_t play(const struct move_t previous_move) {
     struct move_t next_move;
-    printf("Objectif joueur validé ? : \n");
-    for (unsigned int i = 0; i<graph_player->num_objectives; i++) {
-        printf("obj : %u validé ? %u\n", graph_player->objectives[i], visited_objective_player[i]);
-    }
     if (previous_move.t == NO_TYPE || previous_move.c == NO_COLOR) {
         fill_path(path_player, size_path_player, visited_objective_player, position_player,
                   origin_position_player, previous_dir_player);
@@ -529,9 +525,6 @@ void cpy_A_star_result(unsigned int *orig, unsigned int *dest) {
 
 int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *visited_objective,
               unsigned int *position, unsigned int initial_start, enum dir_t *last_dir) {
-    if (initial_start == origin_position_player) {
-        printf("size path player :%u\n", *size_path);
-    }
     unsigned int n = graph_player->num_vertices;
     int back_to_base = 1;
     for (unsigned int j = 0; j < n; j++) {
@@ -546,60 +539,35 @@ int fill_path(unsigned int *best_path, unsigned int *size_path, unsigned int *vi
             unsigned int *path_proposition =
                 A_star(*position, graph_player->objectives[i], *last_dir);
 
-                if (initial_start == origin_position_player) {
-                    printf("chemin trouvé : %u\n", graph_player->objectives[i]);
-                    for (int i = 0; i < 10; i++) {
-                        printf("%u, ", path_proposition[i]);
-                    }
-                    printf("\n");
-                }  
-
-            if (path_proposition[0] > 1 && path_proposition[0] < best_path[0]) { // on regarde si le chemin est valide
+            if (path_proposition[0] > 1 &&
+                path_proposition[0] < best_path[0]) { // on regarde si le chemin est valide
                 cpy_A_star_result(path_proposition, best_path);
                 best_path[0] = path_proposition[0];
-            }
-            else if (*position_opponent != visited_objective[i] && path_proposition[0] <= 1) { // si le chemin est invalide et non bloqué par l'adversaire
-                                                                 // => chemin bloqué par un mur donc pas bon
-                if (initial_start == origin_position_player) {
-                    printf("OBJECTIF BLOQUE PAR QUOI ?\n");
-
-                }
+            } else if (*position_opponent != visited_objective[i] &&
+                       path_proposition[0] <=
+                           1) { // si le chemin est invalide et non bloqué par l'adversaire
+                                // => chemin bloqué par un mur donc pas bon
                 one_objective_is_blocked = 1;
             }
-            // Si chemin est invalide et bloqué par l'adversaire, donc pas vraiment inaccessible c'est bon
+            // Si chemin est invalide et bloqué par l'adversaire, donc pas vraiment inaccessible
+            // c'est bon
             free(path_proposition);
         }
     }
 
     unsigned int *path_proposition = A_star(*position, initial_start, *last_dir);
-    if (path_proposition[0] <= 1 &&
-        *position != initial_start && *position_opponent != initial_start) { // vérifie si on peut revenir à son point de départ
+    if (path_proposition[0] <= 1 && *position != initial_start &&
+        *position_opponent != initial_start) { // vérifie si on peut revenir à son point de départ
         one_objective_is_blocked = 1;
-        if (initial_start == origin_position_player) {
-            printf("RETOUR AU POINT DE DEPART BLOQUE PAR INACCESSIBILITE\n");
-        }
     }
 
     if (back_to_base) {
-        printf("RETOUR AU DEPART : %u\n", initial_start);
         if (path_proposition[0] <= 1) {
             one_objective_is_blocked = 1;
-            printf("VEUT ALLER AU DEPART MAIS JOUEUR ADVERSE DESSUS OU BLOQUE AVANT\n");
         }
         cpy_A_star_result(path_proposition, best_path);
     }
     free(path_proposition);
-
-
-    if (initial_start == origin_position_player) {
-        printf("BEST PATH : ");
-        for (int i = 0; i < 10; i++) {
-            printf("%u, ", best_path[i]);
-        }
-        printf("\n");
-    }
-
-
     *size_path = best_path[0];
     return one_objective_is_blocked;
 }
@@ -617,18 +585,17 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
                             last_dir);
     }
     if (blocked) {
-        printf("BLOCKED FOLLOW\n");
         unsigned int c;
         unsigned int *neighbor = graph_get_neighbors(graph_player, *position, &c);
-        unsigned int idx = rand() %c; 
+        unsigned int idx = rand() % c;
         *position = neighbor[idx];
         if (*position_player == *position_opponent) {
-            *position_player = neighbor[(idx+1)%c];
+            *position_player = neighbor[(idx + 1) % c];
         }
         *size_path = 0;
         *last_dir = direction(old_position_player, *position);
     } else {
-        *position = path[(*size_path)-1];
+        *position = path[(*size_path) - 1];
         (*size_path)--;
         *last_dir = direction(old_position_player, *position);
         for (unsigned int i = 0; i < graph_player->num_objectives; i++) {
@@ -657,11 +624,12 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
                             position_opponent, origin_position_opponent, previous_dir_opponent);
     }
 
-    if (!blocked && nb_wall_placed < graph_player->num_edges / 16 && path_opponent[(*size_path_opponent) - 1] >= graph_player->num_vertices) {
+    if (!blocked && nb_wall_placed < graph_player->num_edges / 16 &&
+        path_opponent[(*size_path_opponent) - 1] >= graph_player->num_vertices) {
         unsigned int close_neighbor = get_close_neighbor(
             *position_opponent,
             path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
-                                                    // le sens vers lequel on veut obuger
+                                                       // le sens vers lequel on veut obuger
         edge1->fr = close_neighbor;
         edge1->to = *position_opponent; // Au moins une des arêtes coupé
                                         // par le mur fait partie du chemin
@@ -739,7 +707,6 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
 struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t edge2) {
     if (act_t == MOVE) {
         if (*size_path_player <= 1 || *size_path_player >= graph_player->num_vertices) {
-            printf("REFILL PATH\n");
             fill_path(path_player, size_path_player, visited_objective_player, position_player,
                       origin_position_player, previous_dir_player);
         }
