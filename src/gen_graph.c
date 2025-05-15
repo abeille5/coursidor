@@ -220,6 +220,112 @@ struct graph_t *graph_create_triangular(unsigned int m) {
     return graph;
 }
 
+struct graph_t *graph_create_cyclic(unsigned int m) {
+    unsigned int num_edges = 24 * m - 36;
+    unsigned int num_row = 2 * m - 1;
+
+    struct graph_t *graph = graph_create_triangular(m);
+    if (!graph)
+        return NULL;
+
+    graph->type = CYCLIC;
+
+    unsigned int vertex = 2 * m + 2;
+    unsigned int vertex_middle;
+
+    // Enlever les arêtes de la première moitié
+    for (unsigned int row = 2; row < m; row++) {
+
+        if (row == m - 1) {
+            vertex_middle = vertex;
+        }
+
+        for (unsigned int col = 1; col < m + row - 2; col++) {
+            unsigned int current = vertex++;
+
+            if (col == 1) {
+                if (gsl_spmatrix_uint_get(graph->t, current, current + 1) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current + 1}, NO_EDGE);
+                    graph->num_edges--;
+                }
+            }
+
+            else {
+
+                // Arête horizontale (vers l'est)
+                if (gsl_spmatrix_uint_get(graph->t, current, current + 1) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current + 1}, NO_EDGE);
+                    graph->num_edges--;
+                }
+
+                // Arête diagonale (vers le nord-est)
+                if (gsl_spmatrix_uint_get(graph->t, current, current - m - row + 1) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current - m - row + 1},
+                                    NO_EDGE);
+                    graph->num_edges--;
+                }
+
+                // Arête diagonale (vers le nord-ouest)
+                if (gsl_spmatrix_uint_get(graph->t, current, current - m - row) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current - m - row}, NO_EDGE);
+                    graph->num_edges--;
+                }
+            }
+        }
+        vertex += 3;
+    }
+
+    vertex = vertex_middle;
+
+    // Enlever les arêtes de la deuxième moitié
+    for (unsigned int row = m - 1; row < num_row - 2; row++) {
+        for (unsigned int col = 1; col < m + num_row - row - 3; col++) {
+            unsigned int current = vertex++;
+
+            if (col == 1) {
+                if (gsl_spmatrix_uint_get(graph->t, current, current + 1) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current + 1}, NO_EDGE);
+                    graph->num_edges--;
+                }
+            }
+
+            else {
+                // Arête horizontale (vers l'est)
+                if (gsl_spmatrix_uint_get(graph->t, current, current + 1) != NO_EDGE) {
+                    manual_edge_set(graph, (struct edge_t){current, current + 1}, NO_EDGE);
+                    graph->num_edges--;
+                }
+
+                // Arête diagonale (vers le sud-est)
+                if (gsl_spmatrix_uint_get(graph->t, current, current + m + num_row - row - 1) !=
+                    NO_EDGE) {
+                    manual_edge_set(
+                        graph, (struct edge_t){current, current + m + num_row - row - 1}, NO_EDGE);
+                    graph->num_edges--;
+                }
+
+                // Arête diagonale (vers le sud-ouest)
+                if (gsl_spmatrix_uint_get(graph->t, current, current + m + num_row - row - 2) !=
+                    NO_EDGE) {
+                    manual_edge_set(
+                        graph, (struct edge_t){current, current + m + num_row - row - 2}, NO_EDGE);
+                    graph->num_edges--;
+                }
+            }
+        }
+        vertex += 3;
+    }
+
+    // Vérification du nombre d'arêtes ajoutées
+    if (graph->num_edges != num_edges) {
+        printf("Erreur: Nombre d'arêtes ajoutées (%u) différent du nombre attendu "
+               "(%u)\n",
+               graph->num_edges, num_edges);
+    }
+
+    return graph;
+}
+
 // Obtenir les voisins d'un sommet
 unsigned int *graph_get_neighbors(struct graph_t *graph, unsigned int vertex, unsigned int *count) {
     if (!graph || vertex >= graph->num_vertices || !count) {
@@ -394,9 +500,3 @@ void print_graph_info(struct graph_t *graph) {
         }
     }
 }
-
-#ifdef EXE
-int main() {
-    return 0;
-}
-#endif

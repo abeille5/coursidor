@@ -103,7 +103,7 @@ void test_get_neighbors() {
 void create_graph_test() {
     // Test de création d'un graphe triangular
     printf("\n=== Test du graphe triangular ===\n");
-    struct graph_t *triangular = graph_create_triangular(2);
+    struct graph_t *triangular = graph_create_triangular(3);
     print_graph_info(triangular);
 
     // Afficher la matrice d'adjacence complète
@@ -113,4 +113,15 @@ void create_graph_test() {
     export_graph_to_dot(triangular, "graph.dot");
     system("neato -n -Tpng -Gdpi=500 graph.dot -o graph.png");
     graph_destroy(triangular);
+
+    // Test de création d'un graphe cyclique
+    printf("\n=== Test du graphe cyclique ===\n");
+    struct graph_t *cyclic = graph_create_cyclic(3);
+    print_graph_info(cyclic);
+
+    // Afficher la matrice d'adjacence complète
+    printf("\n=== Matrice d'adjacence du graphe cyclique ===\n");
+    print_adjacency_matrix(cyclic);
+
+    graph_destroy(cyclic);
 }

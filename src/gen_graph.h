@@ -21,7 +21,7 @@ void graph_ensure_csr_format(struct graph_t *graph);
 
 // Fonctions pour créer différents types de graphes
 struct graph_t *graph_create_triangular(unsigned int m);
-// struct graph_t *graph_create_cyclic(unsigned int m);
+struct graph_t *graph_create_cyclic(unsigned int m);
 // struct graph_t *graph_create_holed(unsigned int m);
 
 // Fonctions pour parcourir le graphe
