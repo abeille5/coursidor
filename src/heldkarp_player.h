@@ -1,5 +1,5 @@
-#ifndef _ASTAR_PLAYER_H_
-#define _ASTAR_PLAYER_H_
+#ifndef HELDKARP_PLAYER_H
+#define HELDKARP_PLAYER_H
 
 #include "graph.h"
 #include "move.h"
@@ -71,4 +71,4 @@ struct move_t action(enum move_type_t act_t, struct edge_t edge1, struct edge_t 
 
 
 
-#endif // _ASTAR_PLAYER_H_
+#endif
