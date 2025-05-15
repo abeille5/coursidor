@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -407,7 +407,7 @@ int main(int argc, char *argv[]) {
 
     type++;
 
-    int max_round = 5;
+    int max_round = 500;
     int opt;
 
     unsigned int num_objectives = 2;
@@ -418,7 +418,14 @@ int main(int argc, char *argv[]) {
             size = atoi(optarg);
             break;
         case 't':
-            type = atoi(optarg);
+            if (strcmp(optarg, "T") == 0) {
+                type = TRIANGULAR;
+            } else if (strcmp(optarg, "C") == 0) {
+                type = CYCLIC;
+            } else {
+                fprintf(stderr, "Invalid graph type. Use 'T' for triangular or 'C' for cyclic.\n");
+                exit(EXIT_FAILURE);
+            }
             break;
         case 'M':
             max_round = atoi(optarg) * 2;
@@ -438,7 +445,7 @@ int main(int argc, char *argv[]) {
 
     if (argc - optind < 2) {
         fprintf(stderr,
-                "Usage: %s [-m width] [-t type] [-M max round] <player1.so> "
+                "Usage: %s [-m width] [-t type] [-M max round] [-O num objectives] <player1.so> "
                 "<player2.so>\n",
                 argv[0]);
         return EXIT_FAILURE;
@@ -464,7 +471,7 @@ int main(int argc, char *argv[]) {
 
     // Initialize game graph here
     unsigned int tab[num_objectives];
-    for (unsigned int i = 0; i < num_objectives;) {
+    for (unsigned int i = 0; i < num_objectives / 2;) {
         unsigned int candidate = rand() % num_vertices;
         int already = 0;
         for (unsigned int j = 0; j < i; j++)
@@ -472,15 +479,31 @@ int main(int argc, char *argv[]) {
                 already = 1;
         if (candidate == num_vertices - 1 || candidate == 0)
             already = 1;
-        if (!already)
+        if (!already) {
             tab[i++] = candidate;
+            unsigned int opposite = num_vertices - 1 - candidate;
+            tab[i++] = opposite;
+        }
     }
 
-    struct graph_t *graph = graph_create_triangular(size);
+    // Create the graphs
+    struct graph_t *graph;
+    struct graph_t *graph_p1;
+    struct graph_t *graph_p2;
+    if (type == TRIANGULAR) {
+        graph = graph_create_triangular(size);
+        graph_p1 = graph_create_triangular(size);
+        graph_p2 = graph_create_triangular(size);
+    } else if (type == CYCLIC) {
+        graph = graph_create_cyclic(size);
+        graph_p1 = graph_create_cyclic(size);
+        graph_p2 = graph_create_cyclic(size);
+    } else {
+        fprintf(stderr, "Unknown graph type.\n");
+        exit(EXIT_FAILURE);
+    }
     graph_add_objectives(graph, num_objectives, tab);
-    struct graph_t *graph_p1 = graph_create_triangular(size);
     graph_add_objectives(graph_p1, num_objectives, tab);
-    struct graph_t *graph_p2 = graph_create_triangular(size);
     graph_add_objectives(graph_p2, num_objectives, tab);
 
     // print objectives positions
