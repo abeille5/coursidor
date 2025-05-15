@@ -594,6 +594,7 @@ void follow_path(unsigned int *path, unsigned int *size_path, unsigned int *posi
         }
         *size_path = 0;
         *last_dir = direction(old_position_player, *position);
+        free(neighbor);
     } else {
         *position = path[(*size_path) - 1];
         (*size_path)--;
