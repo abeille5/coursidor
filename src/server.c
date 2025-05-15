@@ -345,9 +345,6 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
 
 
 
-        // Subsequent moves
-        vertex_t curr = position_player[i1].m;
-        vertex_t prev = position_player[i1 - 1].m;
 
         // Utilisez la fonction get_direction_between_vertices pour obtenir la direction
         /*
@@ -364,6 +361,11 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
             }
         }
         free(neighbor1);
+        if (i1 == 0)
+            return ERROR_INVALID_VERTEX; //cas ou c'est le premier move et que la destination n'est pas dans les sommets adjaçants
+
+        vertex_t curr = position_player[i1].m;
+        vertex_t prev = position_player[i1 - 1].m;
         enum dir_t prev_dir = get_direction_between_vertices(graph, prev, curr);
 
         // Get all reachable vertices from current position
