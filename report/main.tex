@@ -89,17 +89,6 @@ Ce projet a plusieurs objectifs pédagogiques :
 Le rapport est structuré en suivant les grandes étapes du projet : architecture et découpage, modélisation du plateau, 
 gestion de la partie, stratégies de jeu, validation par les tests, et enfin bilan et perspectives d'amélioration.
 
-
-\section{Architecture générale du projet / Découpage du code}
-
-\begin{itemize}
-  \item Organisation/Découpage des fichiers et des modules
-  \item Rôles des principaux fichiers (\texttt{server.c}, \texttt{astar\_player.c}, \texttt{random\_player.c}, header, Makefile, etc.)
-  \item Clang format
-  \item Manipulation d'outil de gestionnaire de version (GIT)
-\end{itemize}
-
-
 \section{Architecture générale du projet / Découpage du code}
 
 Le projet est organisé de façon modulaire, avec une séparation claire entre le cœur du jeu, les stratégies de joueurs, la gestion des graphes, 
@@ -213,8 +202,28 @@ La boucle continue jusqu'à ce qu'un joueur ait atteint tous ses objectifs et so
 ou qu'une condition de fin soit déclenchée (nombre maximal de tours, coup illégal, etc.).
 
     \item \textbf{Gestion des erreurs et validation des coups} :\\
-    Le serveur vérifie à chaque tour la validité des coups (déplacement autorisé, mur légal, etc.) et gère les cas d'erreur (coup illégal, blocage, etc.) 
-    en affichant un message qui décrit la faute faite par le joueur et en arrêtant la partie si besoin.
+    Le serveur vérifie à chaque tour, grâce à la fonction \texttt{possible\_move}, la validité des coups (déplacement autorisé, mur légal, etc.) et gère les cas d'erreur (coup illégal, blocage, etc.) 
+    en affichant un message qui décrit la faute faite par le joueur et arrête la partie. La gestion des différents types d'erreurs se fait à l'aide d'un \texttt{enum} ayant la configuration suivante : \begin{lstlisting}[language=C]
+enum enum_possible { 
+        MOVE_ALLOWED = 1, ERROR_NO_TYPE_MOVE = 0, 
+        ERROR_INVALID_VERTEX = -1, ERROR_PLAYER_DONT_MOVE = -2, 
+        ERROR_GOING_OPPONENT = -3, ERROR_WALL = -4 };
+    \end{lstlisting}
+    Chaque move est analysé de manière détaillée afin de détecter une potentielle erreur.
+    Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le move est un déplacement (de type \texttt{MOVE}), la fonction renvoie : 
+    \begin{itemize}
+        \item \texttt{ERROR\_PLAYER\_DONT\_MOVE} si le player n'a pas bougé et renvoie la même position.
+        \item \texttt{ERROR\_GOING\_OPPONENT} si le player souhaite se rendre sur une position occupée par l'autre player.
+        \item \texttt{ERROR\_INVALID\_VERTEX} si le sommet visé n'est pas parmi la liste des sommets atteignables.
+        \item \texttt{MOVE\_ALLOWED} sinon.
+    \end{itemize}
+    Dans un premier temps, un test est fait sur les sommets adjaçents, si le déplacement fait partie des sommets adjaçents, le move est correct. Sinon, l'algorithme se doit de vérifier en détail le move.\\
+    Afin de pouvoir gérer les déplacements de 2 ou 3 sommets, il est impératif d'avoir un historique des coups de chaque joueur. Les tableaux de positions \\ 
+    \texttt{position\_player\_handle1} et \texttt{position\_player\_handle2} retracent l'entièreté des coups joués.\\
+    Le cœur de la vérification que propose \texttt{possible\_move} repose sur l'appel de la fonction \texttt{get\_reachable\_vertices}. Cette dernière va renvoyer un tableau de positions atteignables de 2 ou 3 de distance en fonction de sa position actuelle et de sa position précédente et vérifier que le déplacement fait bien partie de cet ensemble.\\
+    Pour finir, si le move est de type \texttt{WALL}, un parcours en largeur est effectué en partant du centre du graphe, si tous les sommets sont atteignables, le move est correct, sinon \texttt{ERROR\_WALL} est renvoyé.\\
+    (\textit{Si le move est de type NO\_TYPE, l'erreur ERROR\_NO\_TYPE\_MOVE est levée.})
+
 
     \item \textbf{Fin de partie et nettoyage} :\\
     Une fois la partie terminée, le serveur appelle la fonction \texttt{finalize} de chaque joueur pour libérer les ressources allouées, 
@@ -249,12 +258,30 @@ heuristique
 
 \section{Test/Validation}
 
--Stratégie de tests unitaires\\
-fichiers de test, assertions\\
-make test
+Au cours d’un projet, la création de tests utiles et pertinents est impérative pour son bon développement. C’est pourquoi nous avons fait particulièrement attention à cela.
+Chaque fonction que l’on pourrait qualifier de secondaire a été soumise à de nombreux tests unitaires, reflétant au maximum les différentes possibilités du jeu.
+2 aspects du jeu ont été testés en profondeur :
+\begin{itemize}
+\item Les fonctions relatives au \textbf{comportement du joueur} testées dans \texttt{test\_player.c};
+\item Les fonctions relatives au traitement du \textbf{graphe} testées dans \texttt{test\_graph.c};
+\end{itemize}
 
--Exemples de scénarios de test\\
--Couverture de code et robustesse
+Ces fonctions de test sont appelées dans le fichier \texttt{test\_main.c} et compilées et exécutées via la commande \texttt{make test}.
+Ces tests nous ont permis de corriger un certain nombre d’oubli ou de faute d’inattention dans les fonctions.\\
+
+Néanmoins, au niveau des tests des fonctions principales comme la fonction \texttt{play}, il est logiquement impossible de tester un nombre suffisamment important de parties différentes pour détecter toutes les erreurs potentielles. Ce faisant, nous avons opté pour un seul test simple, vérifiant un cas basique et nous sommes reportés sur la vérification du serveur pour faire des tests.
+À la fin du développement, nous nous sommes retrouvés face à une impasse quand le joueur se comportait de manière inattendue sur la ladder. Ainsi, grâce à la commande \texttt{make exec}, nous avons pu faire s’affronter notre joueur \textit{random} et notre joueur \textit{A star}.
+Cela nous a permis, en faisant varier la taille du graphe, le nombre d’objectifs et leurs positions, de découvrir des cas que nos tests ne prenaient pas en compte.\\
+
+Après cela, nous avons rajouté un maximum de logs intéressants comme les chemins trouvés par A star ou des indicateurs des choix que faisaient les fonctions \texttt{play}, \texttt{fill\_path} ou encore \texttt{follow path}. En étudiant ces logs, nous avons pu mieux nous rendre compte des problèmes, bien que parfois, les logs n’étaient pas suffisants et nous devions revoir consciencieusement l’entièreté d’un algorithme.
+
+Enfin, pour valider complètement notre code et s’assurer qu’aucune erreur ne nous aurait échappé, nous avons créé 1 script bash exécutant un grand nombre de fois \texttt{make exec} permettant :
+\begin{itemize} 
+\item de trouver les moves \textbf{illégaux} à l’aide d’une commande \texttt{grep};
+\item de trouver les erreurs mémoire grâce à l’outil \textit{Valgrind};
+\end{itemize}
+
+Nous avons également utilisé l’outil \textit{GDB} quand nous faisions face à des \textit{segmentation fault} afin de retracer la pile d’appel avec un \texttt{backtrace}.
 
 
 \section{Problèmes rencontrés / Solutions apportées}
