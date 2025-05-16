@@ -472,26 +472,30 @@ int main(int argc, char *argv[]) {
 
     // Initialize game graph here
     unsigned int tab[num_objectives];
-    for (unsigned int i=0; i  < num_objectives;i++){
+    for (unsigned int i = 0; i < num_objectives; i++) {
         tab[i] = i;
     }
-    
+
     if (num_objectives % 2 == 1) {
-        tab[num_objectives-1] = (num_vertices-1) / 2;
-        for (unsigned int i = 0 ; i < num_objectives-1;) {
+        tab[num_objectives - 1] = (num_vertices - 1) / 2;
+        for (unsigned int i = 0; i < num_objectives - 1;) {
             unsigned int rand_vert;
             do {
-                 rand_vert = rand() % (num_vertices-1);
-            } while (rand_vert <= 0 || rand_vert == tab[num_objectives-1] || is_in_array(tab,num_objectives,rand_vert) == 1 || rand_vert == num_vertices-1 || rand_vert == 0);
+                rand_vert = rand() % (num_vertices - 1);
+            } while (rand_vert <= 0 || rand_vert == tab[num_objectives - 1] ||
+                     is_in_array(tab, num_objectives, rand_vert) == 1 ||
+                     rand_vert == num_vertices - 1 || rand_vert == 0);
             tab[i++] = rand_vert;
             tab[i++] = num_vertices - 1 - rand_vert;
         }
-    } else { 
-        for (unsigned int i =0 ; i < num_objectives-1;) {
+    } else {
+        for (unsigned int i = 0; i < num_objectives - 1;) {
             unsigned int rand_vert;
             do {
-                 rand_vert = rand() % (num_vertices-1);
-            } while (rand_vert <= 0 || rand_vert == tab[num_objectives-1] || is_in_array(tab,num_objectives,rand_vert) == 1 || rand_vert == num_vertices-1 || rand_vert == 0);
+                rand_vert = rand() % (num_vertices - 1);
+            } while (rand_vert <= 0 || rand_vert == tab[num_objectives - 1] ||
+                     is_in_array(tab, num_objectives, rand_vert) == 1 ||
+                     rand_vert == num_vertices - 1 || rand_vert == 0);
             tab[i++] = rand_vert;
             tab[i++] = num_vertices - 1 - rand_vert;
         }
@@ -511,7 +515,7 @@ int main(int argc, char *argv[]) {
             tab[i++] = opposite;
         }
     }*/
-    
+
     // Create the graphs
     struct graph_t *graph = graph_create_triangular(size);
     struct graph_t *graph_p1 = graph_create_triangular(size);
@@ -715,7 +719,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (i == max_round) {
-        printf("\nNobody win %d tour done\n",max_round/2);
+        printf("\nNobody win %d tour done\n", max_round / 2);
     }
 
     printf("\n=================END OF GAME=================\n");
