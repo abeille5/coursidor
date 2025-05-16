@@ -134,7 +134,7 @@ et les tests. L'arborescence du dépôt est la suivante :
     \item \textbf{src/move.h} : Définit la structure des coups (\texttt{struct move\_t}), les types de coups, les couleurs des joueurs, 
     et les structures associées (\texttt{struct edge\_t}).
     \item \textbf{src/player.h} : Spécifie l'interface que chaque client doit implémenter (\lstinline|initialize|, \lstinline|play|, \lstinline|finalize|).
-    \item \textbf{test/} : Contient les fichiers de tests unitaires (\lstinline|test_graph.c|, \lstinline|test_main.c|,\\ \lstinline|test_player.c|), 
+    \item \textbf{test/} : Contient les fichiers de tests unitaires (\lstinline|test\_graph.c|, \lstinline|test\_main.c|,\\ \lstinline|test\_player.c|), 
     permettant de valider les fonctions de manipulation de graphes, la génération des plateaux, et le comportement des joueurs.
     \item \textbf{Makefile} : Automatisation de la compilation, des tests, de l'installation des exécutables et des bibliothèques partagées. 
     Prend en compte la variable \texttt{GSL\_PATH} pour la portabilité.
@@ -190,8 +190,8 @@ Les deux variantes de plateau de jeux implémentées sont les suivantes :
 
   \item[Cyclique] \texttt{graph\_create\_cyclic(m)} dérive du graphe triangulaire de base :
     \begin{enumerate}
-      \item Appel de \lstinline|graph_create_triangular(m)| pour initialiser la structure.
-      \item Suppression des arêtes intérieures via \lstinline|manual_edge_set(..., NO_EDGE)| :
+      \item Appel de \lstinline|graph\_create\_triangular(m)| pour initialiser la structure.
+      \item Suppression des arêtes intérieures via \lstinline|manual_edge_set(..., NO\_EDGE)| :
         \begin{itemize}
           \item \emph{Première moitié} (lignes $2 \le \text{row} < m$) :  
             suppression des arêtes horizontales et des diagonales nord-est/nord-ouest.
@@ -221,7 +221,7 @@ L'interface implémentée dans \texttt{gen\_graph.h} comprend :
   \item \texttt{struct graph\_t *graph\_create(unsigned int num\_vertices)} : initialisation.
   \item \texttt{void graph\_destroy(struct graph\_t* graph)} : libération de la mémoire utilisée par le graphe.
   \item \texttt{bool graph\_add\_edge(struct graph\_t* graph, struct edge\_t edge, enum \\dir\_t dir)} : ajout d'une arête.
-  \item \texttt{void manual\_edge\_set(struct graph\_t* graph, struct edge\_t edge, enum\\ dir\_t replace)} : modification du type d'une arête().
+  \item \texttt{void manual\_edge\_set(struct graph\_t* graph, struct edge\_t edge, enum\\ dir\_t replace)} : modification du type d'une arête.
   \item \texttt{bool graph\_add\_objectives(struct graph\_t *graph, unsigned int max\_o-\\bjectives, unsigned int *tab)} : ajout d'objectifs.
   \item \texttt{void graph\_ensure\_csr\_format(struct graph\_t*)} : passage en CSR.
 \end{itemize}
@@ -268,10 +268,10 @@ ou qu'une condition de fin soit déclenchée (nombre maximal de tours, coup ill�
     et gère les cas d'erreur (coup illégal, blocage, etc.) 
     en affichant un message qui décrit la faute faite par le joueur et arrête la partie. 
     La gestion des différents types d'erreurs se fait à l'aide d'un \texttt{enum} ayant la configuration suivante : \begin{lstlisting}[language=C]
-enum enum_possible { 
-        MOVE_ALLOWED = 1, ERROR_NO_TYPE_MOVE = 0, 
-        ERROR_INVALID_VERTEX = -1, ERROR_PLAYER_DONT_MOVE = -2, 
-        ERROR_GOING_OPPONENT = -3, ERROR_WALL = -4 };
+enum enum\_possible { 
+        MOVE\_ALLOWED = 1, ERROR\_NO\_TYPE\_MOVE = 0, 
+        ERROR\_INVALID\_VERTEX = -1, ERROR\_PLAYER\_DONT\_MOVE = -2, 
+        ERROR\_GOING\_OPPONENT = -3, ERROR\_WALL = -4 };
     \end{lstlisting}
     Chaque move est analysé de manière détaillée afin de détecter une potentielle erreur.
     Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le move est un déplacement (de type \texttt{MOVE}), 
@@ -298,11 +298,11 @@ enum enum_possible {
     Une fois la partie terminée, le serveur appelle la fonction \texttt{finalize} de chaque joueur pour libérer les ressources allouées, 
     puis détruit le plateau et ferme les bibliothèques partagées.
     \begin{lstlisting}[language=C]
-finalize_player(player1_handle);
-finalize_player(player2_handle);
-graph_destroy(graph);
-dlclose(player1_handle);
-dlclose(player2_handle);\end{lstlisting}
+finalize\_player(player1_handle);
+finalize\_player(player2_handle);
+graph\_destroy(graph);
+dlclose(player1\_handle);
+dlclose(player2\_handle);\end{lstlisting}
 \end{enumerate}
 
 Cette architecture modulaire permet de bien séparer la logique du jeu (prise en charge par le serveur) 
@@ -316,26 +316,26 @@ Dans le jeu Coursidor, il existe de nombreuses stratégies, plus ou moins effica
 Les joueurs ont à leur disposition 4 fonctions de base leur permettant d'intéragir avec la partie et de prendre des décisions. Comme vu précédement, on retouve les fonctions :
 \begin{description}
 \item \texttt{initialize} : cette fonction sert à transmettre aux joueurs les informations nécessaires au début de la partie
-\item \texttt{play} : cette fonction est le coeur de décision du joueur et renvoie le coup joué par ce dernier
+\item \texttt{play} : cette fonction est le cœur de décision du joueur et renvoie le coup joué par ce dernier
 \item \texttt{finalize} : cette fonction permet de terminer la partie et de libérer la mémoire utilisée par le joueur
-  \item \texttt{get\_player\_name} : cette fonction renvoie simplement une chaîne de caractères contenant le nomdu joueur
+  \item \texttt{get\_player\_name} : cette fonction renvoie simplement une chaîne de caractères contenant le nom du joueur
 \end{description}
 
 On peut ici détailler un peu plus les fonctions \texttt{initialize}, \texttt{finalize} et \texttt{play} dont le comportement général reste le même quelque soit la stratégie.\\
-La fonction \texttt{initialize} a pour but de transmettre les informations de début de partie nécessaire au bon suivi de cette dernière par le joueur. Ces informations sont sauvegardées dans des variables gloables, ce qui permet de les utiliser à n'importe quel endroit du code. On commence donc par récupérer la matrice d'adjacence du graphe qui sera ensuite utilisé par le joueur dans sa stratégie. Par la suite, la couleur du joueur et de son adversaire sont stockées. Enfin, on initialise les différentes variables globales spécifiques au joueur. Ces variables pariculières peuvent faciliter le suivi de la partie, ou donner des informations nécessaires à la stratégie du joueur.\\
+La fonction \texttt{initialize} a pour but de transmettre les informations de début de partie nécessaire au bon suivi de cette dernière par le joueur. Ces informations sont sauvegardées dans des variables globales, ce qui permet de les utiliser à n'importe quel endroit du code. On commence donc par récupérer la matrice d'adjacence du graphe qui sera ensuite utilisée par le joueur dans sa stratégie. Par la suite, la couleur du joueur et de son adversaire sont stockées. Enfin, on initialise les différentes variables globales spécifiques au joueur. Ces variables particulières peuvent faciliter le suivi de la partie, ou donner des informations nécessaires à la stratégie du joueur.\\
 Inversement, la fonction \texttt{finalize} assure la bonne libération de ces variables globales à la fin de la partie.\\
 Enfin, la fonction \texttt{play} renvoie au serveur le coup joué par le joueur en fonction du coup précédent de l'adversaire. Dans les exemples de nos joueurs, cette fonction s'organise en deux parties : l'actualisation des variables globales et la prise de décision. La première partie modifie tout d'abord le graphe du joueur pour que ce dernier représente la situation réelle de la partie. Dans le cas où l'adversaire place un mur, les deux arêtes concernées sont effacées du graphe. Dans le cas où l'adversaire s'est déplacé, on met à jour sa position dans la variable globale associée. La seconde partie de \texttt{play} définie directement la stratégie du joueur face au coup précédent. Elle varie donc énormément et peut faire appel à des fonctions auxiliaires. Elle renvoie donc le coup joué, dont la validité n'est pas assurée.
 
-Avec cette interface, les joueurs sont autonomes dans leur gestion de la partie et les décisions suivant leur stratégie respectives.
+Avec cette interface, les joueurs sont autonomes dans leur gestion de la partie et les décisions suivant leur stratégie respective.
 \subsection*{Exemple d'une stratégie naïve}
-Dans un premier temps, on peut prendre en exemple un joueur simple pour illustrer la structre du joueur. Une stratégie simple et naïve est celle du joueur aléatoire qui se déplace sans réel but sur le plateau de jeu. On désignera par la suite ce joueur par \texttt{random\_player}. Ce joueur comprend les variables suivantes :
+Dans un premier temps, on peut prendre en exemple un joueur simple pour illustrer la structure du joueur. Une stratégie simple et naïve est celle du joueur aléatoire qui se déplace sans réel but sur le plateau de jeu. On désignera par la suite ce joueur par \texttt{random\_player}. Ce joueur comprend les variables suivantes :
 \begin{itemize}
 \item \texttt{graph\_player} : la copie du graphe de jeu
 \item visited\_objectives\_player : la liste de booléens indiquant les objectifs visités par le joueur
 \item visited\_objectives\_opponent : la liste de booléens indiquant les objectifs visités par l'adversaire
 \end{itemize}
 Ces variables sont donc initialisées dans la fonction \texttt{initialize} de \texttt{random\_player}.
-La fonction \texttt{play} de ce joueur reprend la structure expliquée ci-dessus mais varie au niveau du choix du coup joué. Celui-ci est un déplacement sur l'un des voisins du sommet actuel du joueur. La position est mise à jour, et la liste des objectifs visités par le joueur également dans la cas où le joueur se déplacerait sur l'un des objectifs. Pour éviter de renvoyer un coup illégal, le joueur vérifie si le sommet choisi ne correspond pas à la position acteulle de l'adversaire, auquel cas on retire un nouveau voisin.
+La fonction \texttt{play} de ce joueur reprend la structure expliquée ci-dessus mais varie au niveau du choix du coup joué. Celui-ci est un déplacement sur l'un des voisins du sommet actuel du joueur. La position est mise à jour, et la liste des objectifs visités par le joueur également dans la cas où le joueur se déplacerait sur l'un des objectifs. Pour éviter de renvoyer un coup illégal, le joueur vérifie si le sommet choisi ne correspond pas à la position actuelle de l'adversaire, auquel cas on retire un nouveau voisin.
 \texttt{random\_player} adopte un comportement aléatoire, mais respectant les règles du jeu. Il permet de tester le bon fonctionnement du jeu rapidement. Cette stratégie n'est cependant pas efficace et ne permet pas de remporter la victoire contre un adversaire essyant d'atteindre ses objectifs.
 \subsection*{Présentation de l'algorithme}
 Dans un second temps, nous avons établi une stratégie plus élaborée permettant au joueur de gagner face à des adversaires plus complexes. Cet algorithme évalue la situation actuelle du jeu, et en fonction du placement de chaque joueur par rapport aux objectifs, privilégie le déplacement du joueur ou le placement d'un mur. Le but est d'optimiser le parcours du joueur vers ses objectifs tout en entravant la progression de l'adervsaire. Cette algorithme repose fortement sur l'utilisation de l'algorithme A* pour déterminer les plus courts chemins entre des sommets.\\
@@ -359,12 +359,12 @@ Execpté pour le nombre de murs placés, chacune de ces variables est commune au
 \end{enumerate}
 De cette manière, les joueurs se déplacent d'objectif en objectif en empruntant les plus courts chemins entre eux jusqu'à retourner à sa position d'origine.
 \subsubsection*{Choix du coup à jouer}
-Le coeur de cette stratégie réside dans la capacité à déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en comparant la distance séparant l'adversaire de son objectif le plus proche respectif avec ou sans mur. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire. Chaque placement de mur potentiel est simulé d'une part pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif, d'autre part pour selectionner les arêtes du voisinnage dont l'impact sur le chemin adverse est maximal.\\
+Le cœur de cette stratégie réside dans la capacité à déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en comparant la distance séparant l'adversaire de son objectif le plus proche respectif avec ou sans mur. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire. Chaque placement de mur potentiel est simulé d'une part pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif, d'autre part pour selectionner les arêtes du voisinnage dont l'impact sur le chemin adverse est maximal.\\
 Dans le cas où le mur ralentit le joueur d'uniquement 2 coup ou moins, on décide qu'il ne sera pas rentable de poser le mur car cela nous coûte aussi un tour de jeu. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. \\
-Dans le cas où le joueur se déplace, il suit  le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
+Dans le cas où le joueur se déplace, il suit le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
 \subsubsection*{A* et heuristique}
 L'algorithme A* est utilisé de nombreuses fois dans cette stratégie. Ce dernier renvoie une liste de sommets, dont la longueur est indiquée dans le premier élément de cette liste. \\
-A* nécessite une heuristique sur le graphe du jeu pour trouver le plus court chemin efficacement. Nous avons décidé de se servir des coordonnées hexagonales de chaque sommets. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme, une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.\\
+A* nécessite une heuristique sur le graphe du jeu pour trouver le plus court chemin efficacement. Nous avons décidé de se servir des coordonnées hexagonales de chaque sommet. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme, une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.\\
 \subsubsection*{Choix de A*}
 Le choix de l'algorithme pour déterminer le plus court chemin s'est fait entre Dijsktra et A*. A l'origine, Dijkstra était favori pour calculer le plus court chemin vers tous les objectifs en même temps. Mais par la suite, nous avons eu besoin de chercher des chemins vers des cibles uniques. Le choix de A* est alors devenu plus judicieux. Il offre plus de flexibilité dans son utilisation. En effet, les chemins trouvées par les algorithmes étant régulièrement mis à épreuve à cause des obstacles, ils doivent être mis à jour. Or il est bien moins coûteux de faire un A* qu'un Dijkstra.
 \section{Test/Validation}
@@ -396,7 +396,7 @@ Nous avons également utilisé l'outil \textit{GDB} quand nous faisions face à 
 
 \section{Améliorations possibles}
 
-Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralentis par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, à la place de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
+Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralenti par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, à la place de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
 
 \textbf{Entrée :} Un ensemble de sommet relié par des chemins pondérés
 
