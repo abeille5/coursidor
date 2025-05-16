@@ -242,18 +242,6 @@ ce qui facilite l'ajout de nouveaux comportements ou de règles sans toucher au 
 
 
 \section{Stratégies de jeu et intelligence artificielle}
-
--joueur aléatoire
-
--astar\_player 
-
-présentation algorithme\\
-adaptation au coursidor\\ 
-gestion des murs \\
-heuristique
-
-
--comparaison stratégies, pourquoi astar
 \subsection*{Structure d'un joueur}
 Les joueurs ont à leur disposition 4 fonctions de base leur permettant d'intéragir avec la partie et de prendre des décisions. Comme vu précédement, on retouve les fonctions :
 \begin{description}
@@ -301,12 +289,14 @@ Execpté pour le nombre de murs placés, chacune de ces variables est commune au
 \end{enumerate}
 De cette manière, les joueurs se déplacent d'objectif en objectif en empruntant les plus courts chemins entre eux jusqu'à retourner à sa position d'origine.
 \subsubsection*{Choix du coup à jouer}
-Le coeur de cette stratégie réside dans la capacité de déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en fonction de en comparant la distance séparant le joueur et l'adversaire de leur objectif le plus proche respectif. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire, on compare la longueur du chemin actuel de chaque joueur.\\
-Dans le premier cas où l'adversaire est plus proche de son objectif, le joueur va chercher à le bloquer avec un mur. Il va, dans un premier temps, tener de placer ce mur dans le voisinage de son adversaire. Les arêtes selectionnées sont celles dont l'impact sur le parcours de l'adversaire sera maximal. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. Chaque placement de mur potentiel est simulé pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif.\\
+Le coeur de cette stratégie réside dans la capacité à déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait  en comparant la distance séparant le joueur et l'adversaire de leur objectif le plus proche respectif. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire, on compare la longueur du chemin actuel de chaque joueur.\\
+Dans le premier cas où l'adversaire est plus proche de son objectif, le joueur va chercher à le bloquer avec un mur. Il va, dans un premier temps, tenter de placer ce mur dans le voisinage de son adversaire. Les arêtes selectionnées sont celles dont l'impact sur le parcours de l'adversaire est maximal. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. Chaque placement de mur potentiel est simulé pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif.\\
 Dans le second cas où le joueur se trouve plus proche de son objectif que son adversaire ou qu'aucun emplacement de mur n'a convenu, il se déplace. Il suit alors le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
 \subsubsection*{A* et heuristique}
 L'algorithme A* est utilisé de nombreuses fois dans cette stratégie. Ce dernier renvoie une liste de sommets, dont la longueur est indiquée dans le premier élément de cette liste. \\
-A* nécessite une heuristique sur le graphe du jeu. Il a don été décidé de se servir des coordonnées hexagonales de chaque sommets, définies comme un couple $(q, r)$. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme. Il s'agit d'une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.
+A* nécessite une heuristique sur le graphe du jeu pour trouver le plus court chemin efficacement. Nous avons décidé de se servir des coordonnées hexagonales de chaque sommets. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme, une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.\\
+\subsubsection*{Choix de A*}
+Le choix de l'algorithme pour déterminer le plus court chemin s'est fait entre Dijsktra et A*. A l'origine, Dijkstra était favori pour calculer le plus court chemin vers tous les objectifs en même temps. Mais par la suite, nous avons eu besoin de chercher des chemins vers des cibles uniques. Le choix de A* est alors devenu plus judicieux. Il offre plus de flexibilité dans son utilisation.
 \section{Test/Validation}
 
 Au cours d’un projet, la création de tests utiles et pertinents est impérative pour son bon développement. C’est pourquoi nous avons fait particulièrement attention à cela.
@@ -342,6 +332,7 @@ Choix pour faire face aux contraintes
 Problèmes vs Solution 
 
 Optimisation ? (représentation graphique)
+
 
 
 \section{Améliorations possible et Conclusion}
