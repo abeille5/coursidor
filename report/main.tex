@@ -228,12 +228,12 @@ L'interface implémentée dans \texttt{gen\_graph.h} comprend :
 
 \section{Communication et gestion de la partie}
 
-Le cœur du projet repose sur un serveur (\texttt{src/server.c}) qui fait touner la partie, 
+Le cœur du projet repose sur un serveur (\texttt{src/server.c}) qui fait tourner la partie, 
 gère le plateau, les joueurs et l'enchaînement des coups. Le serveur fonctionne selon les étapes suivantes :
 
 \begin{enumerate}
     \item \textbf{Chargement dynamique des joueurs} :\\
-    Les joueurs sont compilés en bibliothèques partagées (\texttt{.so}) et chargés dynamiquement au lancement du 
+    Les joueurs sont compilés en bibliothèques partagées (\texttt{.so}) et chargées dynamiquement au lancement du 
     serveur grâce aux fonctions \texttt{dlopen} et \texttt{dlsym}. 
     Cette façon de procéder permet de tester facilement différentes stratégies de jeu sans avoir à modifier le code du serveur..\\
     Exemple d'appel :
@@ -274,7 +274,7 @@ enum enum\_possible {
         ERROR\_GOING\_OPPONENT = -3, ERROR\_WALL = -4 };
     \end{lstlisting}
     Chaque move est analysé de manière détaillée afin de détecter une potentielle erreur.
-    Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le move est un déplacement (de type \texttt{MOVE}), 
+    Le processus de vérification des coups se fait en plusieurs étapes. Dans le cas où le mouvement est un déplacement (de type \texttt{MOVE}), 
     la fonction renvoie : 
     \begin{itemize}
         \item \texttt{ERROR\_PLAYER\_DONT\_MOVE} si le player n'a pas bougé et renvoie la même position.
@@ -282,16 +282,16 @@ enum enum\_possible {
         \item \texttt{ERROR\_INVALID\_VERTEX} si le sommet visé n'est pas parmi la liste des sommets atteignables.
         \item \texttt{MOVE\_ALLOWED} sinon.
     \end{itemize}
-    Dans un premier temps, un test est fait sur les sommets adjaçents, si le déplacement fait partie des sommets adjaçents, le move est correct. 
-    Sinon, l'algorithme se doit de vérifier en détail le move.\\
+    Dans un premier temps, un test est fait sur les sommets adjaçents, si le déplacement fait partie des sommets adjaçents, le mouvement est correct. 
+    Sinon, l'algorithme se doit de vérifier en détail le mouvement.\\
     Afin de pouvoir gérer les déplacements de 2 ou 3 sommets, il est impératif d'avoir un historique des coups de chaque joueur. 
     Les tableaux de positions\\ \texttt{position\_player\_handle1} et \texttt{position\_player\_handle2} retracent l'entièreté des coups joués.\\
     Le cœur de la vérification que propose \texttt{possible\_move} repose sur l'appel de la fonction \texttt{get\_reachable\_vertices}. 
     Cette dernière va renvoyer un tableau de positions atteignables de 2 ou 3 de distance en fonction de sa position actuelle et 
     de sa position précédente et vérifier que le déplacement fait bien partie de cet ensemble.\\
-    Pour finir, si le move est de type \texttt{WALL}, un parcours en largeur est effectué en partant du centre du graphe, 
-    si tous les sommets sont atteignables, le move est correct, sinon \texttt{ERROR\_WALL} est renvoyé.\\
-    (\textit{Si le move est de type NO\_TYPE, l'erreur ERROR\_NO\_TYPE\_MOVE est levée.})
+    Pour finir, si le mouvement est de type \texttt{WALL}, un parcours en largeur est effectué en partant du centre du graphe, 
+    si tous les sommets sont atteignables, le mouvement est correct, sinon \texttt{ERROR\_WALL} est renvoyé.\\
+    (\textit{Si le mouvement est de type NO\_TYPE, l'erreur ERROR\_NO\_TYPE\_MOVE est levée.})
 
 
     \item \textbf{Fin de partie et nettoyage} :\\
@@ -359,18 +359,19 @@ Execpté pour le nombre de murs placés, chacune de ces variables est commune au
 \end{enumerate}
 De cette manière, les joueurs se déplacent d'objectif en objectif en empruntant les plus courts chemins entre eux jusqu'à retourner à sa position d'origine.
 \subsubsection*{Choix du coup à jouer}
+Le coeur de cette stratégie réside dans la capacité à déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en comparant la distance séparant l'adversaire de son objectif le plus proche respectif avec ou sans mur. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire. Chaque placement de mur potentiel est simulé. D'une part pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif, d'autre part pour selectionner les arêtes du voisinnage dont l'impact sur le chemin adverse est maximal.\\
 Le cœur de cette stratégie réside dans la capacité à déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en comparant la distance séparant l'adversaire de son objectif le plus proche respectif avec ou sans mur. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire. Chaque placement de mur potentiel est simulé d'une part pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif, d'autre part pour selectionner les arêtes du voisinnage dont l'impact sur le chemin adverse est maximal.\\
 Dans le cas où le mur ralentit le joueur d'uniquement 2 coup ou moins, on décide qu'il ne sera pas rentable de poser le mur car cela nous coûte aussi un tour de jeu. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. \\
 Dans le cas où le joueur se déplace, il suit le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
 \subsubsection*{A* et heuristique}
 L'algorithme A* est utilisé de nombreuses fois dans cette stratégie. Ce dernier renvoie une liste de sommets, dont la longueur est indiquée dans le premier élément de cette liste. \\
-A* nécessite une heuristique sur le graphe du jeu pour trouver le plus court chemin efficacement. Nous avons décidé de se servir des coordonnées hexagonales de chaque sommet. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme, une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.\\
+A* nécessite une heuristique sur le graphe du jeu pour trouver le plus court chemin efficacement. Nous avons décidé de se servir des coordonnées hexagonales de chaque sommet. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme, une métrique simple qui donne une bonne approximation de la distance à parcourir. Nous divisons cette distance par 3 pour prendre en compte le fait que le joueur peux avancer au maximum à 3 sommets plus loin, cela permet de garder l'heuristique admissible le plus longtemps possible ($h(x) < L(x)$ avec $L(x)$ la distance minimale à l'objectif). Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué, cela peut impliquer que l'heuristique perd son admissibilité au cours de la partie. Ainsi, dans la majorité des cas, A* renvoie alors toujours le chemin le plus court, si ce dernier existe.\\
 \subsubsection*{Choix de A*}
 Le choix de l'algorithme pour déterminer le plus court chemin s'est fait entre Dijsktra et A*. A l'origine, Dijkstra était favori pour calculer le plus court chemin vers tous les objectifs en même temps. Mais par la suite, nous avons eu besoin de chercher des chemins vers des cibles uniques. Le choix de A* est alors devenu plus judicieux. Il offre plus de flexibilité dans son utilisation. En effet, les chemins trouvées par les algorithmes étant régulièrement mis à épreuve à cause des obstacles, ils doivent être mis à jour. Or il est bien moins coûteux de faire un A* qu'un Dijkstra.
 \section{Test/Validation}
 
 Au cours d'un projet, la création de tests utiles et pertinents est impérative pour son bon développement. C'est pourquoi nous avons fait particulièrement attention à cela.
-Chaque fonction que l'on pourrait qualifier de secondaire a été soumise à de nombreux tests unitaires, reflétant au maximum les différentes possibilités du jeu.
+Chaque fonction que nous pourrions qualifier de secondaire a été soumise à de nombreux tests unitaires, reflétant au maximum les différentes possibilités du jeu.
 2 aspects du jeu ont été testés en profondeur :
 \begin{itemize}
 \item Les fonctions relatives au \textbf{comportement du joueur} testées dans \texttt{test\_player.c};
@@ -396,7 +397,7 @@ Nous avons également utilisé l'outil \textit{GDB} quand nous faisions face à 
 
 \section{Améliorations possibles}
 
-Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralenti par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, à la place de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
+Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralenti par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, en parallèle de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
 
 \textbf{Entrée :} Un ensemble de sommet relié par des chemins pondérés
 
@@ -407,16 +408,16 @@ Held-Karp utilise la programmation dynamique sur un \textbf{bitmask} où chaque 
 
 Au lieu d'examiner toutes les permutations possibles des objectifs, il construit des solutions sur des sous-ensembles de sommet. Puis, il réutilise ces solutions de sous-chemins déjà optimisé afin de construire petit à petit un chemin optimal avec tout les sommets.
 En stockant les résultats dans un tableau, il évite de recalculer plusieurs fois la même chose, suivant la logique de mémoïsation. Ce tableau de forme \texttt{dp[S][j]} (S : un sous ensemble de sommet représenté par un bitmask, j : le sommet d'arrivée) est de taille $n \times 2^n$ (complexité spatiale), ce qui est conséquent. 
-Quant à la complexité temporelle, Held-Karp visite $2^n$ sous-ensemble possible, pour chaque sous-ensemble, il calcule le coût pour terminer en chaque objectifs. Enfin, pour remplir \texttt{dp[S][j]}, on regarde tout les sommets de S différent de j (n-1 sommets), d'où l'on aurait pu venir. Soit une complexité temporelle totale en $O(n² \times 2^n)$. Sans la réutilisation des résultats, il aurait fallu calculer les résultats pour toute les permutations ($n!$). Cela permet à l'algorithme d'être utilisable jusqu'à un peu plus de 15 objectifs contre 10-12.\\
+Quant à la complexité temporelle, Held-Karp visite $2^n$ sous-ensemble possible, pour chaque sous-ensemble, il calcule le coût pour terminer en chaque objectifs. Enfin, pour remplir \texttt{dp[S][j]}, on regarde tout les sommets de S différent de j (n-1 sommets), d'où l'on aurait pu venir. Soit une complexité temporelle totale en $O(n² \times 2^n)$. Sans la réutilisation des résultats, il aurait fallu calculer les résultats pour toute les permutations ($n!$). Grâce à cette optimisation, l’algorithme reste utilisable jusqu’à environ 15 objectifs, contre seulement 10 à 12 pour une approche par permutations complètes.\\
 
 La complexité est exponentielle. Cependant, elle permet d'améliorer grandement les performances de notre joueur. De plus, elle permet de limiter le nombre d'appels à A* car nous n'avons plus besoin de calculer les chemins à chaque objectifs pour trouver le meilleur à chaque fois qu'on doit re-remplir un chemin. Seul le tableau contenant les distances des chemins entre les objectifs utilisés par Held-Karp est rempli par A star. \\
 
 Dans le cas où nous aurions remarqué un plus grand nombre d'objectifs, ce qui aurait rendu impossible l'utilisation de Held-Karp, nous aurions plutôt opté pour une stratégie utilisant des algorithmes se rapprochant de la solution optimale d'un TSP comme un \textbf{2-opt} ou \textbf{3-opt}.
 \section{Conclusion}
-Dans ce projet, nous avons développé une implémentation du jeu corsidor en 2 parties distinctes : serveur et joueur.\\
-La bibliothèquee \texttt{dlopen} permet d'utiliser du code C de manière dynamique pour les parties. Cela signifie que l'on peut obtenir une éxecution différente avec une unique compilation des fichiers. Cela casse l'aspect statique du langage C et offre plus de liberté pour le gestion des parties et de différents joueurs simultanément. De plus, cette bibliotèque permet à l'interface des joueurs d'être plus abstraite car totalement indépendante de l'implémentation.\\
+Dans ce projet, nous avons développé une implémentation du jeu Coursidor en 2 parties distinctes : serveur et joueur.\\
+La bibliothèque \texttt{dlopen} permet d'utiliser du code C de manière dynamique pour les parties. Cela signifie que l'on peut obtenir une execution différente avec une unique compilation des fichiers. Cela casse l'aspect statique du langage C et offre plus de liberté pour le gestion des parties et de différents joueurs simultanément. De plus, cette bibliothèque permet à l'interface des joueurs d'être plus abstraite car totalement indépendante de l'implémentation.\\
 Du côté des joueurs, la recherche de la stratégie est une partie importante du développement. Nous avons pu voir différents algorithmes, plus ou moins performants.\\
-De plus, ce projet comprend un nombre important de fonctions auxiliaires dont le comportement doit être assuré. Pour cela, les tests de ces fonctions ainsi que leur fiabilité sont un point qui demande une certaine réflexion et méthode. La couverture de ces tests a notament permis de révéler certains comportements imprévus ou non maîtrisés de parties du code.\\
+De plus, ce projet comprend un nombre important de fonctions auxiliaires dont le comportement doit être assuré. Pour cela, les tests de ces fonctions ainsi que leur fiabilité sont un point qui demande une certaine réflexion et méthode. La couverture de ces tests a notamment permis de révéler certains comportements imprévus ou non maîtrisés de parties du code.\\
 
 \section{Bibliographie / Référence}
 
