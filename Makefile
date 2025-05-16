@@ -60,7 +60,7 @@ client3: heldkarp_player.o gen_graph.o
 
 exec:
 	@echo "Executing server..."
-	@./install/server -m 4 -M 50 install/astar_player.so install/random_player.so
+	@./install/server -m 5 -M 50 install/astar_player.so install/random_player.so
 
 build_tests: test_main.o test_graph.o test_player.o gen_graph_cov.o player_cov.o
 	@echo "Compiling tests..."

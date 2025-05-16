@@ -131,10 +131,11 @@ enum dir_t *get_direction_30(enum dir_t direction) {
     return return_dir;
 }
 
-static int is_in_array(vertex_t *arr, unsigned int len, vertex_t v) {
-    for (unsigned int i = 0; i < len; i++)
+int is_in_array(vertex_t *arr, unsigned int len, vertex_t v) {
+    for (unsigned int i = 0; i < len; i++) {
         if (arr[i] == v)
             return 1;
+    }
     return 0;
 }
 
@@ -410,7 +411,7 @@ int main(int argc, char *argv[]) {
     int max_round = 500;
     int opt;
 
-    unsigned int num_objectives = 2;
+    unsigned int num_objectives = 6;
 
     while ((opt = getopt(argc, argv, "m:t:M:O:")) != -1) {
         switch (opt) {
@@ -471,6 +472,31 @@ int main(int argc, char *argv[]) {
 
     // Initialize game graph here
     unsigned int tab[num_objectives];
+    for (unsigned int i=0; i  < num_objectives;i++){
+        tab[i] = i;
+    }
+    
+    if (num_objectives % 2 == 1) {
+        tab[num_objectives-1] = (num_vertices-1) / 2;
+        for (unsigned int i = 0 ; i < num_objectives-1;) {
+            unsigned int rand_vert;
+            do {
+                 rand_vert = rand() % (num_vertices-1);
+            } while (rand_vert <= 0 || rand_vert == tab[num_objectives-1] || is_in_array(tab,num_objectives,rand_vert) == 1 || rand_vert == num_vertices-1 || rand_vert == 0);
+            tab[i++] = rand_vert;
+            tab[i++] = num_vertices - 1 - rand_vert;
+        }
+    } else { 
+        for (unsigned int i =0 ; i < num_objectives-1;) {
+            unsigned int rand_vert;
+            do {
+                 rand_vert = rand() % (num_vertices-1);
+            } while (rand_vert <= 0 || rand_vert == tab[num_objectives-1] || is_in_array(tab,num_objectives,rand_vert) == 1 || rand_vert == num_vertices-1 || rand_vert == 0);
+            tab[i++] = rand_vert;
+            tab[i++] = num_vertices - 1 - rand_vert;
+        }
+    }
+    /*
     for (unsigned int i = 0; i < num_objectives / 2;) {
         unsigned int candidate = rand() % num_vertices;
         int already = 0;
@@ -484,8 +510,8 @@ int main(int argc, char *argv[]) {
             unsigned int opposite = num_vertices - 1 - candidate;
             tab[i++] = opposite;
         }
-    }
-
+    }*/
+    
     // Create the graphs
     struct graph_t *graph = graph_create_triangular(size);
     struct graph_t *graph_p1 = graph_create_triangular(size);
@@ -683,9 +709,13 @@ int main(int argc, char *argv[]) {
         current_player = switch_player(current_player, player1_handle, player2_handle);
         i++;
 
-        if (i % 2 == 0 && game) {
+        if (i % 2 == 0 && game && i < max_round) {
             printf("NEXT ROUND\n");
         }
+    }
+
+    if (i == max_round) {
+        printf("\nNobody win %d tour done\n",max_round/2);
     }
 
     printf("\n=================END OF GAME=================\n");

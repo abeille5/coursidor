@@ -19,9 +19,11 @@ nb_error=0
 nb_error_valgrind=0
 for i in $(seq 1 "$nb")
 do
-    exec=$(make exec)
+    nb_obj=$((RANDOM % 5 + 1))
+    echo "$nb_obj"
+    exec=$(./install/server -m 4 -M 50 -O $nb_obj install/astar_player.so install/random_player.so)
     error_illegal=$(echo "$exec" | grep ILLEGAL)
-    valgrind_output=$(valgrind --leak-check=full ./install/server -m 4 -M 50 install/astar_player.so install/random_player.so 2>&1)
+    valgrind_output=$(valgrind --leak-check=full ./install/server -m 4 -M 50 -O $nb_obj install/astar_player.so install/random_player.so 2>&1)
     valgrind_error=$(echo "$valgrind_output" | grep "All heap blocks were freed")
     
     if [ -n "$error_illegal" ]
@@ -33,6 +35,7 @@ do
     if [ -z "$valgrind_error" ]
     then
         nb_error_valgrind=$((nb_error_valgrind + 1))
+        echo "$exec"
         echo "$valgrind_output"
     fi
 done
