@@ -10,6 +10,7 @@
 struct graph_t *graph_create(unsigned int num_vertices);
 void graph_destroy(struct graph_t *graph);
 bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir);
+bool graph_add_edge_compressed(struct graph_t *graph, struct edge_t edge, enum dir_t dir);
 bool graph_remove_edge(struct graph_t *graph, struct edge_t edge);
 void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t replace);
 enum dir_t graph_get_edge_direction(struct graph_t *graph, struct edge_t edge);
