@@ -292,14 +292,21 @@ Pour son bon fonctionnement, l'algorithme nécessite certaines informations qui 
   \item le nombre de murs placés
 \end{itemize}
 
-Execpté pour le nombre de murs placés, chacune de ces variables est commune au joueur et à son adversaire. Toutes ces variables sont initialisées par la fonction \texttt{initialize} et libérées par la fonction \texttt{finalize}.
-\subsubsection*{choix du coup (move ou wall)}
+Execpté pour le nombre de murs placés, chacune de ces variables est commune au joueur et à son adversaire. Toutes ces variables sont initialisées par la fonction \texttt{initialize} et libérées par la fonction \texttt{finalize}. Elles servent donc à garder en mémoire le parcours du joueur d'un objectf à l'autre, mais également celui de l'adversaire. En effet, il est supposé qu'il se dirigera vers l'objectif le plus proche comme le joueur, suivant le plus court chemin. Ainsi, le parcours de chaque joueur est défini suit l'algorithme suivant :
+\begin{enumerate}
+\item trouver l'objectif le plus proche
+\item suivre le plus court chemin pour l'atteindre
+\item si le chemin est entravé, recommencer
+  \item une fois arrivé à destination, noter l'objectif comme atteint puis recommencer
+\end{enumerate}
+De cette manière, les joueurs se déplacent d'objectif en objectif en empruntant les plus courts chemins entre eux jusqu'à retourner à sa position d'origine.
+\subsubsection*{Choix du coup à jouer}
 Le coeur de cette stratégie réside dans la capacité de déterminer s'il est plus judicieux de placer un mur ou de se déplacer. L'évaluation se fait en fonction de en comparant la distance séparant le joueur et l'adversaire de leur objectif le plus proche respectif. Après avoir mis à jour les informations modifiées par le coup précédent de l'adversaire, on compare la longueur du chemin actuel de chaque joueur.\\
 Dans le premier cas où l'adversaire est plus proche de son objectif, le joueur va chercher à le bloquer avec un mur. Il va, dans un premier temps, tener de placer ce mur dans le voisinage de son adversaire. Les arêtes selectionnées sont celles dont l'impact sur le parcours de l'adversaire sera maximal. Si aucune arête du voisinage ne peut acceuillir le mur, le joueur se déplace, faute d'avoir trouver un emplacement viable. Chaque placement de mur potentiel est simulé pour vérifier que l'adversaire dispose toujours d'un chemin pour atteindre son objectif.\\
 Dans le second cas où le joueur se trouve plus proche de son objectif que son adversaire ou qu'aucun emplacement de mur n'a convenu, il se déplace. Il suit alors le chemin le plus court vers son objectif, en prenant en compte la direction de son déplacement précédent et prenant garde à ne pas se déplacer sur le même sommet où se trouve l'adversaire.\\
-\subsubsection*{détail A*}
-
-
+\subsubsection*{A* et heuristique}
+L'algorithme A* est utilisé de nombreuses fois dans cette stratégie. Ce dernier renvoie une liste de sommets, dont la longueur est indiquée dans le premier élément de cette liste. \\
+A* nécessite une heuristique sur le graphe du jeu. Il a don été décidé de se servir des coordonnées hexagonales de chaque sommets, définies comme un couple $(q, r)$. On peut alors calculer la distance à "vol d'oiseau" par rapport au point de départ de l'algorithme. Il s'agit d'une métrique simple qui donne une bonne approximation de la distance à parcourir. Cependant, elle ne prend pas en compte les murs placés ainsi que les trous dans le plateau, par exemple dans le cas du graphe troué. Elle est tout de même admissible et A* renvoie alors toujours le chemin le plus court, si ce dernier existe.
 \section{Test/Validation}
 
 Au cours d’un projet, la création de tests utiles et pertinents est impérative pour son bon développement. C’est pourquoi nous avons fait particulièrement attention à cela.
