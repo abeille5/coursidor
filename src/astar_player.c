@@ -626,7 +626,7 @@ enum move_type_t action_type(struct edge_t *edge1, struct edge_t *edge2) {
     }
 
     if (!blocked && nb_wall_placed < graph_player->num_edges / 16 &&
-        path_opponent[(*size_path_opponent) - 1] < graph_player->num_vertices) {
+        path_opponent[(*size_path_opponent) - 1] >= graph_player->num_vertices) {
         unsigned int close_neighbor = get_close_neighbor(
             *position_opponent,
             path_opponent[(*size_path_opponent) - 1]); // Récupère le sommet le plus proche dans
