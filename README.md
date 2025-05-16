@@ -1,4 +1,4 @@
-# Acting Shooting Star
+# Coursidor
 
 Coursidor est une variante du jeu de Quoridor.  
 Deux joueurs (BLACK/0 et WHITE/1) parcourent un plateau défini par un graphe à pavage triangulaire ou cyclique, doivent valider un ensemble d’objectifs (bases) dans l’ordre de leur choix, puis revenir à leur point de départ. À chaque tour, un joueur peut déplacer son pion le long d’une arête valide ou poser un mur pour ralentir l’adversaire sans le bloquer complètement.
