@@ -46,13 +46,21 @@ bool graph_add_edge(struct graph_t *graph, struct edge_t edge, enum dir_t dir) {
     }
 
     // On vérifie si l'arête existe déjà
-    if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE) {
+    if (gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != NO_EDGE &&
+        gsl_spmatrix_uint_get(graph->t, edge.fr, edge.to) != WALL_DIR) {
         return false;
     }
 
     // On ajoute l'arête dans les deux sens (graphe non dirigé)
     gsl_spmatrix_uint_set(graph->t, edge.fr, edge.to, dir);
     gsl_spmatrix_uint_set(graph->t, edge.to, edge.fr, opposite_dir(dir));
+
+    graph->num_edges++;
+    return true;
+}
+
+bool graph_add_edge_compressed(struct graph_t *graph, struct edge_t edge, enum dir_t dir) {
+    manual_edge_set(graph, edge, dir);
 
     graph->num_edges++;
     return true;
@@ -96,7 +104,11 @@ void manual_edge_set(struct graph_t *graph, struct edge_t edge, enum dir_t repla
 
     for (int j = p[to]; j < p[to + 1]; ++j) {
         if (i[j] == (int)from) {
-            data[j] = replace;
+            if (replace != WALL_DIR && replace != NO_EDGE) {
+                data[j] = opposite_dir(replace);
+            } else {
+                data[j] = replace;
+            }
             break;
         }
     }
