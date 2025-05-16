@@ -372,18 +372,24 @@ int possible_move(struct graph_t *graph, struct move_t move, struct move_t *posi
         unsigned int num_reachable;
         get_reachable_vertices(graph, curr, prev_dir, reachable, &num_reachable);
 
-        /*
         printf("Reachable vertices: ");
         for (unsigned int i = 0; i < num_reachable; i++) {
             printf("%d ", reachable[i]);
         }
         printf("\n=================\n");
-        */
+
         // Check if target is in reachable vertices
         for (unsigned int i = 0; i < num_reachable; i++) {
             if (reachable[i] == move.m) {
                 return MOVE_ALLOWED;
             }
+        }
+
+        // Check if the player moved behind the opposite player by checking direction
+        enum dir_t direction = get_direction_between_vertices(graph, curr, move.m);
+        if (direction ==
+            get_direction_between_vertices(graph, position_player_other[i2].m, move.m)) {
+            return MOVE_ALLOWED;
         }
 
         return ERROR_INVALID_VERTEX;
@@ -493,28 +499,13 @@ int main(int argc, char *argv[]) {
             unsigned int rand_vert;
             do {
                 rand_vert = rand() % (num_vertices - 1);
-            } while (rand_vert <= 0 || rand_vert == tab[num_objectives - 1] ||
+            } while (rand_vert <= 0 || rand_vert == (num_vertices - 1) / 2 ||
                      is_in_array(tab, num_objectives, rand_vert) == 1 ||
                      rand_vert == num_vertices - 1 || rand_vert == 0);
             tab[i++] = rand_vert;
             tab[i++] = num_vertices - 1 - rand_vert;
         }
     }
-    /*
-    for (unsigned int i = 0; i < num_objectives / 2;) {
-        unsigned int candidate = rand() % num_vertices;
-        int already = 0;
-        for (unsigned int j = 0; j < i; j++)
-            if (tab[j] == candidate)
-                already = 1;
-        if (candidate == num_vertices - 1 || candidate == 0)
-            already = 1;
-        if (!already) {
-            tab[i++] = candidate;
-            unsigned int opposite = num_vertices - 1 - candidate;
-            tab[i++] = opposite;
-        }
-    }*/
 
     // Create the graphs
     struct graph_t *graph = graph_create_triangular(size);
