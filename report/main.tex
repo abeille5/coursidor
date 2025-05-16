@@ -394,7 +394,7 @@ Enfin, pour valider complètement notre code et s'assurer qu'aucune erreur ne no
 
 Nous avons également utilisé l'outil \textit{GDB} quand nous faisions face à des \textit{segmentation fault} afin de retracer la pile d'appel avec un \texttt{backtrace}.
 
-\section{Améliorations possible et Conclusion}
+\section{Améliorations possibles}
 
 Au cours de notre projet, nous avons eu du mal à développer une stratégie optimale de jeu, ralentis par la gestion de bugs et erreurs d'implémentation. Néanmoins, nous avons tenté (sans avoir eu le temps de terminer) de mettre en place une stratégie de jeu plus poussé que celle que nous avions. En effet, à la place de la stratégie gloutonne consistant à aller à l'objectif non visité le plus proche, nous avons tenté de développer un algorithme nommé \textbf{Held-Karp}. \\
 
@@ -412,6 +412,11 @@ Quant à la complexité temporelle, Held-Karp visite $2^n$ sous-ensemble possibl
 La complexité est exponentielle. Cependant, elle permet d'améliorer grandement les performances de notre joueur. De plus, elle permet de limiter le nombre d'appels à A* car nous n'avons plus besoin de calculer les chemins à chaque objectifs pour trouver le meilleur à chaque fois qu'on doit re-remplir un chemin. Seul le tableau contenant les distances des chemins entre les objectifs utilisés par Held-Karp est rempli par A star. \\
 
 Dans le cas où nous aurions remarqué un plus grand nombre d'objectifs, ce qui aurait rendu impossible l'utilisation de Held-Karp, nous aurions plutôt opté pour une stratégie utilisant des algorithmes se rapprochant de la solution optimale d'un TSP comme un \textbf{2-opt} ou \textbf{3-opt}.
+\section{Conclusion}
+Dans ce projet, nous avons développé une implémentation du jeu corsidor en 2 parties distinctes : serveur et joueur.\\
+La bibliothèquee \texttt{dlopen} permet d'utiliser du code C de manière dynamique pour les parties. Cela signifie que l'on peut obtenir une éxecution différente avec une unique compilation des fichiers. Cela casse l'aspect statique du langage C et offre plus de liberté pour le gestion des parties et de différents joueurs simultanément. De plus, cette bibliotèque permet à l'interface des joueurs d'être plus abstraite car totalement indépendante de l'implémentation.\\
+Du côté des joueurs, la recherche de la stratégie est une partie importante du développement. Nous avons pu voir différents algorithmes, plus ou moins performants.\\
+De plus, ce projet comprend un nombre important de fonctions auxiliaires dont le comportement doit être assuré. Pour ecela, les tests de ces fonctions ainsi que leur fiabilité sont un point qui demande une certaine réflexion et méthode. La couverture de ces tests a notament permis de révéler certaines comportements imprévus ou non maîtrisés de parties du code.\\
 
 \section{Bibliographie / Référence}
 
