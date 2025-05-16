@@ -40,7 +40,7 @@ unsigned int get_position_player(void *handle) {
 
 struct move_t play_move(void *handle, struct move_t previous_move) {
     struct move_t (*play)(const struct move_t);
-    play = (struct move_t(*)(const struct move_t))dlsym(handle, "play");
+    play = (struct move_t (*)(const struct move_t))dlsym(handle, "play");
 
     if (play) {
         return play(previous_move);
@@ -487,21 +487,10 @@ int main(int argc, char *argv[]) {
     }
 
     // Create the graphs
-    struct graph_t *graph;
-    struct graph_t *graph_p1;
-    struct graph_t *graph_p2;
-    if (type == TRIANGULAR) {
-        graph = graph_create_triangular(size);
-        graph_p1 = graph_create_triangular(size);
-        graph_p2 = graph_create_triangular(size);
-    } else if (type == CYCLIC) {
-        graph = graph_create_cyclic(size);
-        graph_p1 = graph_create_cyclic(size);
-        graph_p2 = graph_create_cyclic(size);
-    } else {
-        fprintf(stderr, "Unknown graph type.\n");
-        exit(EXIT_FAILURE);
-    }
+    struct graph_t *graph = graph_create_triangular(size);
+    struct graph_t *graph_p1 = graph_create_triangular(size);
+    struct graph_t *graph_p2 = graph_create_triangular(size);
+
     graph_add_objectives(graph, num_objectives, tab);
     graph_add_objectives(graph_p1, num_objectives, tab);
     graph_add_objectives(graph_p2, num_objectives, tab);
