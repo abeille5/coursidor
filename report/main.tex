@@ -311,6 +311,7 @@ ce qui facilite l'ajout de nouveaux comportements ou de règles sans toucher au 
 
 
 \section{Stratégies de jeu et intelligence artificielle}
+Dans le jeu Coursidor, il existe de nombreuses stratégies, plus ou moins efficaces pour gagner. Elles vont du joueur statique ne plaçant que des murs à l'étude de l'arbre de toutes les parties possibles pour déterminer un scénario 100\% gagnant. Dans l'implémentation des joueurs, cela se traduit par un ensemble de fonctions auxiliaires qui participent à la prise de décision.
 \subsection*{Structure d'un joueur}
 Les joueurs ont à leur disposition 4 fonctions de base leur permettant d'intéragir avec la partie et de prendre des décisions. Comme vu précédement, on retouve les fonctions :
 \begin{description}
@@ -392,17 +393,6 @@ Enfin, pour valider complètement notre code et s'assurer qu'aucune erreur ne no
 \end{itemize}
 
 Nous avons également utilisé l'outil \textit{GDB} quand nous faisions face à des \textit{segmentation fault} afin de retracer la pile d'appel avec un \texttt{backtrace}.
-
-
-\section{Problèmes rencontrés / Solutions apportées}
-
-Choix pour faire face aux contraintes
-
-Problèmes vs Solution 
-
-Optimisation ? (représentation graphique)
-
-
 
 \section{Améliorations possible et Conclusion}
 
